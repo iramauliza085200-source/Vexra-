@@ -1,0 +1,35 @@
+services:
+  db:
+    image: postgres:17
+    environment: {POSTGRES_PASSWORD: "${PGPASS:?isi PGPASS}", POSTGRES_DB: vexra, APP_DB_PASS: "${APP_DB_PASS:?isi APP_DB_PASS}", BACKUP_DB_PASS: "${BACKUP_DB_PASS:?isi BACKUP_DB_PASS}"}
+    volumes: ["pg:/var/lib/postgresql/data", "./db-init.sh:/docker-entrypoint-initdb.d/db-init.sh:ro"]
+    security_opt: ["no-new-privileges:true"]
+    healthcheck: {test: ["CMD", "pg_isready", "-U", "postgres"], interval: 5s, retries: 10}
+    restart: unless-stopped
+  redis:
+    image: redis:7
+    command: ["redis-server", "--save", "", "--appendonly", "no"]
+    security_opt: ["no-new-privileges:true"]
+    restart: unless-stopped
+  app:
+    build: .
+    env_file: [{path: .env, required: true}]
+    environment:
+      DATABASE_URL: "postgresql://vexra:${APP_DB_PASS}@db/vexra"
+      REDIS_URL: "redis://redis:6379/0"
+      BACKUP_DATABASE_URL: "postgresql://vexra_backup:${BACKUP_DB_PASS}@db/vexra"
+      V26_KEYS: "${V26_KEYS:?isi V26_KEYS di .env}"
+      # hanya reverse proxy di jaringan docker yang dipercaya; "*" membuat X-Forwarded-For bisa dipalsukan
+      FORWARDED_ALLOW_IPS: "${FORWARDED_ALLOW_IPS:-172.16.0.0/12}"
+    volumes: ["cadangan:/data"]
+    # kontainer aplikasi: tanpa hak istimewa dan sistem berkas hanya-baca (OWASP Docker Security)
+    read_only: true
+    tmpfs: ["/tmp"]
+    cap_drop: ["ALL"]
+    security_opt: ["no-new-privileges:true"]
+    pids_limit: 512
+    ports: ["127.0.0.1:8000:8000"]
+    restart: unless-stopped
+    depends_on: {db: {condition: service_healthy}}
+volumes: {pg: {}, cadangan: {}}
+

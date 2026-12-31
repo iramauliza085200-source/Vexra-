@@ -1,0 +1,1103 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VEXRA Retail POS — Register 01</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', '-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'sans-serif'],
+            mono: ['JetBrains Mono', 'ui-monospace', 'SFMono-Regular', 'monospace'],
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    :root {
+      --navy: #08101c;
+      --navy-2: #0f1b2d;
+      --navy-active: #15243b;
+      --gold: #d4af37;
+      --gold-dark: #9e7a16;
+      --gold-soft: #faf5e4;
+      --gold-line: #e6d39a;
+      --bg: #f4f5f7;
+      --panel: #ffffff;
+      --subtle: #f8f9fb;
+      --line: #e2e5ec;
+      --line-strong: #c9d0dc;
+      --fg: #0f172a;
+      --mu: #64748b;
+      --ok-bg: #dcfce7;
+      --ok-fg: #166534;
+      --warn-bg: #fef9c3;
+      --warn-fg: #854d0e;
+      --bad-bg: #fee2e2;
+      --bad-fg: #991b1b;
+      --info-bg: #dbeafe;
+      --info-fg: #1e40af;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      margin: 0; padding: 0; height: 100%;
+      background: var(--bg); color: var(--fg);
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      font-size: 13px; -webkit-font-smoothing: antialiased;
+    }
+    .tabular { font-variant-numeric: tabular-nums; }
+    .line { border-color: var(--line); }
+    .muted { color: var(--mu); }
+    .panel { background: var(--panel); border-color: var(--line); }
+    .subtle { background: var(--subtle); border-color: var(--line); }
+    .btn-primary {
+      background: var(--navy); color: #ffffff; border: 1px solid var(--navy);
+      border-radius: 6px; transition: background-color 100ms ease;
+    }
+    .btn-primary:hover:not(:disabled) { background: #142642; }
+    .btn-primary:disabled { background: #cbd5e1; border-color: #cbd5e1; color: #64748b; cursor: not-allowed; }
+    .btn-ghost {
+      background: #ffffff; color: var(--fg); border: 1px solid var(--line);
+      border-radius: 6px; transition: border-color 100ms ease, background-color 100ms ease;
+    }
+    .btn-ghost:hover:not(:disabled) { border-color: var(--line-strong); background: var(--subtle); }
+    .btn-ghost:disabled { opacity: 0.45; cursor: not-allowed; }
+    .inp {
+      background: #ffffff; color: var(--fg); border: 1px solid var(--line);
+      border-radius: 6px; transition: border-color 100ms ease;
+    }
+    .inp:focus { outline: none; border-color: var(--navy); }
+    .vexra-wordmark {
+      font-family: Georgia, 'Times New Roman', serif;
+      letter-spacing: 0.14em;
+      color: #f1f5f9;
+    }
+    .sb-group-hdr {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 8px 10px 4px; color: #f8fafc; font-size: 12px; font-weight: 600;
+    }
+    .sb-group-hdr i, .sb-group-hdr svg { color: #d4af37; }
+    .sb-item {
+      color: #94a3b8; border-radius: 6px; border-left: 2px solid transparent;
+      transition: background-color 100ms ease, color 100ms ease;
+    }
+    .sb-item:hover { background: var(--navy-2); color: #f1f5f9; }
+    .sb-item.active {
+      background: var(--navy-active); color: #f8fafc;
+      border-left-color: var(--gold);
+    }
+    .sb-item.active i, .sb-item.active svg { color: var(--gold); }
+    .prod-card {
+      background: #ffffff; border: 1px solid var(--line); border-radius: 6px;
+      transition: border-color 90ms ease;
+    }
+    .prod-card:hover { border-color: var(--line-strong); }
+    .prod-card.in-cart { border-color: var(--navy); box-shadow: inset 0 0 0 1px var(--navy); }
+    .kbd {
+      font-family: 'JetBrains Mono', monospace; font-size: 10px;
+      padding: 1px 4px; border-radius: 4px;
+      border: 1px solid var(--line-strong); background: var(--subtle); color: var(--mu);
+    }
+    .kbd-dark {
+      font-family: 'JetBrains Mono', monospace; font-size: 10px;
+      padding: 1px 4px; border-radius: 4px;
+      border: 1px solid rgba(255,255,255,0.22); background: rgba(255,255,255,0.1); color: rgba(255,255,255,0.85);
+    }
+    .cat-tab {
+      border-bottom: 2px solid transparent; color: var(--mu);
+      transition: color 100ms ease, border-color 100ms ease;
+    }
+    .cat-tab:hover { color: var(--fg); }
+    .cat-tab.active { color: var(--navy); border-bottom-color: var(--gold); font-weight: 600; }
+    .pill-ok { background: var(--ok-bg); color: var(--ok-fg); }
+    .pill-warn { background: var(--warn-bg); color: var(--warn-fg); }
+    .pill-bad { background: var(--bad-bg); color: var(--bad-fg); }
+    .pill-info { background: var(--info-bg); color: var(--info-fg); }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 3px; }
+    @media print {
+      body * { visibility: hidden; }
+      #printTarget, #printTarget * { visibility: visible; }
+      #printTarget { position: fixed; inset: 0; padding: 24px; background: #fff; color: #000; }
+    }
+  </style>
+</head>
+<body class="flex h-screen overflow-hidden">
+
+  <!-- LEFT NAVIGATION SIDEBAR (Matched to VEXRA Enterprise OS #08101C) -->
+  <aside class="hidden md:flex flex-col w-[212px] shrink-0 text-slate-300 select-none" style="background: var(--navy)">
+    <div class="h-16 px-4 flex items-center gap-2.5 border-b" style="border-color: rgba(255,255,255,0.07)">
+      <svg width="26" height="24" viewBox="0 0 36 32" fill="none" xmlns="http://www.w3.org/2000/svg" class="shrink-0" aria-hidden="true"><path d="M3 5L18 28L33 5" stroke="#d4af37" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M9.5 5L18 18.5L26.5 5" stroke="#d4af37" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M14.5 5L18 10.5L21.5 5" stroke="#d4af37" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <div class="leading-tight min-w-0">
+        <div class="vexra-wordmark text-[15px] font-semibold">VEXRA</div>
+        <div id="sbBranchLabel" class="text-[10px] text-slate-400 truncate mt-0.5">Enterprise POS · KUL-01</div>
+      </div>
+    </div>
+
+    <nav class="flex-1 px-2.5 py-3 space-y-2.5 overflow-y-auto" aria-label="Main Menu">
+      <div class="space-y-0.5">
+        <div class="sb-group-hdr">
+          <span class="flex items-center gap-2"><i data-lucide="layers" class="w-3.5 h-3.5"></i><span>Operations</span></span>
+          <i data-lucide="chevron-down" class="w-3.5 h-3.5" style="color:#64748b"></i>
+        </div>
+        <button type="button" data-view="sell" class="sb-item active w-full h-8 pl-7 pr-2.5 flex items-center text-[12px] font-medium">Sell</button>
+      </div>
+
+      <div class="space-y-0.5">
+        <div class="sb-group-hdr">
+          <span class="flex items-center gap-2"><i data-lucide="building-2" class="w-3.5 h-3.5"></i><span>Warehouse</span></span>
+          <i data-lucide="chevron-down" class="w-3.5 h-3.5" style="color:#64748b"></i>
+        </div>
+        <button type="button" data-view="warehouse" class="sb-item w-full h-8 pl-7 pr-2.5 flex items-center text-[12px] font-medium">Bin Operations</button>
+        <button type="button" data-view="radar" class="sb-item w-full h-8 pl-7 pr-2.5 flex items-center justify-between text-[12px] font-medium">
+          <span>Expiry Radar</span>
+          <span id="sbRadarBadge" class="font-mono text-[10px] px-1.5 py-0.5 rounded-[4px]" style="background: rgba(212,175,55,0.16); color: var(--gold)">0</span>
+        </button>
+      </div>
+
+      <div class="space-y-0.5">
+        <div class="sb-group-hdr">
+          <span class="flex items-center gap-2"><i data-lucide="landmark" class="w-3.5 h-3.5"></i><span>Finance</span></span>
+          <i data-lucide="chevron-down" class="w-3.5 h-3.5" style="color:#64748b"></i>
+        </div>
+        <button type="button" data-view="master" class="sb-item w-full h-8 pl-7 pr-2.5 flex items-center justify-between text-[12px] font-medium">Produk &amp; Pelanggan</button>
+        <button type="button" data-view="palet" class="sb-item w-full h-8 pl-7 pr-2.5 flex items-center justify-between text-[12px] font-medium">Terima Palet</button>
+        <button type="button" data-view="analitik" class="sb-item w-full h-8 pl-7 pr-2.5 flex items-center justify-between text-[12px] font-medium">Analytics</button>
+        <button type="button" data-view="erp" class="sb-item w-full h-8 pl-7 pr-2.5 flex items-center justify-between text-[12px] font-medium">ERP &amp; CRM</button>
+        <button type="button" data-view="history" class="sb-item w-full h-8 pl-7 pr-2.5 flex items-center justify-between text-[12px] font-medium">
+          <span>Sales History</span>
+          <span id="sbQueueBadge" class="font-mono text-[10px] px-1.5 py-0.5 rounded-[4px] bg-white/10 text-slate-300">0</span>
+        </button>
+        <button type="button" id="sbZReportBtn" class="sb-item w-full h-8 pl-7 pr-2.5 flex items-center text-[12px] font-medium">Tutup Kas</button>
+      </div>
+    </nav>
+
+    <div class="px-3.5 py-3 border-t" style="border-color: rgba(255,255,255,0.07)">
+      <button type="button" id="sbOperatorBtn" class="w-full flex items-center gap-2.5 text-left text-slate-300 hover:text-white transition-colors">
+        <i data-lucide="circle-user-round" class="w-4 h-4 text-slate-400 shrink-0"></i>
+        <div class="min-w-0 flex-1">
+          <div id="sbOpName" class="text-[12px] font-medium truncate">Kasir</div>
+          <div class="hidden" id="sbOpInit">OP</div>
+        </div>
+      </button>
+    </div>
+  </aside>
+
+  <!-- MAIN AREA -->
+  <div class="flex-1 min-w-0 flex flex-col h-full overflow-hidden">
+
+    <!-- MOBILE TOP BAR (Matches VEXRA ERP mobile header) -->
+    <div class="md:hidden h-12 px-3 flex items-center justify-between gap-2 shrink-0 text-white" style="background: var(--navy)">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <button type="button" id="mobMenuBtn" aria-label="Open menu" class="w-8 h-8 rounded-[6px] bg-white/10 flex items-center justify-center">
+          <i data-lucide="menu" class="w-4 h-4"></i>
+        </button>
+        <svg width="22" height="20" viewBox="0 0 36 32" fill="none" xmlns="http://www.w3.org/2000/svg" class="shrink-0" aria-hidden="true"><path d="M3 5L18 28L33 5" stroke="#d4af37" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M9.5 5L18 18.5L26.5 5" stroke="#d4af37" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M14.5 5L18 10.5L21.5 5" stroke="#d4af37" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <div class="leading-tight min-w-0">
+          <div class="vexra-wordmark font-semibold text-[12px] truncate">VEXRA</div>
+          <div id="mobBranchLbl" class="font-mono text-[9px] text-slate-400 truncate">KUL-01 · SST 8%</div>
+        </div>
+      </div>
+      <button type="button" id="mobZBtn" class="h-8 px-2.5 rounded-[6px] bg-white/10 text-[11px] font-medium flex items-center gap-1">
+        <i data-lucide="file-spreadsheet" class="w-3.5 h-3.5"></i> Shift
+      </button>
+    </div>
+
+    <!-- MOBILE SLIDE-OUT DRAWER (Full VEXRA ERP navigation) -->
+    <div id="mobDrawer" class="hidden md:hidden fixed inset-0 z-50 flex">
+      <div id="mobDrawerBackdrop" class="flex-1 bg-black/50"></div>
+      <div class="fixed left-0 top-0 bottom-0 w-72 flex flex-col text-slate-200 shadow-2xl" style="background: var(--navy)">
+        <div class="h-16 px-4 flex items-center justify-between border-b" style="border-color: rgba(255,255,255,0.07)">
+          <div class="flex items-center gap-3">
+            <svg width="26" height="24" viewBox="0 0 36 32" fill="none" xmlns="http://www.w3.org/2000/svg" class="shrink-0" aria-hidden="true"><path d="M3 5L18 28L33 5" stroke="#d4af37" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M9.5 5L18 18.5L26.5 5" stroke="#d4af37" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M14.5 5L18 10.5L21.5 5" stroke="#d4af37" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            <div class="leading-tight">
+              <div class="vexra-wordmark text-[16px] font-semibold">VEXRA</div>
+              <div class="text-[10px] text-slate-400">Enterprise OS · POS</div>
+            </div>
+          </div>
+          <button type="button" id="mobDrawerClose" class="w-8 h-8 rounded-[6px] border flex items-center justify-center text-slate-300 hover:bg-white/10" style="border-color: rgba(255,255,255,0.14)"><i data-lucide="x" class="w-4 h-4"></i></button>
+        </div>
+        <div class="flex-1 px-3 py-3 space-y-3 overflow-y-auto">
+          <div class="space-y-0.5">
+            <div class="sb-group-hdr"><span class="flex items-center gap-2.5"><i data-lucide="layers" class="w-4 h-4"></i><span>Operations</span></span><i data-lucide="chevron-down" class="w-3.5 h-3.5" style="color:#64748b"></i></div>
+            <button type="button" data-view="sell" data-mob-nav="1" class="sb-item active w-full h-9 pl-9 pr-3 flex items-center text-[13px] font-medium">Sell</button>
+          </div>
+          <div class="space-y-0.5">
+            <div class="sb-group-hdr"><span class="flex items-center gap-2.5"><i data-lucide="building-2" class="w-4 h-4"></i><span>Warehouse</span></span><i data-lucide="chevron-down" class="w-3.5 h-3.5" style="color:#64748b"></i></div>
+            <button type="button" data-view="warehouse" data-mob-nav="1" class="sb-item w-full h-9 pl-9 pr-3 flex items-center text-[13px] font-medium">Bin Operations</button>
+            <button type="button" data-view="radar" data-mob-nav="1" class="sb-item w-full h-9 pl-9 pr-3 flex items-center text-[13px] font-medium">Expiry Radar</button>
+          </div>
+          <div class="space-y-0.5">
+            <div class="sb-group-hdr"><span class="flex items-center gap-2.5"><i data-lucide="landmark" class="w-4 h-4"></i><span>Finance</span></span><i data-lucide="chevron-down" class="w-3.5 h-3.5" style="color:#64748b"></i></div>
+            <button type="button" data-view="master" data-mob-nav="1" class="sb-item w-full h-9 pl-9 pr-3 flex items-center text-[13px] font-medium">Produk &amp; Pelanggan</button>
+            <button type="button" data-view="palet" data-mob-nav="1" class="sb-item w-full h-9 pl-9 pr-3 flex items-center text-[13px] font-medium">Terima Palet</button>
+            <button type="button" data-view="analitik" data-mob-nav="1" class="sb-item w-full h-9 pl-9 pr-3 flex items-center text-[13px] font-medium">Analytics</button>
+            <button type="button" data-view="erp" data-mob-nav="1" class="sb-item w-full h-9 pl-9 pr-3 flex items-center text-[13px] font-medium">ERP &amp; CRM</button>
+            <button type="button" data-view="history" data-mob-nav="1" class="sb-item w-full h-9 pl-9 pr-3 flex items-center text-[13px] font-medium">Sales History</button>
+            <button type="button" id="mobDrawerZBtn" class="sb-item w-full h-9 pl-9 pr-3 flex items-center text-[13px] font-medium">Tutup Kas</button>
+          </div>
+        </div>
+        <div class="px-4 py-3.5 border-t flex items-center gap-2.5 text-slate-300 text-[12px]" style="border-color: rgba(255,255,255,0.07)">
+          <i data-lucide="circle-user-round" class="w-4 h-4 text-slate-400"></i>
+          <span>Kasir</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== VIEW: SELL (EDGE-TO-EDGE X-SERIES REGISTER) ==================== -->
+    <section id="view-sell" class="flex-1 min-h-0 flex flex-col lg:flex-row overflow-hidden">
+
+      <!-- LEFT: SEARCH, CATEGORIES & DAFTAR BARANG -->
+      <div class="flex-1 min-w-0 flex flex-col h-full overflow-hidden">
+        <!-- Top Utility Bar -->
+        <div class="panel border-b line px-3.5 py-2.5 flex flex-wrap items-center gap-2 shrink-0">
+          <div class="relative flex-1 min-w-[200px]">
+            <i data-lucide="search" class="w-4 h-4 muted absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+            <input id="sellSearch" type="text" autocomplete="off"
+              placeholder="Search products or scan barcode / GS1-128..."
+              class="inp w-full h-9 pl-8 pr-11 text-[13px]" />
+            <span class="kbd absolute right-2 top-1/2 -translate-y-1/2 hidden sm:inline">F2</span>
+          </div>
+          <button type="button" id="camBtn" class="btn-ghost h-9 px-2.5 text-[12px] font-medium flex items-center gap-1.5" title="Camera Scanner">
+            <i data-lucide="camera" class="w-3.5 h-3.5"></i><span class="hidden sm:inline">Scan</span>
+          </button>
+        </div>
+
+        <!-- Category Underline Tabs + Density Switch -->
+        <div class="panel border-b line px-3.5 flex items-center justify-between gap-2 shrink-0">
+          <div id="catTabs" class="flex items-center gap-4 overflow-x-auto"></div>
+          <div class="flex items-center gap-1 py-1.5 shrink-0">
+            <button type="button" id="modeGridBtn" class="btn-ghost w-7 h-7 flex items-center justify-center" title="Grid View">
+              <i data-lucide="grid-2x2" class="w-3.5 h-3.5"></i>
+            </button>
+            <button type="button" id="modeTableBtn" class="btn-ghost w-7 h-7 flex items-center justify-center" title="Table View">
+              <i data-lucide="list" class="w-3.5 h-3.5"></i>
+            </button>
+          </div>
+        </div>
+
+        <!-- Inline Camera / Scan Notice -->
+        <div id="camPanel" class="hidden panel border-b line p-3 shrink-0">
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-[12px] font-semibold">Camera Barcode Reader</span>
+            <button type="button" id="camCloseBtn" class="btn-ghost h-7 px-2.5 text-[11px]">Close</button>
+          </div>
+          <video id="camVideo" playsinline muted class="w-full max-h-48 bg-black rounded-[6px] object-cover"></video>
+        </div>
+        <div id="scanStrip" class="hidden px-3.5 py-1.5 text-[12px] font-mono border-b line shrink-0"></div>
+
+        <!-- Product Catalog Surface -->
+        <div class="flex-1 overflow-y-auto p-3.5">
+          <div id="sellGrid" class="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-4 gap-2.5"></div>
+          <div id="sellTableWrap" class="hidden panel border line rounded-[6px] overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="subtle border-b line text-[11px] muted uppercase tracking-wide">
+                  <th class="py-2 px-3 font-medium">SKU</th>
+                  <th class="py-2 px-3 font-medium">Product</th>
+                  <th class="py-2 px-3 font-medium text-right">Price</th>
+                  <th class="py-2 px-3 font-medium text-right">Wholesale</th>
+                  <th class="py-2 px-3 font-medium text-right">Stock</th>
+                </tr>
+              </thead>
+              <tbody id="sellTableBody" class="divide-y line"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- RIGHT: EDGE-TO-EDGE X-SERIES REGISTER CHECK PANEL -->
+      <aside id="cartDrawer" class="hidden lg:flex fixed lg:static inset-0 z-40 lg:z-auto panel lg:border-l line w-full lg:w-[390px] xl:w-[420px] shrink-0 flex-col h-full">
+
+        <!-- Mobile Back Bar (visible only on phone sheet) -->
+        <div class="lg:hidden h-12 px-3 flex items-center justify-between text-white shrink-0" style="background: var(--navy)">
+          <button type="button" id="mobCartBackBtn" class="flex items-center gap-1.5 text-[13px] font-medium"><i data-lucide="chevron-left" class="w-4 h-4"></i> Products</button>
+          <span class="font-semibold text-[13px]">Current Sale</span>
+          <span class="w-16"></span>
+        </div>
+        <!-- Enterprise Action Strip (Retrieve / Hold / Discard) -->
+        <div class="px-3.5 py-2 border-b line subtle flex items-center justify-between gap-2 shrink-0">
+          <div class="flex items-center gap-1.5">
+            <button type="button" id="retrieveBtn" class="btn-ghost h-7 px-2.5 text-[11px] font-medium flex items-center gap-1.5">
+              Retrieve Sale <span class="kbd">F7</span>
+              <span id="heldCountPill" class="hidden font-mono text-[10px] px-1 rounded-[3px] pill-warn">0</span>
+            </button>
+            <button type="button" id="holdBtn" class="btn-ghost h-7 px-2.5 text-[11px] font-medium flex items-center gap-1.5" disabled>
+              Hold <span class="kbd">F8</span>
+            </button>
+          </div>
+          <button type="button" id="discardBtn" class="text-[11px] font-medium muted hover:text-red-700 disabled:opacity-35" disabled>Discard</button>
+        </div>
+
+        <!-- Customer Bar (F4) -->
+        <div class="px-3.5 py-2 border-b line shrink-0">
+          <button type="button" id="custBtn" class="w-full h-9 px-2.5 subtle border line rounded-[6px] flex items-center justify-between gap-2 text-left hover:border-slate-400 transition-colors">
+            <span class="flex items-center gap-2 min-w-0">
+              <i data-lucide="user-plus" class="w-3.5 h-3.5 muted shrink-0"></i>
+              <span id="custLabel" class="text-[12px] font-medium truncate">Add customer</span>
+            </span>
+            <span class="kbd shrink-0">F4</span>
+          </button>
+        </div>
+
+        <!-- Itemized Receipt Ledger -->
+        <div id="cartList" class="flex-1 overflow-y-auto divide-y line min-h-[90px]"></div>
+
+        <!-- Totals & Single Flat Pay (F9) Bar -->
+        <div class="border-t line px-3.5 py-3 space-y-2.5 shrink-0 panel">
+          <div class="space-y-1 text-[12px]">
+            <div class="flex justify-between">
+              <span class="muted">Subtotal (<span id="cartQtyTotal" class="tabular">0</span> items)</span>
+              <span id="sumSub" class="font-mono tabular">RM 0.00</span>
+            </div>
+            <div id="rowDisc" class="hidden flex justify-between" style="color: var(--ok-fg)">
+              <span id="discTitle">Discount / Voucher</span>
+              <span id="sumDisc" class="font-mono tabular">-RM 0.00</span>
+            </div>
+            <div class="flex justify-between">
+              <span id="taxTitle" class="muted">SST 8% · MyInvois v1.1</span>
+              <span id="sumTax" class="font-mono tabular">RM 0.00</span>
+            </div>
+          </div>
+
+          <button type="button" id="payBtn" class="btn-primary w-full h-12 px-4 flex items-center justify-between text-[14px] font-semibold" disabled>
+            <span class="flex items-center gap-2">Pay <span class="kbd-dark">F9</span></span>
+            <span id="payBtnTotal" class="font-mono text-[17px] font-bold tabular">RM 0.00</span>
+          </button>
+        </div>
+      </aside>
+      <!-- MOBILE STICKY CART BAR (Shows live total & opens full-height Cart sheet) -->
+      <div class="lg:hidden panel border-t line px-3 py-2.5 shrink-0 flex items-center gap-2.5">
+        <button type="button" id="mobOpenCartBtn" class="btn-primary flex-1 h-11 px-3.5 flex items-center justify-between text-[13px] font-semibold">
+          <span class="flex items-center gap-2"><i data-lucide="shopping-cart" class="w-4 h-4"></i> <span id="mobCartCount">0 items</span></span>
+          <span id="mobCartTotal" class="font-mono text-[15px] font-bold tabular">RM 0.00</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW: PRODUCTS ==================== -->
+
+    <!-- ==================== VIEW: CUSTOMERS (CREDIT & E-INVOICE) ==================== -->
+
+    <!-- ==================== VIEW: WAREHOUSE (scan_gudang) ==================== -->
+    <section id="view-warehouse" class="hidden flex-1 overflow-y-auto p-4">
+      <div class="max-w-5xl mx-auto space-y-3">
+        <div class="panel border line rounded-[6px] p-4 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h1 class="text-[16px] font-semibold tracking-tight">Warehouse Bin Operations</h1>
+              <p class="text-[12px] muted">Scan barcode or SKU to check stock, put away, or pick items by bin and lot.</p>
+            </div>
+            <div class="flex gap-1" id="whTabs">
+              <button type="button" data-wh="cek" class="btn-ghost h-8 px-3 text-[12px] font-medium">Check Bin</button>
+              <button type="button" data-wh="taruh" class="btn-ghost h-8 px-3 text-[12px] font-medium">Put Away</button>
+              <button type="button" data-wh="pick" class="btn-ghost h-8 px-3 text-[12px] font-medium">Pick</button>
+            </div>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-12 gap-2">
+            <input id="whBin" type="text" placeholder="Bin (e.g. A-01-02)" class="sm:col-span-3 inp h-9 px-2.5 font-mono text-[12px] uppercase" />
+            <input id="whScan" type="text" placeholder="Scan barcode / SKU then press Enter" class="sm:col-span-6 inp h-9 px-2.5 font-mono text-[12px]" />
+            <button type="button" id="whRunBtn" class="sm:col-span-3 btn-primary h-9 text-[12px] font-semibold">Execute</button>
+          </div>
+          <div id="whBanner" class="hidden px-3 py-2 rounded-[6px] font-mono text-[12px]"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW: RECEIVE PALLET ==================== -->
+
+    <!-- ==================== VIEW: EXPIRY RADAR ==================== -->
+    <section id="view-radar" class="hidden flex-1 overflow-y-auto p-4">
+      <div class="max-w-5xl mx-auto space-y-3">
+        <div class="flex items-center justify-between">
+          <h1 class="text-[16px] font-semibold tracking-tight">Expiry Radar</h1>
+          <select id="radarFilter" class="inp h-8 px-2.5 text-[12px]">
+            <option value="all">All Lots</option>
+            <option value="30">&le; 30 Days</option>
+            <option value="90">&le; 90 Days</option>
+          </select>
+        </div>
+        <div class="panel border line rounded-[6px] overflow-x-auto">
+          <table class="w-full min-w-[680px] text-left border-collapse whitespace-nowrap">
+            <thead>
+              <tr class="subtle border-b line text-[11px] muted uppercase tracking-wide">
+                <th class="py-2 px-3 font-medium">SKU / Product</th>
+                <th class="py-2 px-3 font-medium">Lot</th>
+                <th class="py-2 px-3 font-medium">Bin</th>
+                <th class="py-2 px-3 font-medium text-right">Days Left</th>
+                <th class="py-2 px-3 font-medium text-right">Qty</th>
+                <th class="py-2 px-3 font-medium">Status</th>
+                <th class="py-2 px-3 font-medium">MyInvois</th>
+                <th class="py-2 px-3 font-medium text-right">Action</th>
+              </tr>
+            </thead>
+            <tbody id="radarTableBody" class="divide-y line text-[12px]"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW: PRODUCT VELOCITY ANALYTICS ==================== -->
+
+    <!-- ==================== VIEW: SALES HISTORY & QUEUE ==================== -->
+    <section id="view-master" class="hidden flex-1 overflow-y-auto p-4">
+      <div class="max-w-5xl mx-auto grid gap-3 md:grid-cols-2">
+        <form id="fProduk" class="panel rounded-[8px] p-3 space-y-2"><b>Produk baru</b><input name="kode" placeholder="Kode" aria-label="Kode" class="inp w-full h-10 px-2" required ><input name="nama" placeholder="Nama" aria-label="Nama" class="inp w-full h-10 px-2" required ><input name="price" placeholder="Harga jual" aria-label="Harga jual" class="inp w-full h-10 px-2" required inputmode="decimal"><input name="cogs" placeholder="Modal" aria-label="Modal" class="inp w-full h-10 px-2" required inputmode="decimal"><input name="stock" placeholder="Stok awal" aria-label="Stok awal" class="inp w-full h-10 px-2" required inputmode="numeric"><input name="honesty" placeholder="Kondisi barang (mis. baru)" aria-label="Kondisi barang (mis. baru)" class="inp w-full h-10 px-2" required><input name="pitch" placeholder="Kalimat jualan singkat" aria-label="Kalimat jualan singkat" class="inp w-full h-10 px-2" required><button class="inp w-full h-10">Simpan produk</button></form>
+        <form id="fStok" class="panel rounded-[8px] p-3 space-y-2"><b>Tambah stok</b><input name="kode" placeholder="Kode" aria-label="Kode" class="inp w-full h-10 px-2" required ><input name="qty" placeholder="Jumlah" aria-label="Jumlah" class="inp w-full h-10 px-2" required inputmode="numeric"><button class="inp w-full h-10">Tambah stok</button></form>
+        <form id="fAnggota" class="panel rounded-[8px] p-3 space-y-2"><b>Daftar pelanggan</b><input name="telp" placeholder="Nomor telepon" aria-label="Nomor telepon" class="inp w-full h-10 px-2" required inputmode="tel"><input name="nama" placeholder="Nama" aria-label="Nama" class="inp w-full h-10 px-2" required ><label class="block text-[12px]"><input type="checkbox" name="persetujuan" value="ya" required> Pelanggan setuju datanya disimpan</label><button class="inp w-full h-10">Daftarkan</button></form>
+        <form id="fCek" class="panel rounded-[8px] p-3 space-y-2"><b>Cek poin</b><input name="telp" placeholder="Nomor telepon" aria-label="Nomor telepon" class="inp w-full h-10 px-2" required inputmode="tel"><button class="inp w-full h-10">Cek</button></form>
+        <form id="fFefo" class="panel rounded-[8px] p-3 space-y-2"><b>Diskon FEFO</b><input name="aturan" placeholder="30:10, 14:20, 7:30" aria-label="Aturan FEFO" class="inp w-full h-10 px-2"><p class="muted text-[12px]">Sisa hari:persen. Kosongkan untuk mematikan.</p><button class="inp w-full h-10">Simpan aturan</button></form>
+        <form id="fFoto" class="panel rounded-[8px] p-3 space-y-2"><b>Foto produk</b><input name="kode" placeholder="Kode" aria-label="Kode" class="inp w-full h-10 px-2" required><input name="file" type="file" accept="image/*" aria-label="Foto" class="w-full text-[12px]" required><button class="inp w-full h-10">Unggah foto</button></form>
+        <p id="masterPesan" role="status" class="md:col-span-2 text-[12px]"></p>
+      </div>
+    </section>
+
+    <section id="view-palet" class="hidden flex-1 overflow-y-auto p-4"><div class="max-w-5xl mx-auto space-y-3"><b>Terima palet</b><input id="plPo" inputmode="numeric" placeholder="Nomor PO" aria-label="Nomor PO" class="inp w-full h-10 px-2"><input id="plLok" placeholder="Lokasi bin" aria-label="Lokasi bin" class="inp w-full h-10 px-2"><textarea id="plLabel" rows="6" placeholder="Pindai label GS1, satu per baris" aria-label="Label" class="inp w-full p-2 font-mono text-[12px]"></textarea><button id="plHitung" type="button" class="inp h-10 px-4">Hitung</button> <button id="plTerima" type="button" class="inp h-10 px-4">Terima barang</button><div id="plHasil"></div></div></section>
+
+    <section id="view-analitik" class="hidden flex-1 overflow-y-auto p-4"><div class="max-w-5xl mx-auto space-y-3"><b>Analytics 30 hari</b><div id="anHasil"></div></div></section>
+
+    <section id="view-erp" class="hidden flex-1 overflow-y-auto p-4"><div class="max-w-5xl mx-auto space-y-3"><b>ERP &amp; CRM</b><select id="erpAksi" aria-label="Perintah" class="inp w-full h-10 px-2"></select><form id="erpForm" class="space-y-2"></form><div id="erpHasil"></div></div></section>
+
+    <section id="view-history" class="hidden flex-1 overflow-y-auto p-4">
+      <div class="max-w-5xl mx-auto space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h1 class="text-[16px] font-semibold tracking-tight">Sales History &amp; Sync Queue</h1>
+            <p class="text-[12px] muted">Offline receipts queued for cloud sync. Voiding a sale requires a supervisor PIN and restores stock.</p>
+          </div>
+          <div class="flex gap-2">
+            <button type="button" id="syncBtn" class="btn-primary h-8 px-3 text-[12px] font-semibold">Kirim Antrean</button>
+          </div>
+        </div>
+        <div class="panel border line rounded-[6px] overflow-x-auto">
+          <table class="w-full min-w-[600px] text-left border-collapse whitespace-nowrap">
+            <thead>
+              <tr class="subtle border-b line text-[11px] muted uppercase tracking-wide">
+                <th class="py-2 px-3 font-medium">Receipt / Time</th>
+                <th class="py-2 px-3 font-medium">Branch</th>
+                <th class="py-2 px-3 font-medium">Tender</th>
+                <th class="py-2 px-3 font-medium text-right">Total</th>
+                <th class="py-2 px-3 font-medium">Status</th>
+                <th class="py-2 px-3 font-medium text-right">Action</th>
+              </tr>
+            </thead>
+            <tbody id="historyBody" class="divide-y line text-[12px]"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+  </div>
+
+  <!-- ==================== MODALS (STRICT 6PX RADIUS) ==================== -->
+  <div id="custModal" class="hidden fixed inset-0 z-40 bg-black/45 flex items-center justify-center p-3">
+    <div class="panel border line rounded-[6px] w-full max-w-sm shadow-xl overflow-hidden">
+      <div class="px-4 py-3 border-b line flex items-center justify-between">
+        <span class="font-semibold text-[13px]">Customer, Voucher &amp; Points (F4)</span>
+        <button type="button" data-close="custModal" class="muted"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+      <div class="p-4 space-y-3">
+        <div>
+          <label class="block text-[11px] muted font-medium mb-1">Phone Number</label>
+          <input id="custPhoneInp" type="tel" placeholder="0123456789" class="inp w-full h-9 px-2.5 font-mono text-[13px]" />
+          <div class="flex gap-1.5 mt-1.5">
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <label class="block text-[11px] muted font-medium mb-1">Voucher Code</label>
+            <input id="voucherInp" type="text" placeholder="VEXRA10" class="inp w-full h-9 px-2.5 font-mono text-[12px] uppercase" />
+          </div>
+          <div>
+            <label class="block text-[11px] muted font-medium mb-1">Redeem Points</label>
+            <input id="pointsInp" type="number" min="0" placeholder="0" class="inp w-full h-9 px-2.5 font-mono text-[12px]" />
+          </div>
+        </div>
+        <div class="flex gap-2 pt-1">
+          <button type="button" id="custClearBtn" class="btn-ghost h-9 px-3 text-[12px]">Clear</button>
+          <button type="button" id="custApplyBtn" class="btn-primary flex-1 h-9 text-[12px] font-semibold">Apply to Sale</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="payModal" class="hidden fixed inset-0 z-40 bg-black/45 flex items-center justify-center p-3">
+    <div class="panel border line rounded-[6px] w-full max-w-md shadow-xl overflow-hidden">
+      <div class="px-4 py-3 border-b line flex items-center justify-between">
+        <span id="payModalTitle" class="font-semibold text-[13px]">Complete Payment</span>
+        <button type="button" data-close="payModal" class="muted"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+      <div id="payModalBody" class="p-4 space-y-3"></div>
+    </div>
+  </div>
+
+  <div id="heldModal" class="hidden fixed inset-0 z-40 bg-black/45 flex items-center justify-center p-3">
+    <div class="panel border line rounded-[6px] w-full max-w-md shadow-xl overflow-hidden">
+      <div class="px-4 py-3 border-b line flex items-center justify-between">
+        <span class="font-semibold text-[13px]">Held Sales (F7)</span>
+        <button type="button" data-close="heldModal" class="muted"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+      <div id="heldBody" class="p-4 space-y-2 max-h-[65vh] overflow-y-auto"></div>
+    </div>
+  </div>
+
+
+
+
+
+
+
+
+
+  <div id="toast" class="hidden fixed bottom-4 left-1/2 -translate-x-1/2 z-50 px-3.5 py-2 rounded-[6px] text-[12px] font-medium text-white shadow-lg" style="background: var(--navy)"></div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const BRANCHES = { PUSAT: { code: 'PUSAT', currency: 'RM', locale: 'en-MY', taxName: 'Pajak', taxRate: 0, regime: 'server', scale: 1 } };
+
+      const load = (k, d) => { try { const v = localStorage.getItem('vexra_srv_' + k); return v ? JSON.parse(v) : d; } catch { return d; } };
+      const save = (k, v) => { try { localStorage.setItem('vexra_srv_' + k, JSON.stringify(v)); return true; } catch { return false; } };
+
+      const state = {
+        view: 'sell',
+        branch: 'PUSAT',
+        cat: 'All',
+        density: load('density', 'grid'),
+        search: '',
+        operator: load('operator', 'Kasir'),
+        catalog: load('catalog', []),
+        queue: load('queue', []),
+        held: load('held', []),
+        cart: [],
+        phone: '',
+        voucher: '',
+        points: 0,
+        method: 'TUNAI',
+        whMode: 'cek',
+        radarFilter: 'all',
+        camStream: null,
+      };
+
+      const $ = (id) => document.getElementById(id);
+      const br = () => BRANCHES[state.branch] || BRANCHES.PUSAT;
+      const esc = (s) => String(s || '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+      const icons = () => { if (window.lucide) window.lucide.createIcons(); };
+      const unitPrice = (it, q) => { let p = it.harga[0][1]; for (const [mq, c] of it.harga) if (q >= mq) p = c; return p; };
+      const fmt = (cents) => {
+        const b = br();
+        const v = (cents * b.scale) / 100;
+        const opt = b.currency === 'Rp' ? { maximumFractionDigits: 0 } : { minimumFractionDigits: 2, maximumFractionDigits: 2 };
+        return b.currency + ' ' + v.toLocaleString(b.locale || 'en-MY', opt);
+      };
+      const toast = (m) => { const t = $('toast'); t.textContent = m; t.classList.remove('hidden'); clearTimeout(toast._t); toast._t = setTimeout(() => t.classList.add('hidden'), 2200); };
+      const strip = (m, kind = 'ok') => {
+        const el = $('scanStrip');
+        el.className = 'px-3.5 py-1.5 text-[12px] font-mono border-b line shrink-0 ' + (kind === 'bad' ? 'pill-bad' : kind === 'warn' ? 'pill-warn' : 'pill-ok');
+        el.textContent = m;
+      };
+
+      const totals = () => {
+        const b = br();
+        let sub = 0, qty = 0;
+        const lines = state.cart.map((c) => {
+          const it = state.catalog.find((p) => p.sku === c.sku);
+          if (!it) return null;
+          const unit = unitPrice(it, c.qty), line = unit * c.qty;
+          sub += line; qty += c.qty;
+          return { it, qty: c.qty, unit, line };
+        }).filter(Boolean);
+        const disc = 0; // potongan poin/voucher dihitung server (pos_hitung)
+        const tax = Math.round(Math.max(0, sub - disc) * b.taxRate / 100);
+        return { b, lines, qty, sub, disc, tax, total: Math.max(0, sub - disc) + tax };
+      };
+
+      const findCode = (raw) => {
+        const c = raw.trim(); if (!c) return null;
+        const gs1 = c.match(/^(?:\][A-Za-z]\d)?\(?01\)?(\d{14})/);
+        const gtin = gs1 ? gs1[1] : (/^(\d{8}|\d{12,14})$/.test(c) ? c.padStart(14, '0') : null);
+        return state.catalog.find((x) => gtin && (x.gtin || []).includes(gtin)) || state.catalog.find((x) => x.sku === c.toUpperCase());
+      };
+
+      // ===== Sambungan ke sistem inti (/api) =====
+      const api = async (aksi, data = {}) => {
+        let r;
+        try {
+          r = await fetch('/api/' + aksi, { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + (sessionStorage.getItem('vx_tok') || '') }, body: JSON.stringify(data) });
+        } catch { throw Object.assign(new Error('Server tidak terjangkau'), { jaringan: true }); }
+        const j = await r.json().catch(() => ({}));
+        if (r.status === 401 && aksi !== 'login') masuk();
+        if (!r.ok) throw Object.assign(new Error(j.error || j.detail || 'Galat ' + r.status), { jaringan: r.status === 401 || r.status === 429 || r.status >= 500 });
+        return 'result' in j ? j.result : j;
+      };
+      const masuk = () => {
+        if ($('loginBox')) return;
+        const el = document.createElement('div');
+        el.id = 'loginBox';
+        el.style.cssText = 'position:fixed;inset:0;z-index:90;background:#08101c;display:flex;align-items:center;justify-content:center;padding:16px';
+        el.innerHTML = '<form class="panel rounded-[8px] p-4 w-full max-w-xs space-y-2"><b>Masuk kasir</b><input name="n" autocomplete="username" placeholder="Nama" class="inp w-full h-10 px-2"><input name="p" type="password" autocomplete="current-password" placeholder="Sandi" class="inp w-full h-10 px-2"><input name="o" inputmode="numeric" placeholder="Kode OTP (jika aktif)" class="inp w-full h-10 px-2"><div class="text-[12px]" style="color:#991b1b"></div><button class="btn-primary w-full h-10">Masuk</button></form>';
+        document.body.appendChild(el);
+        const f = el.querySelector('form');
+        f.addEventListener('submit', async (e) => {
+          e.preventDefault();
+          try {
+            const r = await api('login', { name: f.elements.n.value, password: f.elements.p.value, otp: f.elements.o.value });
+            if (!r.token) throw new Error('Akun ini memakai passkey: masuk lewat /app dulu, lalu buka lagi /app/pos');
+            sessionStorage.setItem('vx_tok', r.token); el.remove(); await kirim(); muat();
+          } catch (err) { f.querySelector('div').textContent = err.message; }
+        });
+      };
+      const muat = async () => {
+        try {
+          const k = await api('pos_katalog');
+          state.catalog = k.barang.map((b) => ({ sku: b.sku || b.kode, kode: b.kode, varian: b.sku || '', nama: b.nama, cat: b.sku ? b.kode : 'Produk', gtin: b.gtin, harga: b.harga, stok: b.stok, img: b.img || '' }));
+          state.queue.filter((q) => q.status === 'pending').forEach((q) => q.nota.baris.forEach((l) => { const p = state.catalog.find((x) => x.kode === l.kode && x.varian === (l.sku || '')); if (p) p.stok -= l.qty; }));
+          state.operator = k.kasir;
+          $('fFefo').elements.aturan.value = k.fefo;
+          BRANCHES.PUSAT.taxRate = +k.ppn;
+          BRANCHES.PUSAT.code = k.cabang || 'PUSAT';
+          save('catalog', state.catalog.map((p) => ({ ...p, img: '' }))); // foto tidak disimpan offline: kuota peramban kecil save('pajak', BRANCHES.PUSAT);
+          strip(`Tersambung ke server · ${state.catalog.length} barang`, 'ok');
+        } catch (e) { strip(e.message, e.jaringan ? 'warn' : 'bad'); }
+        renderMeta(); renderSell();
+      };
+      let mengirim = null;
+      const kirim = () => mengirim || (mengirim = (async () => {
+        for (const q of state.queue.filter((x) => x.status === 'pending').reverse()) {
+          try { q.hasil = await api('pos_jual', q.nota); q.total = q.hasil.total; q.status = 'synced'; }
+          catch (e) { if (e.jaringan) break; q.status = 'ditolak'; q.galat = e.message; }
+          save('queue', state.queue);
+        }
+        renderMeta();
+      })().finally(() => { mengirim = null; }));
+
+      const setView = (v) => {
+        state.view = v;
+        ['sell', 'warehouse', 'radar', 'master', 'palet', 'analitik', 'erp', 'history'].forEach((id) => $('view-' + id).classList.toggle('hidden', id !== v));
+        document.querySelectorAll('[data-view]').forEach((b) => b.classList.toggle('active', b.dataset.view === v));
+        if (v === 'sell') renderSell();
+        if (v === 'warehouse') renderWarehouse();
+        if (v === 'radar') renderRadar();
+        if (v === 'history') renderHistory();
+        if (v === 'analitik') renderAnalitik();
+        if (v === 'erp') renderErp();
+        icons();
+      };
+
+      const renderMeta = () => {
+        $('sbBranchLabel').textContent = `Enterprise POS · ${state.branch}`;
+        if ($('mobBranchLbl')) $('mobBranchLbl').textContent = `${state.branch} · ${br().taxName} ${br().taxRate}%`;
+        $('sbOpName').textContent = state.operator;
+        $('sbOpInit').textContent = state.operator.slice(0, 2).toUpperCase();
+        $('sbQueueBadge').textContent = state.queue.filter((q) => q.status === 'pending').length;
+      };
+
+      const addCart = (sku, d = 1) => {
+        const it = state.catalog.find((p) => p.sku === sku); if (!it) return;
+        const ex = state.cart.find((c) => c.sku === sku);
+        const next = (ex ? ex.qty : 0) + d;
+        if (next > it.stok) { strip(`Insufficient stock for ${sku} (${it.stok} available)`, 'bad'); return; }
+        if (ex) ex.qty = next; else state.cart.push({ sku, qty: d });
+        renderSell();
+      };
+
+      const renderSell = () => {
+        const cats = ['All', ...new Set(state.catalog.map((p) => p.cat))];
+        $('catTabs').innerHTML = cats.map((c) => `<button type="button" data-cat="${esc(c)}" class="cat-tab py-2.5 text-[12px] whitespace-nowrap ${state.cat === c ? 'active' : ''}">${esc(c)}</button>`).join('');
+        $('catTabs').querySelectorAll('button').forEach((b) => b.addEventListener('click', () => { state.cat = b.dataset.cat; renderSell(); }));
+
+        const q = state.search.trim().toLowerCase();
+        const items = state.catalog.filter((p) => (state.cat === 'All' || p.cat === state.cat) && (!q || p.nama.toLowerCase().includes(q) || p.sku.toLowerCase().includes(q)));
+
+        $('sellGrid').classList.toggle('hidden', state.density !== 'grid');
+        $('sellTableWrap').classList.toggle('hidden', state.density !== 'table');
+        $('modeGridBtn').style.borderColor = state.density === 'grid' ? 'var(--navy)' : 'var(--line)';
+        $('modeTableBtn').style.borderColor = state.density === 'table' ? 'var(--navy)' : 'var(--line)';
+
+        if (state.density === 'grid') {
+          $('sellGrid').innerHTML = items.map((p) => {
+            const ex = state.cart.find((c) => c.sku === p.sku);
+            const cnt = ex ? ex.qty : 0;
+            const media = p.img
+              ? `<img src="${p.img}" alt="${esc(p.nama)}" class="w-full h-full object-cover" />`
+              : `<div class="w-full h-full flex items-center justify-center font-mono text-[13px] font-semibold muted" style="background: #f4f5f7">${esc(p.sku)}</div>`;
+            return `
+              <div class="prod-card overflow-hidden flex flex-col cursor-pointer select-none ${cnt ? 'in-cart' : ''}" data-add="${esc(p.sku)}">
+                <div class="aspect-square relative overflow-hidden border-b line" style="background: #f4f5f7">
+                  ${media}
+                  ${cnt ? `<span class="absolute top-1.5 right-1.5 min-w-[20px] h-5 px-1.5 rounded-[4px] font-mono text-[11px] font-semibold text-white flex items-center justify-center tabular" style="background: var(--navy)">${cnt}</span>` : ''}
+                </div>
+                <div class="p-2 flex-1 flex flex-col justify-between gap-1">
+                  <div>
+                    <div class="text-[12px] font-medium leading-tight line-clamp-2">${esc(p.nama)}</div>
+                    <div class="font-mono text-[10px] muted mt-0.5">${esc(p.sku)} · ${p.stok} left</div>
+                  </div>
+                  <div class="flex items-baseline justify-between gap-1">
+                    <span class="font-mono font-semibold text-[12px] tabular">${fmt(p.harga[0][1])}</span>
+                    ${p.harga.length > 1 ? `<span class="font-mono text-[10px] muted">≥${p.harga[1][0]}</span>` : ''}
+                  </div>
+                </div>
+              </div>`;
+          }).join('');
+        } else {
+          $('sellTableBody').innerHTML = items.map((p) => `
+            <tr class="hover:bg-slate-50 cursor-pointer" data-add="${esc(p.sku)}">
+              <td class="py-2 px-3 font-mono text-[12px] muted">${esc(p.sku)}</td>
+              <td class="py-2 px-3 font-medium text-[12px]">${esc(p.nama)}</td>
+              <td class="py-2 px-3 font-mono text-[12px] text-right tabular">${fmt(p.harga[0][1])}</td>
+              <td class="py-2 px-3 font-mono text-[11px] text-right muted tabular">${p.harga[1] ? `≥${p.harga[1][0]} @ ${fmt(p.harga[1][1])}` : '—'}</td>
+              <td class="py-2 px-3 font-mono text-[12px] text-right tabular">${p.stok}</td>
+            </tr>`).join('');
+        }
+        document.querySelectorAll('#view-sell [data-add]').forEach((el) => el.addEventListener('click', () => { addCart(el.dataset.add, 1); }));
+        renderCart(); icons();
+      };
+
+      const renderCart = () => {
+        const t = totals();
+        $('cartQtyTotal').textContent = t.qty;
+        $('holdBtn').disabled = !t.lines.length;
+        $('discardBtn').disabled = !t.lines.length;
+        $('payBtn').disabled = !t.lines.length;
+        $('heldCountPill').classList.toggle('hidden', !state.held.length);
+        $('heldCountPill').textContent = state.held.length;
+
+        $('custLabel').textContent = state.phone || (state.voucher ? `Voucher: ${state.voucher}` : 'Add customer');
+
+        if (!t.lines.length) {
+          $('cartList').innerHTML = `<div class="h-full flex flex-col items-center justify-center p-6 text-center muted"><i data-lucide="scan-barcode" class="w-6 h-6 mb-2 opacity-35"></i><div class="text-[12px] font-medium">No items in sale</div><div class="text-[11px] mt-0.5">Scan barcode (F2) or click a product tile.</div></div>`;
+        } else {
+          $('cartList').innerHTML = t.lines.map((l) => `
+            <div class="px-3.5 py-2 flex items-center gap-2.5">
+              <div class="w-9 h-9 rounded-[4px] border line overflow-hidden shrink-0" style="background: #f4f5f7">
+                ${l.it.img ? `<img src="${l.it.img}" class="w-full h-full object-cover" />` : `<div class="w-full h-full flex items-center justify-center font-mono text-[9px] muted">${esc(l.it.sku.slice(0,3))}</div>`}
+              </div>
+              <div class="min-w-0 flex-1">
+                <div class="text-[12px] font-medium truncate">${esc(l.it.nama)}</div>
+                <div class="font-mono text-[10px] muted flex items-center gap-1 tabular">
+                  <span>${fmt(l.unit)}</span>
+
+                </div>
+              </div>
+              <div class="flex items-center gap-1 shrink-0">
+                <button type="button" data-dec="${esc(l.it.sku)}" class="btn-ghost w-6 h-6 font-mono text-[12px]">-</button>
+                <span class="w-5 text-center font-mono text-[11px] tabular">${l.qty}</span>
+                <button type="button" data-inc="${esc(l.it.sku)}" class="btn-ghost w-6 h-6 font-mono text-[12px]">+</button>
+              </div>
+              <div class="w-[74px] text-right font-mono font-semibold text-[12px] tabular shrink-0">${fmt(l.line)}</div>
+            </div>`).join('');
+          $('cartList').querySelectorAll('[data-dec]').forEach((b) => b.addEventListener('click', () => {
+            const ex = state.cart.find((c) => c.sku === b.dataset.dec); if (!ex) return;
+            ex.qty -= 1; if (ex.qty <= 0) state.cart = state.cart.filter((c) => c.sku !== b.dataset.dec);
+            renderSell();
+          }));
+          $('cartList').querySelectorAll('[data-inc]').forEach((b) => b.addEventListener('click', () => addCart(b.dataset.inc, 1)));
+        }
+
+        $('sumSub').textContent = fmt(t.sub);
+        $('rowDisc').classList.toggle('hidden', t.disc <= 0);
+        $('sumDisc').textContent = '-' + fmt(t.disc);
+        $('taxTitle').textContent = `${t.b.taxName} ${t.b.taxRate}% · ${t.b.regime}`;
+        $('sumTax').textContent = fmt(t.tax);
+        $('payBtnTotal').textContent = fmt(t.total);
+        if ($('mobCartCount')) $('mobCartCount').textContent = `${t.qty} item${t.qty === 1 ? '' : 's'}`;
+        if ($('mobCartTotal')) $('mobCartTotal').textContent = fmt(t.total);
+      };
+
+      const renderWarehouse = () => {
+        document.querySelectorAll('#whTabs button').forEach((b) => { b.style.borderColor = b.dataset.wh === state.whMode ? 'var(--navy)' : 'var(--line)'; b.style.fontWeight = b.dataset.wh === state.whMode ? '600' : '500'; });
+      };
+
+      const runWh = async () => {
+        const raw = $('whScan').value.trim(); if (!raw) return;
+        const mode = state.whMode, bn = $('whBanner');
+        const tampil = (kelas, teks) => { bn.className = 'px-3 py-2 rounded-[6px] font-mono text-[12px] ' + kelas; bn.textContent = teks; };
+        const p = findCode(raw);
+        const data = p && p.gtin[0] && raw.toUpperCase() === p.sku.toUpperCase() ? p.gtin[0] : raw;
+        $('whRunBtn').disabled = true;
+        try {
+          const h = await api('scan_gudang', { data, mode, lokasi: $('whBin').value.trim() });
+          if (mode === 'cek') tampil(h.basi ? 'pill-bad' : 'pill-ok', `${h.sku || h.kode}: ` + (h.letak.map((x) => `${x.lokasi} (${x.qty}${x.lot ? ' lot ' + x.lot : ''})`).join(' · ') || 'tidak ada di bin'));
+          else tampil('pill-ok', `${mode === 'taruh' ? 'TARUH' : 'PICK'} tercatat di server: ${h.sku || h.kode}`);
+          $('whScan').value = '';
+          if (mode !== 'cek') muat();
+        } catch (e) { tampil('pill-bad', e.message); }
+        $('whRunBtn').disabled = false;
+      };
+
+      const renderRadar = async () => {
+        const isi = (h) => { $('radarTableBody').innerHTML = h; };
+        const pesan = (t) => isi(`<tr><td colspan="7" class="py-6 text-center muted">${esc(t)}</td></tr>`);
+        pesan('Memuat dari server…');
+        try {
+          const list = (await api('radar_exp')).filter((r) => state.radarFilter === 'all' || r.hari <= +state.radarFilter);
+          $('sbRadarBadge').textContent = list.length;
+          if (!list.length) return pesan('Tidak ada lot berisiko.');
+          isi(list.map((r) => `<tr><td class="py-2 px-3 font-medium">${esc(r.kode)}</td><td class="py-2 px-3 font-mono">${esc(r.lot)}</td><td class="py-2 px-3 font-mono" colspan="5">${esc(r.kedaluwarsa)} · ${r.hari} hari · ${r.berisiko} unit berisiko</td></tr>`).join(''));
+        } catch (e) { pesan(e.message); }
+      };
+
+      let riwayat = [];
+      const gambarRiwayat = () => {
+        const baris = (waktu, id, total, metode, status, kelas, bisaVoid) => `<tr><td class="py-2 px-3 font-mono text-[11px]"><div>${esc(waktu)}</div><div class="muted">${esc(id.slice(0, 8))}</div></td><td class="py-2 px-3 font-mono" colspan="4">${esc(metode)}</td><td class="py-2 px-3 font-mono text-right">${esc(total)}</td><td class="py-2 px-3"><span class="px-1.5 rounded ${kelas}">${esc(status)}</span>${bisaVoid ? ` <button type="button" class="btn-ghost px-2" data-void="${esc(id)}">Void</button>` : ''}</td></tr>`;
+        const lokal = state.queue.filter((q) => q.status !== 'synced').map((q) => baris(q.nota.hari, q.nota.id, fmt(q.total), q.nota.metode, q.status === 'ditolak' ? 'DITOLAK: ' + q.galat : 'BELUM TERKIRIM', q.status === 'ditolak' ? 'pill-bad' : 'pill-warn'));
+        const server = riwayat.map((r) => { const h = JSON.parse(r.hasil); return baris(r.hari, r.id, fmt(Math.round(r.total * 100)), `${h.metode} · ${h.faktur.join(', ')} · ${r.oleh}`, r.batal ? 'VOID oleh ' + r.batal : 'DI SERVER', r.batal ? 'pill-bad' : 'pill-ok', !r.batal); });
+        $('historyBody').innerHTML = lokal.concat(server).join('') || `<tr><td colspan="7" class="py-8 text-center muted">Belum ada nota.</td></tr>`;
+        $('historyBody').querySelectorAll('[data-void]').forEach((b) => b.addEventListener('click', () => dialog('Void nota (oleh supervisor)', 'Alasan', async (alasan) => {
+          await api('pos_batal', { id: b.dataset.void, alasan }); toast('Nota di-void'); await muat(); renderHistory();
+        })));
+      };
+      const renderHistory = async () => {
+        gambarRiwayat();
+        try { riwayat = await api('pos_daftar'); gambarRiwayat(); } catch (e) { toast(e.message); }
+      };
+
+      const dialog = (judul, label, jalankan) => {
+        $('payModal').classList.remove('hidden');
+        $('payModalTitle').textContent = judul;
+        $('payModalBody').innerHTML = `<input id="dlgIsi" class="inp w-full h-10 px-2" placeholder="${esc(label)}"><div id="dlgPesan" class="text-[12px] whitespace-pre-line"></div><button type="button" id="dlgOk" class="btn-primary w-full h-10">Proses</button>`;
+        $('dlgOk').addEventListener('click', async () => {
+          const isi = $('dlgIsi').value.trim(); if (!isi) return;
+          $('dlgOk').disabled = true;
+          try { const hasil = await jalankan(isi); if (hasil) $('dlgPesan').textContent = hasil; else $('payModal').classList.add('hidden'); }
+          catch (e) { $('dlgPesan').textContent = e.message; $('dlgOk').disabled = false; }
+        });
+      };
+      const openTutup = () => { dialog('Tutup kas', 'Uang fisik di laci, contoh 250.50', async (fisik) => {
+        await kirim();
+        if (state.queue.some((q) => q.status === 'pending')) throw new Error('Masih ada nota belum terkirim');
+        const r = await api('pos_tutup', { fisik: fisik.replace(',', '.') });
+        return [`Menurut buku: ${fmt(r.diharapkan)}`, `Fisik: ${fmt(r.fisik)}`, `Selisih: ${fmt(r.selisih)}`, ...r.penjualan.map((p) => `${p.metode}: ${p.nota} nota, ${fmt(p.total)}`)].join('\n');
+      });
+        $('payModalBody').insertAdjacentHTML('beforeend', '<button type="button" id="dlgModal" class="btn-ghost w-full h-10">Isi modal laci</button>');
+        $('dlgModal').addEventListener('click', openModal);
+      };
+
+      const openModal = () => dialog('Modal laci', 'Jumlah, contoh 100', async (jumlah) => {
+        const r = await api('pos_modal', { jumlah: jumlah.replace(',', '.') });
+        return `Tercatat. Saldo laci: ${fmt(r.saldo)}`;
+      });
+
+      const openPay = async () => {
+        const t = totals(); if (!t.lines.length) return;
+        const baris = t.lines.map((l) => ({ kode: l.it.kode, qty: l.qty, harga: l.unit, ...(l.it.varian ? { sku: l.it.varian } : {}) }));
+        const telp = state.phone.trim(), poin = Math.floor(+state.points || 0), voucher = state.voucher.trim();
+        let k;
+        try { k = await api('pos_hitung', { baris, telp, poin, voucher }); }
+        catch (e) {
+          if (!e.jaringan || poin || voucher) return strip(e.jaringan ? 'Poin/voucher butuh koneksi server' : e.message, 'bad');
+          k = { total: t.total, bayar: t.total };
+        }
+        $('payModal').classList.remove('hidden');
+        $('payModalTitle').textContent = `Pembayaran · ${fmt(k.bayar)}`;
+        $('payModalBody').innerHTML = `<div class="flex gap-2 mb-2"><input id="splitJumlah" inputmode="decimal" placeholder="Bayar terbagi: jumlah (opsional)" class="inp flex-1 min-w-0 h-10 px-2"><select id="splitMetode" aria-label="Metode bagian" class="inp h-10">${['QR', 'KARTU', 'TRANSFER', 'TUNAI'].map((m) => `<option>${m}</option>`).join('')}</select></div><p class="muted text-[12px] mb-2">Lalu tekan metode untuk sisanya.</p><div class="grid grid-cols-2 gap-2">${['TUNAI', 'KARTU', 'QR', 'TRANSFER'].map((m) => `<button type="button" data-tm="${m}" class="btn-primary h-11 text-[12px] font-semibold">${m}</button>`).join('')}</div>`;
+        $('payModalBody').querySelectorAll('[data-tm]').forEach((b) => b.addEventListener('click', async () => {
+          const porsi = Math.round(+$('splitJumlah').value.replace(',', '.') * 100), lain = $('splitMetode').value;
+          if ($('splitJumlah').value.trim() && !(porsi > 0 && porsi < k.bayar && lain !== b.dataset.tm)) return strip('Jumlah terbagi harus di bawah total dan metodenya berbeda', 'bad');
+          const bagian = porsi > 0 ? { [lain]: porsi } : undefined;
+          $('payModalBody').querySelectorAll('button').forEach((x) => { x.disabled = true; });
+          const d = new Date(), hari = new Date(d - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+          const q = { status: 'pending', total: k.total, nota: { id: crypto.randomUUID(), hari, baris, metode: b.dataset.tm, bagian, telp, poin, voucher } };
+          state.queue.unshift(q);
+          if (!save('queue', state.queue)) { state.queue.shift(); $('payModal').classList.add('hidden'); return strip('Penyimpanan perangkat penuh: nota tidak dibuat', 'bad'); }
+          t.lines.forEach((l) => { l.it.stok -= l.qty; });
+          state.cart = []; state.voucher = ''; state.points = 0; state.phone = '';
+          renderSell();
+          await kirim();
+          const gagal = q.status === 'ditolak';
+          $('payModalTitle').textContent = gagal ? 'Ditolak server' : q.status === 'synced' ? 'Tersimpan di server' : 'Offline: menunggu kirim';
+          $('payModalBody').innerHTML = `<div id="printTarget" class="subtle border line rounded-[6px] p-3 font-mono text-[11px] space-y-1">${gagal ? esc(q.galat) + '<br>JANGAN serahkan barang; kembalikan pembayaran.' : `<div>${esc(hari)} · ${esc(q.nota.id.slice(0, 8))}</div><div>${q.hasil ? esc(q.hasil.faktur.join(', ')) : 'SEMENTARA'}</div>${t.lines.map((l) => `<div>${l.qty} x ${esc(l.it.sku)} = ${fmt(l.line)}</div>`).join('')}<div><b>TOTAL ${fmt(q.total)} · ${esc(q.nota.metode)}</b></div>`}</div>${gagal ? '' : '<button type="button" id="prBtn" class="btn-ghost w-full h-10">Cetak</button>'}`;
+          if ($('prBtn')) $('prBtn').addEventListener('click', () => window.print());
+        }));
+      };
+
+      const openHeld = () => {
+        $('heldBody').innerHTML = state.held.length ? state.held.map((h) => `<div class="subtle border line rounded-[6px] p-3 flex items-center justify-between gap-2"><div><div class="font-mono text-[12px] font-semibold">${esc(h.label)}</div><div class="text-[11px] muted">${h.cart.reduce((a,b)=>a+b.qty,0)} items · ${esc(h.waktu)}</div></div><div class="flex gap-1.5"><button type="button" data-res="${esc(h.id)}" class="btn-primary h-7 px-2.5 text-[11px]">Resume</button><button type="button" data-drp="${esc(h.id)}" class="btn-ghost h-7 px-2 text-[11px]">Drop</button></div></div>`).join('') : `<div class="py-6 text-center muted text-[12px]">No held sales.</div>`;
+        $('heldBody').querySelectorAll('[data-res]').forEach((b) => b.addEventListener('click', () => {
+          const i = state.held.findIndex(x=>x.id===b.dataset.res); if (i<0) return;
+          const h = state.held.splice(i,1)[0]; state.cart = h.cart; state.phone = h.phone||''; state.voucher = h.voucher||''; state.points = h.points||0;
+          save('held', state.held); $('heldModal').classList.add('hidden'); renderSell(); toast('Sale resumed');
+        }));
+        $('heldBody').querySelectorAll('[data-drp]').forEach((b) => b.addEventListener('click', () => {
+          state.held = state.held.filter(x=>x.id!==b.dataset.drp); save('held', state.held); openHeld(); renderCart();
+        }));
+        $('heldModal').classList.remove('hidden');
+      };
+
+      const holdSale = () => {
+        if (!state.cart.length) return;
+        state.held.unshift({ id: 'h-'+Date.now(), label: state.phone || `Hold #${state.held.length+1}`, waktu: new Date().toTimeString().slice(0,5), cart: JSON.parse(JSON.stringify(state.cart)), phone: state.phone, voucher: state.voucher, points: state.points });
+        state.cart = []; state.phone = ''; state.voucher = ''; state.points = 0;
+        save('held', state.held); renderSell(); toast('Sale held');
+      };
+
+      const stopCam = () => { if (state.camStream) { state.camStream.getTracks().forEach(t=>t.stop()); state.camStream = null; } $('camPanel').classList.add('hidden'); };
+
+      // Produk & pelanggan: aturan, izin, dan validasi tetap di server
+      [['fProduk', 'produk_simpan'], ['fStok', 'stok_tambah'], ['fAnggota', 'anggota_daftar'], ['fCek', 'poin_cek'], ['fFefo', 'pos_fefo']].forEach(([id, aksi]) => $(id).addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const f = e.target, pesan = $('masterPesan'), tombol = f.querySelector('button');
+        tombol.disabled = true; pesan.textContent = 'Mengirim…';
+        try {
+          const r = await api(aksi, Object.fromEntries(new FormData(f)));
+          // kasir membaca daftar harga, jadi harga produk dicatat juga di sana
+          if (aksi === 'produk_simpan') await api('harga_set', { grade: f.elements.kode.value.trim().toUpperCase(), harga: f.elements.price.value });
+          pesan.textContent = aksi === 'poin_cek' ? `${r.nama}: ${r.poin} poin` : ['Tersimpan di server.', ...[r.peringatan || []].flat()].join(' ');
+          f.reset();
+          if (['produk_simpan', 'stok_tambah', 'pos_fefo'].includes(aksi)) await muat();
+        } catch (err) { pesan.textContent = err.message; }
+        tombol.disabled = false;
+      }));
+
+      $('fFoto').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const f = e.target, pesan = $('masterPesan');
+        pesan.textContent = 'Mengunggah…';
+        try {
+          const img = await createImageBitmap(f.elements.file.files[0]);
+          const skala = Math.min(1, 320 / Math.max(img.width, img.height));
+          const c = Object.assign(document.createElement('canvas'), { width: Math.round(img.width * skala), height: Math.round(img.height * skala) });
+          c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+          await api('produk_gambar', { kode: f.elements.kode.value.trim(), gambar: c.toDataURL('image/jpeg', 0.75) });
+          f.reset(); pesan.textContent = 'Foto tersimpan di server.';
+          await muat();
+        } catch (err) { pesan.textContent = err.message; }
+      });
+
+      // ===== Tabel umum untuk jawaban server =====
+      const sel = (x) => esc(x !== null && typeof x === 'object' ? JSON.stringify(x) : x ?? '');
+      const tabel = (r) => {
+        if (r === null || typeof r !== 'object') return `<p class="text-[13px]">${sel(r)}</p>`;
+        if (!Array.isArray(r)) return Object.entries(r).map(([k, x]) => `<div class="mt-2"><b class="text-[12px]">${esc(k)}</b>${tabel(x)}</div>`).join('');
+        if (!r.length) return '<p class="muted text-[12px]">Belum ada data.</p>';
+        const rows = r.map((x) => (x !== null && typeof x === 'object' ? x : { nilai: x }));
+        const kol = Object.keys(rows[0]);
+        return `<div class="overflow-x-auto"><table class="text-[12px] w-full"><tr>${kol.map((k) => `<th class="text-left p-1">${esc(k)}</th>`).join('')}</tr>${rows.map((x) => `<tr>${kol.map((k) => `<td class="p-1 font-mono">${sel(x[k])}</td>`).join('')}</tr>`).join('')}</table></div>`;
+      };
+      const tampil = async (id, kerja) => {
+        $(id).textContent = 'Memuat…';
+        try { $(id).innerHTML = tabel(await kerja()); } catch (e) { $(id).textContent = e.message; }
+      };
+      const renderAnalitik = () => tampil('anHasil', async () => {
+        const r = await api('pos_analitik');
+        return { 'Total penjualan': fmt(r.nota_total), 'Per hari': r.per_hari.map(([hari, n]) => ({ hari, total: fmt(n) })),
+          'Per metode bayar': Object.entries(r.per_metode).map(([metode, n]) => ({ metode, total: fmt(n) })), Terlaris: r.terlaris.map(([kode, unit]) => ({ kode, unit })) };
+      });
+      const palet = (aksi) => tampil('plHasil', async () => {
+        const r = await api(aksi, { po: $('plPo').value, lokasi: $('plLok').value.trim(), label: [$('plLabel').value.split('\n').map((x) => x.trim()).filter(Boolean)] });
+        if (r.diterima) { $('plLabel').value = ''; await muat(); }
+        return r;
+      });
+      $('plHitung').addEventListener('click', () => palet('hitung_palet'));
+      $('plTerima').addEventListener('click', () => palet('terima_palet'));
+
+      // ===== ERP & CRM: semua perintah dari katalog server, izin tetap diperiksa server =====
+      let menu = [];
+      const formErp = () => {
+        const a = menu.find((x) => x.aksi === $('erpAksi').value);
+        $('erpHasil').textContent = '';
+        $('erpForm').innerHTML = a ? a.isian.map((n) => `<input name="${esc(n)}" placeholder="${esc(n)}" aria-label="${esc(n)}" class="inp w-full h-10 px-2">`).join('') + `<button class="inp h-10 px-4">${a.baca ? 'Tampilkan' : 'Jalankan'}</button>` : '';
+      };
+      const renderErp = async () => {
+        if (menu.length) return;
+        try {
+          menu = await api('katalog');
+          const grup = [...new Set(menu.map((x) => x.modul))].sort();
+          $('erpAksi').innerHTML = '<option value="">Pilih perintah</option>' + grup.map((g) => `<optgroup label="${esc(g)}">${menu.filter((x) => x.modul === g).map((x) => `<option>${esc(x.aksi)}</option>`).join('')}</optgroup>`).join('');
+          formErp();
+        } catch (e) { $('erpHasil').textContent = e.message; }
+      };
+      $('erpAksi').addEventListener('change', formErp);
+      $('erpForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const a = menu.find((x) => x.aksi === $('erpAksi').value), tombol = e.target.querySelector('button');
+        if (!a.baca && tombol.textContent !== 'Yakin, jalankan') { tombol.textContent = 'Yakin, jalankan'; return; }
+        tampil('erpHasil', async () => {
+          const data = {};
+          for (const [k, x] of new FormData(e.target)) if (x !== '') data[k] = /^[[{]/.test(x) ? JSON.parse(x) : x;
+          return api(a.aksi, data);
+        }).then(() => { if (!a.baca) tombol.textContent = 'Jalankan'; });
+      });
+
+      // ---------- INIT & BIND ----------
+      Object.assign(BRANCHES.PUSAT, load('pajak', {}));
+      renderMeta(); setView('sell');
+      if (sessionStorage.getItem('vx_tok')) kirim().then(muat); else masuk();
+      window.addEventListener('online', () => kirim().then(muat));
+      setInterval(() => { if (sessionStorage.getItem('vx_tok') && state.queue.some((q) => q.status === 'pending')) kirim(); }, 15000);
+      document.querySelectorAll('[data-view]').forEach((b) => b.addEventListener('click', () => setView(b.dataset.view)));
+      document.querySelectorAll('[data-close]').forEach((b) => b.addEventListener('click', () => $(b.dataset.close).classList.add('hidden')));
+
+      $('modeGridBtn').addEventListener('click', () => { state.density = 'grid'; save('density', 'grid'); renderSell(); });
+      $('modeTableBtn').addEventListener('click', () => { state.density = 'table'; save('density', 'table'); renderSell(); });
+      $('sellSearch').addEventListener('input', (e) => { state.search = e.target.value; if (state.view==='sell') renderSell(); });
+      $('sellSearch').addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+          e.preventDefault(); const p = findCode(e.target.value);
+          if (p) { addCart(p.sku, 1); strip(`Added ${p.sku}`, 'ok'); e.target.value = ''; state.search = ''; renderSell(); }
+          else strip(`Not found: ${e.target.value}`, 'bad');
+        }
+      });
+      $('camBtn').addEventListener('click', async () => {
+        if (state.camStream) { stopCam(); return; }
+        try { state.camStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } }); $('camVideo').srcObject = state.camStream; $('camPanel').classList.remove('hidden'); await $('camVideo').play(); }
+        catch { strip('Camera unavailable; type SKU or use scanner', 'warn'); }
+      });
+      $('camCloseBtn').addEventListener('click', stopCam);
+
+      $('retrieveBtn').addEventListener('click', openHeld);
+      $('holdBtn').addEventListener('click', holdSale);
+      $('discardBtn').addEventListener('click', () => { state.cart = []; renderSell(); });
+      $('payBtn').addEventListener('click', openPay);
+      $('sbZReportBtn').addEventListener('click', openTutup);
+      $('sbOperatorBtn').addEventListener('click', openTutup);
+
+      $('custBtn').addEventListener('click', () => { $('custPhoneInp').value = state.phone; $('voucherInp').value = state.voucher; $('pointsInp').value = state.points||''; $('custModal').classList.remove('hidden'); });
+      $('custClearBtn').addEventListener('click', () => { state.phone=''; state.voucher=''; state.points=0; $('custModal').classList.add('hidden'); renderCart(); });
+      $('custApplyBtn').addEventListener('click', () => { state.phone = $('custPhoneInp').value.trim(); state.voucher = $('voucherInp').value.trim().toUpperCase(); state.points = +$('pointsInp').value||0; $('custModal').classList.add('hidden'); renderCart(); });
+
+      document.querySelectorAll('#whTabs button').forEach((b) => b.addEventListener('click', () => { state.whMode = b.dataset.wh; renderWarehouse(); }));
+      $('whRunBtn').addEventListener('click', runWh);
+      $('whScan').addEventListener('keydown', (e) => { if (e.key==='Enter'){ e.preventDefault(); runWh(); } });
+
+      $('radarFilter').addEventListener('change', (e) => { state.radarFilter = e.target.value; renderRadar(); });
+      $('syncBtn').addEventListener('click', async () => { await kirim(); renderHistory(); });
+
+      // REAL KEYBOARD SHORTCUTS (F2, F4, F7, F8, F9, Esc)
+      window.addEventListener('keydown', (e) => {
+        if (e.key === 'F2') { e.preventDefault(); setView('sell'); $('sellSearch').focus(); }
+        else if (e.key === 'F4') { e.preventDefault(); $('custBtn').click(); }
+        else if (e.key === 'F7') { e.preventDefault(); openHeld(); }
+        else if (e.key === 'F8') { e.preventDefault(); holdSale(); }
+        else if (e.key === 'F9') { e.preventDefault(); if (state.cart.length) openPay(); }
+        else if (e.key === 'Escape') { ['custModal','payModal','heldModal'].forEach(id=>$(id).classList.add('hidden')); }
+      });
+
+      // Mobile ERP Drawer & Full-Screen Cart Sheet
+      const closeMobDrawer = () => $('mobDrawer').classList.add('hidden');
+      $('mobMenuBtn').addEventListener('click', () => { $('mobDrawer').classList.remove('hidden'); icons(); });
+      $('mobDrawerClose').addEventListener('click', closeMobDrawer);
+      $('mobDrawerBackdrop').addEventListener('click', closeMobDrawer);
+      document.querySelectorAll('[data-mob-nav]').forEach((b) => b.addEventListener('click', closeMobDrawer));
+      $('mobZBtn').addEventListener('click', openTutup);
+      $('mobDrawerZBtn').addEventListener('click', () => { closeMobDrawer(); openTutup(); });
+      $('mobOpenCartBtn').addEventListener('click', () => { $('cartDrawer').classList.remove('hidden'); $('cartDrawer').classList.add('flex'); icons(); });
+      $('mobCartBackBtn').addEventListener('click', () => { $('cartDrawer').classList.add('hidden'); $('cartDrawer').classList.remove('flex'); });
+
+      window.addEventListener('pagehide', stopCam);
+    })();
+  </script>
+</body>
+</html>
+

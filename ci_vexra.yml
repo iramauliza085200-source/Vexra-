@@ -1,0 +1,49 @@
+# simpan sebagai .github/workflows/ci.yml  (#16)
+name: tes
+on: [push, pull_request]
+jobs:
+  tes:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17
+        env: {POSTGRES_PASSWORD: tes}
+        ports: ["5432:5432"]
+        options: --health-cmd pg_isready --health-interval 5s --health-retries 10
+      redis:
+        image: redis:7
+        ports: ["6379:6379"]
+    env:
+      DATABASE_URL: postgresql://postgres:tes@localhost:5432/postgres
+      VEXRA_DEV: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - run: pip install -r requirements.txt -c constraints.txt
+      - run: REDIS_URL=redis://localhost:6379/15 python test_bersama.py
+      - run: python periksa.py                 # gerbang statis, termasuk larangan menulis ulang modul
+      - run: python vexra_app.py --cek        # perakitan ASLI: FastAPI + PostgreSQL
+      - name: isolasi perusahaan (RLS) dengan peran bukan superuser
+        run: |
+          psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -c "CREATE ROLE uji_rls LOGIN PASSWORD 'tes'" -c "CREATE DATABASE rls_uji OWNER uji_rls"
+          DATABASE_URL=postgresql://uji_rls:tes@localhost:5432/rls_uji python test_fondasi.py
+      - name: isolasi cabang (RLS) dengan peran bukan superuser
+        run: |
+          psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -c "CREATE DATABASE rls_cabang OWNER uji_rls"
+          DATABASE_URL=postgresql://uji_rls:tes@localhost:5432/rls_cabang python test_cabang_rbac.py
+          psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -c "CREATE DATABASE akun_cabang OWNER uji_rls"
+          DATABASE_URL=postgresql://uji_rls:tes@localhost:5432/akun_cabang python test_akun_cabang.py
+      - name: tiap berkas tes memakai database bersih
+        run: |
+          ADMIN_URL="$DATABASE_URL"
+          for f in test_*.py; do
+            echo "== $f"
+            psql "$ADMIN_URL" -q -v ON_ERROR_STOP=1 -c "DROP DATABASE IF EXISTS tes_berkas WITH (FORCE)" -c "CREATE DATABASE tes_berkas"
+            DATABASE_URL="${ADMIN_URL%/*}/tes_berkas" python "$f" || exit 1
+          done
+      - run: for f in vexra_v31_base.py vexra_v31_{aura,core,erp,extras,growth,hantu,kanal,nexus,plus,titan,enterprise}.py; do echo "== $f"; python "$f" --selftest || exit 1; done
+        shell: bash
+      - run: python pemburu.py --tes && python vexra_pemburu.py --tes      # jembatan PEMBURU: unit, rantai, anggaran alpha, A/A
+      - run: python vexra_v31_sambung.py --tes && python vexra_v31_ide.py && python vexra_v31_infra.py && python vexra_v31_pengaman.py
+

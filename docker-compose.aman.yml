@@ -1,0 +1,16 @@
+# Pakai: docker compose -f docker-compose.v30.yml -f docker-compose.aman.yml up -d
+services:
+  proxy:
+    image: caddy:2.10
+    ports: ["80:80", "443:443"]
+    environment: {DOMAIN: "${DOMAIN:?isi DOMAIN}"}
+    volumes: ["./Caddyfile:/etc/caddy/Caddyfile:ro", "caddy:/data"]
+    security_opt: ["no-new-privileges:true"]
+    restart: unless-stopped
+    depends_on: [app]
+  app:
+    environment:
+      ALLOWED_HOSTS: "${DOMAIN},127.0.0.1"
+      VEXRA_DEV: "0"
+volumes: {caddy: {}}
+

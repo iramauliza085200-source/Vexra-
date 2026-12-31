@@ -1,0 +1,12 @@
+# TLS otomatis. Jika memakai CDN/WAF di depan, atur trusted_proxies ke rentang IP CDN,
+# kalau tidak semua pengunjung terlihat sebagai IP CDN dan bisa terblokir bersama.
+{$DOMAIN} {
+	@tutup path /docs* /redoc* /openapi.json /titan/metrics /.env* /.git*
+	respond @tutup 404
+	request_body {
+		max_size 12MB
+	}
+	header -Server
+	reverse_proxy app:8000
+}
+

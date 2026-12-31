@@ -1,0 +1,51 @@
+# Demo publik mandiri (database sendiri, data sintetis). Jalankan lewat: sh demo_publik.sh domain-anda
+name: vexra-demo
+x-app: &app
+  build: .
+  user: nobody
+  environment:
+    DATABASE_URL: postgresql://vexra:${APP_DB_PASS}@db:5432/vexra_demo
+    VEXRA_DB: demo_sandbox.db
+    VEXRA_V26_DB: demo_sandbox_v26.db
+    VEXRA_DEV: "0"
+    DOMAIN: ${DOMAIN}
+    ALLOWED_HOSTS: ${DOMAIN},127.0.0.1
+    WHATSAPP_APP_SECRET: ${RAHASIA_WA}
+    WA_VERIFY_TOKEN: ${RAHASIA_VERIFY}
+    ADMIN_API_KEY: ${RAHASIA_ADMIN}
+    RECEIPT_HMAC_KEY: ${RAHASIA_HMAC}
+    WEB_CONCURRENCY: "1"
+  security_opt: ["no-new-privileges:true"]
+  cap_drop: ["ALL"]
+services:
+  db:
+    image: postgres:17
+    environment:
+      POSTGRES_DB: vexra_demo
+      POSTGRES_PASSWORD: ${PG_PASS}
+      APP_DB_PASS: ${APP_DB_PASS}
+      BACKUP_DB_PASS: ${BACKUP_DB_PASS}
+    volumes: ["./db-init.sh:/docker-entrypoint-initdb.d/10-peran.sh:ro", "pg:/var/lib/postgresql/data"]
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-d", "vexra_demo"]
+      interval: 5s
+      retries: 30
+    restart: unless-stopped
+  isi:
+    <<: *app
+    command: ["python", "demo_sandbox.py", "--publik"]
+    depends_on: {db: {condition: service_healthy}}
+  app:
+    <<: *app
+    depends_on: {db: {condition: service_healthy}}
+    restart: unless-stopped
+  proxy:
+    image: caddy:2.10
+    ports: ["80:80", "443:443"]
+    environment: {DOMAIN: "${DOMAIN}"}
+    volumes: ["./Caddyfile.demo:/etc/caddy/Caddyfile:ro", "caddy:/data"]
+    security_opt: ["no-new-privileges:true"]
+    depends_on: [app]
+    restart: unless-stopped
+volumes: {pg: {}, caddy: {}}
+

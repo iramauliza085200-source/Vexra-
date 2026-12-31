@@ -1,0 +1,23 @@
+# Demo publik: hanya pintu baca. Selain yang disebut di sini dijawab 404.
+{$DOMAIN} {
+	@mesin {
+		method POST
+		path /mcp /api/accounts /api/kanal_atp /api/kanal_order_daftar /api/report /api/stock
+	}
+	@dok {
+		method GET
+		path /mitra/openapi.json
+	}
+	header -Server
+	handle @mesin {
+		request_body {
+			max_size 64KB
+		}
+		reverse_proxy app:8000
+	}
+	handle @dok {
+		reverse_proxy app:8000
+	}
+	respond 404
+}
+

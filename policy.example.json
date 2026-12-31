@@ -1,0 +1,10 @@
+{"HQ": {"SKU-1": {"PT Contoh": {
+  "sanksi": [], "limit": 100000, "outstanding": 0, "overdue": 0, "fraud": 0, "compliance": 1,
+  "cost": 70, "cost_baseline": 70, "list": 120, "min_price": 85, "min_margin": 15, "max_disc": 30,
+  "market_price": 102, "paid_on_time": 12, "paid_late": 0, "recovery": 0.4, "down_payment": 0.5,
+  "new_buyer": false, "bank_changed": false, "urgent": false, "country_mismatch": false, "qty_history": [90, 110, 100],
+  "licence_ok": true, "contract": ["pembayaran", "hukum", "sengketa", "tanggung_jawab", "force_majeure"],
+  "cash": 50000, "cash_reserve": 10000, "cost_of_capital": 0.12, "payment_days": 30,
+  "deadline_days": 21, "lead_mean": 14, "lead_sd": 3
+}}}}
+

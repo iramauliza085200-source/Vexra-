@@ -1,0 +1,26 @@
+[Unit]
+Description=Vexra Threads bot
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+DynamicUser=yes
+StateDirectory=vexra-bot
+WorkingDirectory=/opt/vexra-bot
+EnvironmentFile=/etc/vexra-bot.env
+Environment=BOT_DB=/var/lib/vexra-bot/bot.db PYTHONUNBUFFERED=1
+ExecStart=/opt/vexra-bot/venv/bin/python vexra_threads_bot.py
+Restart=on-failure
+RestartSec=60
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+CapabilityBoundingSet=
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+MemoryMax=256M
+
+[Install]
+WantedBy=multi-user.target
+
