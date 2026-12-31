@@ -18,7 +18,7 @@ def status(order):
     return v.sql("SELECT status FROM invoices WHERE tenant_id='T' AND order_id=%s", (order,)).fetchone()[0]
 
 
-# 1) pembayaran selesai di pekerja lain tepat sesudah pembersih membaca daftar invois
+#  1) pembayaran selesai di pekerja lain tepat sesudah pembersih membaca daftar invois
 invois("b-1", "OPEN", 1.0, rujukan.rujukan_baru())
 asli = v.sql
 sempat = []
@@ -35,13 +35,13 @@ def selipkan(q, *a):
 v.sql = selipkan
 baris = v.expire_invoices()
 v.sql = asli
-# sah: pembersih menang lebih dulu (EXPIRED) atau pembayaran menang (PAID); yang salah: PAID lalu ditimpa EXPIRED
+#  sah: pembersih menang lebih dulu (EXPIRED) atau pembayaran menang (PAID); yang salah: PAID lalu ditimpa EXPIRED
 assert sempat and status("b-1") == ("PAID" if sempat[0] else "EXPIRED"), "status lunas ditimpa EXPIRED"
 assert sempat[0] or [r["order_id"] for r in baris] == ["b-1"]
 invois("b-2", "PAID", 1.0, rujukan.rujukan_baru())
 assert v.expire_invoices() == [] and status("b-2") == "PAID"
 
-# 2) Ali membayar terlambat memakai rujukan invois kedaluwarsanya; Budi berutang jumlah yang sama
+#  2) Ali membayar terlambat memakai rujukan invois kedaluwarsanya; Budi berutang jumlah yang sama
 ref_ali, ref_budi = rujukan.rujukan_baru(), rujukan.rujukan_baru()
 invois("ali-1", "EXPIRED", 1.0, ref_ali)
 invois("budi-1", "OPEN", 9e12, ref_budi)

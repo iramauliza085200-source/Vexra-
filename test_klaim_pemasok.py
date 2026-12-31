@@ -43,13 +43,13 @@ def po(pay_now=False, qty=10):
     return pid
 
 
-# ---------- 1 radar dan periksa ----------
+#  ---------- 1 radar dan periksa ----------
 p1 = po()
 cek(f"PO#{p1}" in Q.radar() and "sisa 7 hari" in Q.radar(), "PO baru diterima muncul di radar dengan hitung mundur 7 hari")
 Q.periksa(p1, "uji")
 cek(f"PO#{p1}" not in Q.radar(), "PO yang sudah diperiksa keluar dari radar")
 
-# ---------- 2 batas jumlah dan nilai ----------
+#  ---------- 2 batas jumlah dan nilai ----------
 c1 = Q.buka(p1, "KURANG", 3, 0, "dus kurang 3", "uji")
 salah(lambda: Q.buka(p1, "RUSAK", 8, 0, "", "uji"), "tinggal 7")
 salah(lambda: Q.buka(p1, "MUTU", 2, K.baca_sen("200"), "", "uji"), "MUTU")
@@ -64,14 +64,14 @@ except AssertionError:
 except Exception:
     cek(True, "basis data menolak qty 0 (CHECK)")
 
-# ---------- 3 klaim terbuka menahan bayar; belum ada jurnal ----------
+#  ---------- 3 klaim terbuka menahan bayar; belum ada jurnal ----------
 salah(lambda: erp.po_pay(p1, "uji"), "klaim pembekal terbuka")
 cek(v.sql("SELECT COUNT(*) FROM gl_entries WHERE src LIKE 'klaim:%'").fetchone()[0] == 0, "tidak ada jurnal sebelum pemasok menyetujui")
 Q.tolak(c1 + 1, "pemasok bantah", "uji")  # klaim RUSAK x7
 cek(v.sql("SELECT status FROM klaim_pemasok WHERE id=%s", (c1 + 1,)).fetchone()[0] == "DITOLAK", "klaim ditolak tercatat")
 salah(lambda: Q.tolak(c1 + 1, "", "uji"), "tidak ada")
 
-# ---------- 4 setuju: utang terbuka dikurangi, stok turun, bayar bersih ----------
+#  ---------- 4 setuju: utang terbuka dikurangi, stok turun, bayar bersih ----------
 s0, ap0, bank0 = stok(), saldo("2000"), saldo("1000")
 Q.setuju(c1, "uji")
 cek(stok() == s0 - 3, "stok berkurang 3 unit (barang kurang)")
@@ -81,11 +81,11 @@ erp.po_pay(p1, "uji")
 cek(saldo("1000") - bank0 == -63000, "bank membayar nilai BERSIH RM630")
 cek(v.sql("SELECT status FROM pos WHERE id=%s", (p1,)).fetchone()[0] == "PAID", "PO lunas")
 
-# ---------- 5 kartu skor ----------
+#  ---------- 5 kartu skor ----------
 ks = {k["pemasok"]: k for k in Q.kartu_skor()}
 cek(ks["Ali"]["klaim"] == 27000 and ks["Ali"]["merah"] and "MERAH pemasok Ali" in Q.radar(), "kartu skor menandai pemasok dengan klaim >= 5%")
 
-# ---------- 6 PO sudah dibayar: piutang klaim lalu refund ----------
+#  ---------- 6 PO sudah dibayar: piutang klaim lalu refund ----------
 p2 = po(pay_now=True)
 c2 = Q.buka(p2, "RUSAK", 2, 0, "pecah", "uji")
 Q.setuju(c2, "uji")
@@ -96,7 +96,7 @@ Q.refund(c2, "uji")
 cek(saldo("1400") == 0 and saldo("1000") - b0 == 18000, "refund menutup piutang klaim dan menambah bank")
 salah(lambda: Q.refund(c2, "uji"), "tidak ada atau bukan")
 
-# ---------- 7 batas waktu ----------
+#  ---------- 7 batas waktu ----------
 p3 = po()
 lama = (date.fromisoformat(erp.today()) - timedelta(days=30)).isoformat()
 v.sql("ALTER TABLE gl_entries DISABLE TRIGGER gl_kepala_tetap")  # hanya tes: menuakan jurnal yang terkunci
@@ -105,7 +105,7 @@ v.sql("ALTER TABLE gl_entries ENABLE TRIGGER gl_kepala_tetap")
 salah(lambda: Q.buka(p3, "KURANG", 1, 0, "", "uji"), "melewati batas klaim")
 cek(f"PO#{p3}" not in Q.radar(), "PO lewat batas tidak lagi di radar (tidak bisa diklaim)")
 
-# ---------- 8 klaim ditolak membebaskan pembayaran dan kuota ----------
+#  ---------- 8 klaim ditolak membebaskan pembayaran dan kuota ----------
 p4 = po()
 c4 = Q.buka(p4, "KURANG", 10, 0, "", "uji")
 Q.tolak(c4, "tidak sah", "uji")
@@ -116,7 +116,7 @@ a0 = saldo("1000")
 erp.po_pay(p4, "uji")
 cek(saldo("1000") - a0 == -90000, "tanpa klaim aktif: dibayar penuh RM900")
 
-# ---------- 9 MUTU ----------
+#  ---------- 9 MUTU ----------
 p5 = po()
 c5 = Q.buka(p5, "MUTU", 4, K.baca_sen("50"), "warna pudar", "uji")
 s1 = stok()
@@ -125,14 +125,14 @@ cek(stok() == s1, "klaim MUTU tidak mengubah stok")
 erp.po_pay(p5, "uji")
 cek(True, "MUTU: bayar nilai bersih")
 
-# ---------- 10 integritas buku ----------
+#  ---------- 10 integritas buku ----------
 erp.po_pay(p3, "uji")  # satu-satunya PO yang sengaja dibiarkan terbuka sampai di sini
 cek(saldo("2000") == 0, "akun 2000 (hutang pembekal) berakhir NOL di semua PO")
 tot = v.sql("SELECT COALESCE(SUM(debit),0), COALESCE(SUM(credit),0) FROM gl_lines").fetchone()
 cek(tot[0] == tot[1], "buku besar seimbang (debit = kredit)")
 cek(v.audit_verify(), "rantai audit utuh")
 
-# ---------- 11 perintah admin ----------
+#  ---------- 11 perintah admin ----------
 p6 = po()
 t = erp.TENANT
 r = lambda s: " ".join(asyncio.run(v.admin_cmd(t, s)))  # noqa: E731

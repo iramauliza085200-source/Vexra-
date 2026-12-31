@@ -48,7 +48,7 @@ ok("anggota_daftar", telp="012-345 6789", nama="Uji", persetujuan="ya")
 
 p0 = akun("4000")
 r = ok("pos_jual", **jual(1, telp="0123456789"))
-# 100 poin; SSP 100 x 0,10 x 80% = 8; tangguh 100 x 8/108 = 7,41
+#  100 poin; SSP 100 x 0,10 x 80% = 8; tangguh 100 x 8/108 = 7,41
 cek(r["poin_didapat"] == 100 and akun("2420") == -741 and akun("4000") - p0 == -(10000 - 741), "pendapatan poin ditangguhkan")
 
 kas0 = akun("1050")
@@ -56,7 +56,7 @@ q = ok("pos_hitung", baris=jual(1)["baris"], telp="0123456789", poin=40)
 cek(q["bayar"] == 9600, "kutipan potongan poin")
 n = jual(1, telp="0123456789", poin=40, metode="QR")
 r = ok("pos_jual", **n)
-# 40 dari 80 poin yang diharapkan ditebus: akui 741 x 0,5 = 371; poin baru 96
+#  40 dari 80 poin yang diharapkan ditebus: akui 741 x 0,5 = 371; poin baru 96
 cek(r["total"] == 9600 and r["poin_didapat"] == 96 and akun("1020") == 9600 and akun("1050") == kas0, "tebus poin, bayar QR ke kliring")
 tangguh2 = int(v.sql("SELECT tangguh FROM loy_lot WHERE nota=%s", (n["id"],)).fetchone()[0])
 cek(akun("2420") == -(741 - 371 + tangguh2), "pendapatan poin diakui sebanding penebusan")

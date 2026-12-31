@@ -75,7 +75,7 @@ def _ubah(tabel, iid, **kol):
     v.sql(f"UPDATE {tabel} SET {','.join(k + '=%s' for k in kol)} WHERE id=%s", (*kol.values(), iid))
 
 
-# KATALOG
+#  KATALOG
 def a_produk(d, u):
     foto = str(d.get("foto_url") or "").strip()[:500]
     if foto and not foto.startswith("https://"):
@@ -87,7 +87,7 @@ def a_produk(d, u):
         return {"id": _tambah("prod_items", sku=sku, nama=erp.text(d.get("nama")), kode=erp.grade_of(d.get("kode")), satuan=erp.text(d.get("satuan") or "pcs", 10), varian=str(d.get("varian") or "")[:80], foto_url=foto)}
 
 
-# PRODUKSI
+#  PRODUKSI
 def a_bom(d, u):
     """komponen: "A:2,B:1" """
     hasil = erp.grade_of(d.get("hasil"))
@@ -118,7 +118,7 @@ def a_wo_selesai(d, u):
         if not w:
             raise erp.Bad("WO terbuka tidak ditemukan")
         b = _ambil("mfg_bom_headers", w["bom"])
-        # IAS 2 par. 12-13: biaya konversi masuk nilai barang jadi; susut dianggap normal (dibebankan ke unit baik)
+        #  IAS 2 par. 12-13: biaya konversi masuk nilai barang jadi; susut dianggap normal (dibebankan ke unit baik)
         baik = erp.whole(d.get("baik", w["qty"]), 1, w["qty"])
         tenaga, overhead, jasa = erp.sen(d.get("tenaga", 0)), erp.sen(d.get("overhead", 0)), erp.sen(d.get("jasa", 0))
         maklon = w["status"] == "DI_VENDOR"
@@ -150,7 +150,7 @@ def a_wo_selesai(d, u):
                 pakai.append((kode, n, erp.hpp(kode, w["cabang"])))
                 if n:
                     erp.move(kode, -n, f"WO#{w['id']} bahan", u["name"], w["cabang"])
-        # nilai bahan tetap di akun 1200; tenaga dan overhead direklasifikasi dari beban (tanpa kas keluar kedua)
+        #  nilai bahan tetap di akun 1200; tenaga dan overhead direklasifikasi dari beban (tanpa kas keluar kedua)
         total = sum(n * c for _, n, c in pakai) + tenaga + overhead + jasa
         if tenaga + overhead:
             erp.post(
@@ -166,7 +166,7 @@ def a_wo_selesai(d, u):
         total -= biaya.terima_samping(w, baik, d.get("sampingan"), total, u["name"], lokasi)
         s = biaya.standar(b["hasil"])
         if s:
-            # jasa maklon diperlakukan sebagai biaya konversi pengganti tenaga
+            #  jasa maklon diperlakukan sebagai biaya konversi pengganti tenaga
             biaya.catat_selisih(w, s, pakai, baik, tenaga + jasa, overhead, total, u["name"])
             satuan = s["bahan"] + s["tenaga"] + s["overhead"]
         else:
@@ -208,7 +208,7 @@ def a_mrp(d, u):
         datang[r["kode"]] += int(r["n"])
     for r in erp.all_("SELECT grade, SUM(qty) n FROM pos WHERE status='ORDERED' GROUP BY grade"):
         datang[r["grade"]] += int(r["n"])
-    # induk diproses sebelum komponennya
+    #  induk diproses sebelum komponennya
     urutan = TopologicalSorter()
     for hasil, (_, komp) in bom.items():
         urutan.add(hasil)
@@ -248,7 +248,7 @@ def a_yield(d, u):
     ]
 
 
-# EAM
+#  EAM
 def _aset(x):
     a = v.sql("SELECT id FROM fa_assets WHERE id=%s AND tenant_id=%s AND status='AKTIF'", (_id(x), erp.TENANT)).fetchone()
     if not a:
@@ -281,7 +281,7 @@ def a_servis_selesai(d, u):
     return "selesai"
 
 
-# PROYEK
+#  PROYEK
 def a_proyek(d, u):
     return {"id": _tambah("prj_projects", nama=erp.text(d.get("nama")), oleh=u["name"])}
 
@@ -325,7 +325,7 @@ def a_termin_lunas(d, u):
     return "lunas"
 
 
-# SERVIS / RMA
+#  SERVIS / RMA
 def tenggat_sla(mulai: datetime, jam: int, buka: int, tutup: int, hari_kerja: set, libur: set) -> datetime:
     """Tambahkan `jam` jam KERJA ke `mulai` (waktu lokal). hari_kerja: 1=Senin .. 7=Minggu."""
     sisa, t = timedelta(hours=jam), mulai
@@ -433,7 +433,7 @@ def a_rma_putus(d, u):
     return k
 
 
-# REKRUTMEN / ONBOARDING
+#  REKRUTMEN / ONBOARDING
 def a_lowongan(d, u):
     return {"id": _tambah("hr_job_openings", posisi=erp.text(d.get("posisi")), negara=erp.text(d.get("negara"), 2).upper(), gaji=erp.sen(d.get("gaji")), status="BUKA")}
 
@@ -537,7 +537,7 @@ def a_rma_ganti(d, u):
     return {"nilai": erp.rm(total), "cara": cara, "faktur": faktur, "kode": kode}
 
 
-# aksi: (area, fungsi)
+#  aksi: (area, fungsi)
 AKSI = {
     "sku_simpan": ("inv", a_produk),
     "bom_buat": ("inv", a_bom), "wo_buat": ("inv", a_wo), "wo_selesai": ("inv", a_wo_selesai), "mrp": ("inv", a_mrp), "produksi_yield": ("inv", a_yield),

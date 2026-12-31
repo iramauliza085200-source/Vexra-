@@ -33,8 +33,8 @@ def _target(node: ast.AST):
         yield from t.elts if isinstance(t, (ast.Tuple, ast.List)) else [t]
 
 
-# hanya pintu migrasi yang boleh mengubah kolom; migrasi_uang = alat konversi manual, vexra_global = teks pratinjau,
-# vexra_pemburu berdiri sendiri (memakai fungsi kueri yang disuntikkan, bukan koneksi aplikasi)
+#  hanya pintu migrasi yang boleh mengubah kolom; migrasi_uang = alat konversi manual, vexra_global = teks pratinjau,
+#  vexra_pemburu berdiri sendiri (memakai fungsi kueri yang disuntikkan, bukan koneksi aplikasi)
 UBAH_KOLOM = re.compile(r"\b(ADD|DROP|ALTER) COLUMN\b")
 BOLEH_UBAH = {"periksa.py", "vexra_v31_migrasi.py", "migrasi_uang.py", "vexra_global.py", "vexra_pemburu.py"}
 
@@ -81,7 +81,7 @@ def periksa() -> list[str]:
                     asal = isi.setdefault(kunci, f"{f.name}:{n.name}")
                     if asal != f"{f.name}:{n.name}":
                         salah.append(f"{f.name}:{n.lineno} fungsi kembar dengan {asal}")
-        # satu pintu eksekusi: memanggil penangan langsung melewati persetujuan, SoD, dan pemeriksaan lain
+        #  satu pintu eksekusi: memanggil penangan langsung melewati persetujuan, SoD, dan pemeriksaan lain
         salah += [f"{f.name}:{i} panggil aksi lewat erp.jalankan" for i, b in enumerate(teks.splitlines(), 1)
                   if LANGSUNG.search(b) and f.name != "periksa.py"]
         alias = _alias_modul(pohon)
@@ -93,7 +93,7 @@ def periksa() -> list[str]:
                     and u.value.id in alias
                 ):
                     salah.append(f"{f.name}:{n.lineno} menulis ulang {u.value.id}.{u.attr}")
-                # registri 88 modul: MODUL[n]["fn"] = ... adalah penimpaan diam-diam
+                #  registri 88 modul: MODUL[n]["fn"] = ... adalah penimpaan diam-diam
                 if (
                     isinstance(u, ast.Subscript)
                     and isinstance(u.slice, ast.Constant)

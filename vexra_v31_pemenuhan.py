@@ -19,7 +19,7 @@ import vexra_v31_base as v
 import vexra_v31_erp as erp
 import vexra_v31_gudang as gudang
 
-# pencarian tepat sampai sekian gudang per order; di atas itu memakai pilihan serakah
+#  pencarian tepat sampai sekian gudang per order; di atas itu memakai pilihan serakah
 MAKS_EKSAK = 4
 
 SKEMA = """

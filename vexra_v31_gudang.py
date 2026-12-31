@@ -124,7 +124,7 @@ DROP TRIGGER IF EXISTS wms_lot_fefo ON wms_bins;
 CREATE TRIGGER wms_lot_fefo AFTER UPDATE OF qty ON wms_bins FOR EACH ROW WHEN (NEW.qty < OLD.qty) EXECUTE FUNCTION wms_lot_ikut();
 """
 
-# gudang sebuah bin: kolom gudang; bila kosong, cabangnya
+#  gudang sebuah bin: kolom gudang; bila kosong, cabangnya
 GUDANG = "COALESCE(NULLIF(l.gudang,''), l.cabang)"
 TERPAKAI = ("(SELECT COALESCE(SUM(a.qty),0) FROM so_alokasi a WHERE a.tenant_id=b.tenant_id AND a.grade=b.kode "
             "AND a.lokasi=b.lokasi)")
@@ -185,7 +185,7 @@ def berbin(cabang: str) -> bool:
         "WHERE l.tenant_id=%s AND l.cabang=%s LIMIT 1", (erp.TENANT, cabang)).fetchone())
 
 
-# isi bin milik cabang terdaftar; sisanya (belum ditempatkan atau bin tanpa cabang) adalah stok bersama
+#  isi bin milik cabang terdaftar; sisanya (belum ditempatkan atau bin tanpa cabang) adalah stok bersama
 _BIN_CABANG = ("(SELECT COALESCE(SUM(b.qty),0) FROM wms_bins b JOIN wms_locations l ON l.tenant_id=b.tenant_id "
                "AND l.lokasi=b.lokasi JOIN ent_branches c ON c.tenant_id=l.tenant_id AND c.kode=l.cabang "
                "WHERE b.tenant_id=%s AND b.kode=%s)")
@@ -246,7 +246,7 @@ def lokasi_terima(cabang: str, lokasi: str) -> str:
 
 def ambil_milik_cabang(cabang: str, grade: str, qty: int) -> None:
     """Barang keluar milik cabang (retur, klaim): dipotong dari bin cabang itu. Panggil sebelum stok dikurangi."""
-    # bin asal sudah ditentukan pemanggil (pengiriman): jangan ditimpa
+    #  bin asal sudah ditentukan pemanggil (pengiriman): jangan ditimpa
     if not berbin(cabang) or v.sql("SELECT COALESCE(current_setting('vexra.ambil', true), '')").fetchone()[0]:
         return
     kunci(grade)

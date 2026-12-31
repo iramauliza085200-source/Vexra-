@@ -43,7 +43,7 @@ ID_JENIS_MYINVOIS = ("BRN", "NRIC", "PASSPORT", "ARMY")
 KATEGORI_PPN = {"S", "Z", "E", "AE", "K", "G", "O", "L", "M"}
 KATEGORI_PPN_BERTARIF = {"S", "Z", "L", "M"}  # sisanya wajib alasan pembebasan (EN 16931)
 SEN = Decimal("0.01")
-# Kode jenis pajak MyInvois: https://sdk.myinvois.hasil.gov.my/codes/tax-types/ (diambil 2026-12-20)
+#  Kode jenis pajak MyInvois: https://sdk.myinvois.hasil.gov.my/codes/tax-types/ (diambil 2026-12-20)
 JENIS_PAJAK_MYINVOIS = {"01", "02", "03", "04", "05", "06", "E"}
 MAKS_NO_MYINVOIS = 50  # SDK 1.0 Release, pembaruan 03 Jul 2026: nomor e-Invois paling banyak 50 karakter
 MAKS_ALASAN_BEBAS = 300  # panjang TaxExemptionReason

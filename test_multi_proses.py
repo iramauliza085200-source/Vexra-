@@ -80,7 +80,7 @@ for putaran in range(5):
 cek(terburuk == 1, f"stok 1 tidak pernah dijual ke lebih dari 1 pembeli (terburuk {terburuk})")
 
 
-# tugas terjadwal: tepat satu pemimpin, diambil alih bila pemimpin mati
+#  tugas terjadwal: tepat satu pemimpin, diambil alih bila pemimpin mati
 def anak(kode, **kw):
     return subprocess.Popen(
         [sys.executable, "-c", "import vexra_v31_base as v,time\n" + kode],
@@ -110,7 +110,7 @@ cek(rc == "True", "pemimpin mati: proses lain mengambil alih")
 for p in (b, c):
     p.kill()
     p.wait()
-# status yang dibagi semua worker
+#  status yang dibagi semua worker
 import vexra_v31_eksekutor as EK
 import vexra_v31_bayangan as BY
 
@@ -127,7 +127,7 @@ p = anak("print(v.ttl_takeover(), flush=True)")
 cek(baca(p) == "600.0", "/setttl berlaku di proses lain")
 v.sql("DELETE FROM kv WHERE k='ttl_takeover'")
 v.sql("DELETE FROM outbox_v30") if False else EK.q("DELETE FROM outbox_v30 WHERE id=%s", (i,))
-# STOP/bekukan autopilot berlaku di semua worker
+#  STOP/bekukan autopilot berlaku di semua worker
 NX = r"""import sys, types, contextlib
 import vexra_v31_base as v, vexra_v31_nexus as N
 async def nol(*a): return None
@@ -174,7 +174,7 @@ for p in (a, b):
     p.kill()
     p.wait()
 v.sql("DELETE FROM kv WHERE k='nexus:state'")
-# server sungguhan: 4 worker uvicorn
+#  server sungguhan: 4 worker uvicorn
 import socket
 import urllib.request
 import hmac

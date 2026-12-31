@@ -13,7 +13,7 @@ import os
 import vexra_v31_base as v
 from vexra_v31_rahasia import buka, sandi
 
-# tabel -> (kolom identitas, kolom rahasia)
+#  tabel -> (kolom identitas, kolom rahasia)
 TABEL = {
     "employees": (("id",), ("salary", "ded_employee", "cost_employer")),
     "payslips": (("period", "emp"), ("gross", "unpaid", "ded", "net", "employer")),

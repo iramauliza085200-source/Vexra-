@@ -6,7 +6,7 @@ import tempfile
 from urllib.parse import urlencode
 import vexra_v31_billplz as B
 
-# contoh resmi Billplz (X Signature Redirect URL)
+#  contoh resmi Billplz (X Signature Redirect URL)
 assert (
     B.tanda(
         {

@@ -62,7 +62,7 @@ cek(api("bos", "adjust", grade=g, qty=-31, reason="x")[0] != 200 and isi() == (4
 erp.move(g, -5, "uji", "bos", "MY-01")
 cek(isi() == (35, 30, 30), "keluar milik KL hanya memotong bin KL")
 
-# opname per cabang
+#  opname per cabang
 n = ok("bos", "opname_hitung", hitung=f"{g}:33", cabang="MY-01")["nomor"]
 ok("bos2", "opname_putus", nomor=n, keputusan="DISETUJUI")
 cek(isi() == (33, 30, 30), "susut opname KL hanya di KL")
@@ -74,7 +74,7 @@ n = ok("bos", "opname_hitung", hitung=f"{g}:28")["nomor"]
 ok("bos2", "opname_putus", nomor=n, keputusan="DISETUJUI")
 cek(isi() == (36, 30, 28), "opname pusat hanya stok bersama")
 
-# QC
+#  QC
 ok("bos", "mutu_catat", kode=g, qty=4, batch="B1", mutu="C", status="KARANTINA", cabang="MY-02")
 cek(isi() == (36, 26, 28), "karantina keluar dari bin Penang")
 iid = ok("bos", "mutu_daftar")[0]["id"]
@@ -85,7 +85,7 @@ dim = v.sql("SELECT DISTINCT cabang FROM gl_entries WHERE memo LIKE 'Selisih opn
 cek(dim is None or [r[0] for r in dim] == ["", "MY-01"], "jurnal selisih membawa cabang")
 cek(isi()[2] == v.available(T, g), "stok bersama sama dengan yang bisa dijual bot")
 
-# kasir: nota bercabang memotong bin cabang itu saja
+#  kasir: nota bercabang memotong bin cabang itu saja
 ok("bos", "harga_set", grade=g, harga="100")
 ok("bos", "pos_atur", pelanggan="TUNAI", batas="100000", ppn="0")
 kat = ok("bos", "pos_katalog", cabang="MY-02")
@@ -97,7 +97,7 @@ s_, _ = api("bos", "pos_jual", id=str(uuid.uuid4()), hari=erp.today(), cabang="-
             baris=[{"kode": g, "qty": 29, "harga": kat["barang"][0]["harga"][0][1]}])
 cek(s_ == 400 and isi() == (36, 28, 28), "kasir pusat tidak bisa menjual stok cabang")
 
-# produksi: bahan dari bin cabang, hasil masuk bin cabang
+#  produksi: bahan dari bin cabang, hasil masuk bin cabang
 h = [k for k in v.GRADES if k != g][0]
 awal_h = v.stock_of(T, h)
 bom = ok("bos", "bom_buat", hasil=h, komponen=f"{g}:2")["id"]
@@ -107,7 +107,7 @@ ok("bos", "wo_selesai", id=wo, lokasi="KL-A")
 cek(isi() == (30, 28, 28) and gudang.stok_milik(h, "MY-01") == 3 and v.stock_of(T, h) == awal_h + 3,
     "produksi KL: bahan keluar dan hasil masuk bin KL")
 
-# retur pelanggan: masuk bin cabang lalu langsung karantina di cabang itu
+#  retur pelanggan: masuk bin cabang lalu langsung karantina di cabang itu
 tk = ok("bos", "tiket_buat", judul="rusak", prioritas="TINGGI")["id"]
 rm = ok("bos", "rma_ajukan", tiket=tk, kode=g, qty=1, cabang="MY-02")["id"]
 ok("bos2", "rma_putus", id=rm, keputusan="DITERIMA", lokasi="PG-A")

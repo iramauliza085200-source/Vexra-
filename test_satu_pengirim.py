@@ -70,7 +70,7 @@ cek([O.status(S.get("outbox", k)) for k in "123456"] == ["TERKIRIM", "MATI", "TA
     "status akhir benar; gagal tidak ditandai terkirim")
 cek(len(b.alarm) == 1 and "2=MATI" in b.alarm[0][1] and "3=TAK_PASTI" in b.alarm[0][1], "admin diberi tahu sekali")
 
-# pengirim asli: templat tetap templat, opt-out bot dihormati, jejak tercatat
+#  pengirim asli: templat tetap templat, opt-out bot dihormati, jejak tercatat
 badan = []
 
 

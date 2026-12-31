@@ -27,7 +27,7 @@ migrasi.naik(v._db, "012_klaim_kategori")
 
 def _karyawan(x) -> int:
     e = erp.whole(x, 1, 2_000_000_000)
-    # FOR UPDATE: pengajuan bersamaan untuk orang yang sama diproses bergiliran
+    #  FOR UPDATE: pengajuan bersamaan untuk orang yang sama diproses bergiliran
     if not v.sql("SELECT 1 FROM employees WHERE id=%s AND active=1 FOR UPDATE", (e,)).fetchone():
         raise erp.Bad("karyawan aktif tidak ditemukan")
     return e
@@ -81,7 +81,7 @@ def a_klaim_putus(d, u):
         r = _ambil("hr_expense_claims", d, "DIAJUKAN")
         k = _keputusan(d, r, u)
         if k == "DISETUJUI":
-            # reimburse = min(klaim, batas kebijakan kategori)
+            #  reimburse = min(klaim, batas kebijakan kategori)
             batas = v.sql("SELECT batas FROM hr_expense_policy WHERE tenant_id=%s AND kategori=%s", (erp.TENANT, r["kategori"])).fetchone()
             sen = min(r["sen"], batas[0]) if batas else r["sen"]
             v.sql("UPDATE hr_expense_claims SET disetujui_sen=%s WHERE id=%s", (sen, r["id"]))

@@ -23,7 +23,7 @@ redis.call('HSET',KEYS[1],'s',s,'t',kini)
 redis.call('EXPIRE',KEYS[1],r>0 and math.ceil(b/r)+1 or 3600)
 return boleh"""
 
-# KEYS: gagal, blokir, kali. ARGV: batas, jendela, dasar (detik)
+#  KEYS: gagal, blokir, kali. ARGV: batas, jendela, dasar (detik)
 BLOKIR = """local n=redis.call('INCR',KEYS[1])
 if n==1 then redis.call('EXPIRE',KEYS[1],ARGV[2]) end
 if n>=tonumber(ARGV[1]) then

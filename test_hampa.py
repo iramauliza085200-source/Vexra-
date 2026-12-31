@@ -63,14 +63,14 @@ c = H.bukti(1, s1["n"])
 assert not MK.verifikasi_konsistensi(s1["n"], c["n"], bytes.fromhex(s1["akar"]), bytes.fromhex(c["akar"]),
                                      [bytes.fromhex(x) for x in c["konsistensi"]])
 
-# audit: pemindai berjumlah sedikit tidak boleh tersembunyi di balik sumber yang ramai
+#  audit: pemindai berjumlah sedikit tidak boleh tersembunyi di balik sumber yang ramai
 for i in range(5):
     for _ in range(80):
         H.catat(f"192.0.2.{i}", "/ramai", 200)
 H.catat("192.0.2.200", "/.env", 404)
 assert H.laporan(maks=20)[0]["ranjau"] and any(x["ranjau"] and x["n"] == 1 for x in H.laporan(maks=20))
 
-# audit: database bermasalah tidak membuang jejak
+#  audit: database bermasalah tidak membuang jejak
 class Rusak:
     def tx(self):
         raise RuntimeError("putus")
@@ -83,7 +83,7 @@ except RuntimeError:
     pass
 assert len(H._penyangga) == antre >= 1
 
-# audit: vonis yang terulang sesudah 24 jam dicatat lagi
+#  audit: vonis yang terulang sesudah 24 jam dicatat lagi
 db = H._sambung()
 v = [{"jenis": "vonis", "sumber": "ulang", "suara": "0001"}]
 assert H._tambah(db, v) == 1 and H._tambah(db, v) == 0

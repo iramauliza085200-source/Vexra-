@@ -32,7 +32,7 @@ def wajib(core, n, data):
 def sinkron(core, bot, tenant) -> None:
     """Bot adalah sumber kebenaran stok. Aman diulang. Jurnal penjualan tidak disalin: sudah ada di buku besar."""
     toko = core.Toko(CO())
-    # Satu lintasan riwayat mutasi untuk semua gred.
+    #  Satu lintasan riwayat mutasi untuk semua gred.
     ada_per_sku: dict = {}
     for _, v in toko.items("mutasi"):
         if str(v["sku"]).startswith("GRED-"):

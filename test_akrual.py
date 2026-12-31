@@ -40,7 +40,7 @@ cek(A.akui("2026-01", "uang") == 0, "diulang tidak membukukan lagi")
 A.akui("2026-03", "uang")
 cek(v.sql("SELECT SUM(diakui) FROM rev_kewajiban").fetchone()[0] == 100000, "selesai: seluruh harga diakui")
 cek(A.periksa()["sehat"], "buku sehat")
-# IAS 37: harga 1000, estimasi 1200, biaya 600 -> pendapatan 500, rugi terasa 100, provisi 100
+#  IAS 37: harga 1000, estimasi 1200, biaya 600 -> pendapatan 500, rugi terasa 100, provisi 100
 rid = A.buat("RUGI-1", "PT Uji", 100000, [("Proyek", 100000, "2026-01-01", "2026-12-31", "BIAYA")], "uang")
 kid = v.sql("SELECT id FROM rev_kewajiban WHERE kontrak=%s", (rid,)).fetchone()[0]
 

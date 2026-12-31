@@ -80,7 +80,7 @@ def latih_penipuan(data, putaran=3000, laju=0.1):
     return w
 
 
-# 20 ide
+#  20 ide
 def g01_dua_orang(pengaju, penyetuju):
     return len(set(penyetuju) - {pengaju}) >= 2
 

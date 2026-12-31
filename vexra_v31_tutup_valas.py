@@ -62,7 +62,7 @@ def revaluasi(tanggal: str, by: str) -> int:
         raise erp.Bad("revaluasi hanya untuk tanggal yang sudah lewat")
     src = f"reval:{erp.TENANT}:{tanggal}"
     with v.tx():
-        # kunci faktur agar pelunasan serentak tidak menggeser saldo yang sedang dihitung
+        #  kunci faktur agar pelunasan serentak tidak menggeser saldo yang sedang dihitung
         v.sql("SELECT id FROM ar_faktur WHERE tenant_id=%s FOR UPDATE", (erp.TENANT,)).fetchall()
         if v.sql("SELECT 1 FROM gl_entries WHERE src=%s OR starts_with(src,%s)", (src, src + ":")).fetchone():
             raise erp.Bad(f"revaluasi {tanggal} sudah dibukukan")
@@ -72,7 +72,7 @@ def revaluasi(tanggal: str, by: str) -> int:
         ).fetchall()
         per_cabang: dict = {}
         for f in rows:
-            # saldo per tanggal itu, bukan saldo hari ini
+            #  saldo per tanggal itu, bukan saldo hari ini
             b = v.sql(
                 "SELECT COALESCE(SUM(asing),0), COALESCE(SUM(kas-selisih),0) FROM ar_bayar WHERE faktur=%s AND tanggal<=%s",
                 (f["id"], tanggal),
@@ -86,7 +86,7 @@ def revaluasi(tanggal: str, by: str) -> int:
                 buku = _sen(f["asing"], Decimal(f["kurs"])) - int(b[1]) - int(n[1])
                 selisih = _sen(sisa_asing, ent.rate_of(f["mata_uang"], tanggal)) - buku
                 per_cabang[f["cabang"]] = per_cabang.get(f["cabang"], 0) + selisih
-        # satu pasang jurnal per cabang, supaya laba rugi cabang ikut benar
+        #  satu pasang jurnal per cabang, supaya laba rugi cabang ikut benar
         for cab, n in sorted(per_cabang.items()):
             if not n:
                 continue

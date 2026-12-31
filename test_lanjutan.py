@@ -39,12 +39,12 @@ def cek(k, m):
     print("PASS", m)
 
 
-# SigV4: vektor resmi dokumentasi AWS (GET Object)
+#  SigV4: vektor resmi dokumentasi AWS (GET Object)
 h = S.tanda("GET", "https://examplebucket.s3.amazonaws.com/test.txt", {"range": "bytes=0-9"}, b"",
             "AKIAIOSFODNN7EXAMPLE", "wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY", "us-east-1", dt.datetime(2013, 5, 24))
 cek(h["authorization"].endswith("f0e8bdb87c964420e857bd35b5d6ed310bd44f0170aba48dd91039c6036bdb41"), "SigV4 cocok vektor AWS")
 
-# XAdES dengan sertifikat uji
+#  XAdES dengan sertifikat uji
 key = rsa.generate_private_key(public_exponent=65537, key_size=2048)
 nm = x509.Name([x509.NameAttribute(NameOID.COMMON_NAME, "uji")])
 kini = dt.datetime.now(dt.timezone.utc)
@@ -113,7 +113,7 @@ cek({"m1", "m2"} <= ids, "DLQ terpadu")
 cek(api("bos", "dlq_ulang", antrean="modul40:HQ", id="m1")[0] == 200, "gagal pasti bisa diulang")
 cek(api("bos", "dlq_ulang", antrean="modul40:HQ", id="m2")[0] == 400, "TAK_PASTI tidak diulang")
 
-# OIDC dengan penyedia tiruan
+#  OIDC dengan penyedia tiruan
 klaim = {}
 
 

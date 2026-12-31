@@ -18,7 +18,7 @@ from decimal import Decimal, InvalidOperation
 from defusedxml import DefusedXmlException
 from defusedxml.ElementTree import fromstring as defused_fromstring
 
-# tanpa huruf yang mudah tertukar saat diketik pembeli (I, O) dan tanpa angka 0/1 yang mirip huruf
+#  tanpa huruf yang mudah tertukar saat diketik pembeli (I, O) dan tanpa angka 0/1 yang mirip huruf
 ALFABET = "23456789ABCDEFGHJKLMNPQRSTUVWXYZ"
 PANJANG_BADAN = 10  # RF + 2 digit periksa + 10 = 14 karakter, jauh di bawah batas 25 karakter ISO 11649
 

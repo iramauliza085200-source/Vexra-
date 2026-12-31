@@ -15,7 +15,7 @@ import subprocess
 from datetime import date
 from pathlib import Path
 
-# Hanya berkas yang memang punya tes. Modul pustaka dan skrip server tidak boleh masuk sini.
+#  Hanya berkas yang memang punya tes. Modul pustaka dan skrip server tidak boleh masuk sini.
 TES = [
     ("vexra_v31_base.py", "--selftest"),
     ("vexra_v31_aura.py", "--selftest"),
@@ -84,7 +84,7 @@ def sambung():
 
         vexra_v31_kanal.pasang(app)
 
-    # proposal PDF + agen A/B langsung dari ID peluang
+    #  proposal PDF + agen A/B langsung dari ID peluang
     def cek(request) -> None:
         k = os.getenv("ADMIN_API_KEY", "")
         if not k or not hmac.compare_digest(

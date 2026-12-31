@@ -37,7 +37,7 @@ def stok(g):
 
 
 a, b, c = list(v.GRADES)[:3]
-# C dibuat dari B, B dibuat dari A
+#  C dibuat dari B, B dibuat dari A
 bom_c = ok("bom_buat", hasil=c, komponen=f"{b}:2")["id"]
 ok("bom_buat", hasil=b, komponen=f"{a}:3")
 wo = ok("wo_buat", bom=bom_c, qty=stok(b) // 2 + 5)["id"]

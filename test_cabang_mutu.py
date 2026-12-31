@@ -60,7 +60,7 @@ cek(api("bos", "mutu_putus", id=iid, keputusan="DITOLAK")[0] == 200 and v.stock_
 cek(erp.balances()["5900"] > 0, "susut dibukukan")
 cek(api("gudang", "mutu_catat", **dict(x, qty=10**6))[0] == 400, "tidak bisa mengarantina melebihi stok")
 
-# dimensi cabang hulu ke hilir: pesanan -> kirim -> faktur -> bayar -> balik -> laba rugi per cabang
+#  dimensi cabang hulu ke hilir: pesanan -> kirim -> faktur -> bayar -> balik -> laba rugi per cabang
 def ok(aksi, **data):
     s, r = api("bos", aksi, **data)
     assert s == 200, (aksi, s, r)
@@ -86,7 +86,7 @@ bulan = erp.today()[:7]
 laba = {r["kode"]: r for r in ok("laba_dimensi", dimensi="cabang", bulan=bulan)}
 cek(float(laba["MY-01"]["pendapatan"]) > 0 and float(laba["MY-01"]["beban"]) > 0, "laba rugi per cabang")
 
-# DNS rebinding: pemeriksaan pertama publik, resolusi saat menyambung privat -> ditolak sebelum menyambung
+#  DNS rebinding: pemeriksaan pertama publik, resolusi saat menyambung privat -> ditolak sebelum menyambung
 asli = socket.getaddrinfo
 jawab = iter(["93.184.216.34", "127.0.0.1"])
 socket.getaddrinfo = lambda h, p, *a, **k: [(2, 1, 6, "", (next(jawab), p))]

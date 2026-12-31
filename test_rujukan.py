@@ -12,7 +12,7 @@ import vexra_v31_rujukan as rj
 
 v = plus.v
 
-# ---- murni: vektor baku dan sifat deteksi galat
+#  ---- murni: vektor baku dan sifat deteksi galat
 assert rj.rf_buat("539007547034") == "RF18539007547034"
 assert rj.rf_buat("000000000539007547034") == "RF18000000000539007547034"
 assert rj.rf_sah("RF18 5390 0754 7034") and rj.rf_sah("rf18539007547034")
@@ -27,7 +27,7 @@ for _ in range(3000):
     salah = r.choice([c for c in rj.ALFABET if c != ref[i]])
     salah_total += 1
     lolos += rj.rf_sah(ref[:i] + salah + ref[i + 1 :])
-# MOD 97-10 menjamin deteksi galat satu DIGIT; untuk huruf (dua digit hasil konversi) tingkat lolos teoretis ~1/97
+#  MOD 97-10 menjamin deteksi galat satu DIGIT; untuk huruf (dua digit hasil konversi) tingkat lolos teoretis ~1/97
 assert lolos / salah_total < 0.02, lolos / salah_total
 ang = "".join(r.choice("23456789") for _ in range(10))
 d0 = rj.rf_buat(ang)
@@ -39,7 +39,7 @@ ref = rj.rujukan_baru(r)
 assert rj.cari_rujukan(f"BYR {rj.tampil(ref).lower()} ABC", [ref, "RF00ZZZZ"]) == [ref]
 assert rj.cari_rujukan("tiada apa-apa", [ref]) == []
 
-# ---- camt.053: hanya kredit, DTD ditolak, txid stabil
+#  ---- camt.053: hanya kredit, DTD ditolak, txid stabil
 XML = """<Document xmlns="urn:iso:std:iso:20022:tech:xsd:camt.053.001.02"><BkToCstmrStmt><Stmt>
 <Ntry><NtryRef>N1</NtryRef><Amt Ccy="MYR">150.00</Amt><CdtDbtInd>CRDT</CdtDbtInd><BookgDt><Dt>2026-12-18</Dt></BookgDt>
 <NtryDtls><TxDtls><Refs><EndToEndId>E2E1</EndToEndId></Refs><RmtInf><Strd><CdtrRefInf><Ref>{ref}</Ref></CdtrRefInf></Strd></RmtInf></TxDtls></NtryDtls></Ntry>
@@ -56,7 +56,7 @@ try:
 except ValueError:
     pass
 
-# ---- basis data: total sama, rujukan beda; pencocokan lewat rujukan
+#  ---- basis data: total sama, rujukan beda; pencocokan lewat rujukan
 T = v.TENANT
 
 
@@ -81,30 +81,30 @@ tot = float(a["total"])
 
 
 async def bank() -> None:
-    # tanpa rujukan, tiga invois sama nominal: tidak boleh menebak
+    #  tanpa rujukan, tiga invois sama nominal: tidak boleh menebak
     st = await plus.bank_mutation(T, tot, "TX-buta"); assert st == "UNMATCHED", st
-    # rujukan invois B (dipotong spasi/huruf kecil oleh bank) -> B lunas, bukan A
+    #  rujukan invois B (dipotong spasi/huruf kecil oleh bank) -> B lunas, bukan A
     note = "TRF " + rj.tampil(b["pay_ref"]).lower() + " ABC"
     assert await plus.bank_mutation(T, tot, "TX-B", note) == "SETTLED"
     row = v.sql("SELECT order_id,status FROM bank_mutations WHERE tenant_id=%s AND txid='TX-B'", (T,)).fetchone()
     assert row[0] == sb.order_id and row[1] == "SETTLED", tuple(row)
     assert v.sql("SELECT status FROM invoices WHERE tenant_id=%s AND order_id=%s", (T, sa.order_id)).fetchone()[0] == "OPEN"
-    # dua rujukan dalam satu berita: manual
+    #  dua rujukan dalam satu berita: manual
     assert await plus.bank_mutation(T, tot, "TX-2", f"{a['pay_ref']} {c['pay_ref']}") == "UNMATCHED"
-    # lebih bayar: manual, invois tetap terbuka
+    #  lebih bayar: manual, invois tetap terbuka
     assert await plus.bank_mutation(T, tot + 5, "TX-lebih", a["pay_ref"]) == "UNMATCHED"
     assert v.sql("SELECT status FROM invoices WHERE tenant_id=%s AND order_id=%s", (T, sa.order_id)).fetchone()[0] == "OPEN"
-    # kurang bayar dengan rujukan benar: bayaran sebagian dicatat, invois tetap ada
+    #  kurang bayar dengan rujukan benar: bayaran sebagian dicatat, invois tetap ada
     st = await plus.bank_mutation(T, tot - 10, "TX-kurang", c["pay_ref"])
     assert st == "PARTIAL", st
     assert v.sisa_invois(v.sql("SELECT * FROM invoices WHERE tenant_id=%s AND order_id=%s", (T, sc.order_id)).fetchone()) == 1000
-    # mutasi yang sama tidak melunasi dua kali
+    #  mutasi yang sama tidak melunasi dua kali
     assert await plus.bank_mutation(T, tot, "TX-B", note) == "DUPLICATE"
 
 
 asyncio.run(bank())
 
-# ---- /csvmatch: rujukan lebih kuat daripada nominal
+#  ---- /csvmatch: rujukan lebih kuat daripada nominal
 d = tempfile.mkdtemp()
 os.chdir(d)
 with open("m.csv", "w", newline="") as f:

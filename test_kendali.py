@@ -57,7 +57,7 @@ r3 = po(480)
 cek(r3["status"] == "MENUNGGU" and "lantai" in r3["alasan"], "kas tersedia (dikurangi komitmen PO) di bawah lantai")
 cek(v.sql("SELECT COUNT(*) FROM pos").fetchone()[0] == 2, "simulasi tidak meninggalkan PO")
 
-# kembar: seluruh antrean sekaligus, tanpa bekas
+#  kembar: seluruh antrean sekaligus, tanpa bekas
 k = ok("kembar_antrean")
 cek(len(k["baris"]) == 2 and all(b["bisa"] for b in k["baris"]), "dua pengajuan bisa dijalankan berurutan")
 cek(v.sql("SELECT COUNT(*) FROM pos").fetchone()[0] == 2, "kembar tidak menyimpan apa pun")
@@ -66,7 +66,7 @@ k = ok("kembar_antrean")
 cek([b["bisa"] for b in k["baris"]] == [True, False] and "anggaran" in k["baris"][1]["alasan"],
     "kembar menunjukkan pengajuan kedua gagal setelah yang pertama")
 
-# tombol henti berlaku juga bagi pengajuan yang sudah menunggu
+#  tombol henti berlaku juga bagi pengajuan yang sudah menunggu
 ok("agen_henti", agen="*")
 cek(po(1)["status"] == "DITOLAK", "henti semua: permintaan baru ditolak")
 s, galat = jalan("alur_putus", id=r["pengajuan"], keputusan="DISETUJUI")
@@ -76,7 +76,7 @@ cek(ok("alur_putus", id=r["pengajuan"], keputusan="DISETUJUI")["status"] == "DIJ
 panel = ok("agen_panel")
 cek([p["terpakai"] for p in panel if p["agen"] == "robot"] == [11500.0], "anggaran harian mencatat 1000 + 4500 + 6000")
 
-# bukti
+#  bukti
 cek(jalan("kendali_bukti", nomor=1)[0] == 400, "belum disegel")
 kunci = ok("kendali_segel")["kunci_publik"]
 po(1)

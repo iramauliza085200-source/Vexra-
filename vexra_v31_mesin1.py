@@ -21,7 +21,7 @@ from scipy.special import ndtr, logsumexp
 import vexra_v31_mesin as dasar
 
 
-# CFR+
+#  CFR+
 class Kuhn:
     TERMINAL = ("pp", "pbp", "pbb", "bp", "bb")
     awal = [((a, b), 1 / 6) for a in range(3) for b in range(3) if a != b]
@@ -101,7 +101,7 @@ def cfr_solve(g, iterasi=1000, plus=True):
     }
 
 
-# SDDP: persediaan multi-periode, permintaan acak
+#  SDDP: persediaan multi-periode, permintaan acak
 def dp_eksak(K, c, p, h, sc, T):
     V = np.zeros(K + 1)
     for _ in range(T):
@@ -172,7 +172,7 @@ class SDDP:
         }
 
 
-# Equal risk contribution
+#  Equal risk contribution
 def risk_parity(S, anggaran=None):
     S = np.asarray(S, float)
     n = len(S)
@@ -195,7 +195,7 @@ def risk_parity(S, anggaran=None):
     return {"bobot": w, "galat_maks": float(np.abs(rc - b).max())}
 
 
-# Merton / KMV
+#  Merton / KMV
 def merton_ekuitas(V, sV, D, r, T):
     d1 = (math.log(V / D) + (r + sV * sV / 2) * T) / (sV * math.sqrt(T))
     d2 = d1 - sV * math.sqrt(T)
@@ -226,7 +226,7 @@ def kmv(E, sE, D, r, T, mu=None):
     }
 
 
-# Garman-Kohlhagen
+#  Garman-Kohlhagen
 def gk(S, K, T, rd, rf, s, jenis="call"):
     w = 1 if jenis == "call" else -1
     q = s * math.sqrt(T)
@@ -254,7 +254,7 @@ def vol_implisit(harga, S, K, T, rd, rf, jenis="call"):
     return brentq(f, 1e-6, 10.0, xtol=1e-14)
 
 
-# Marchenko-Pastur / BBP. X berukuran N variabel x T observasi.
+#  Marchenko-Pastur / BBP. X berukuran N variabel x T observasi.
 def marchenko_pastur(X, standar=True):
     X = np.asarray(X, float)
     N, T = X.shape
@@ -274,7 +274,7 @@ def bbp_eigen(spike, q):
     return (1 + spike) * (1 + q / spike) if spike > math.sqrt(q) else (1 + math.sqrt(q)) ** 2
 
 
-# Konformal
+#  Konformal
 def _kuantil(x, y, tau):  # regresi kuantil linear (pinball loss) sebagai LP
     n = len(x)
     A = np.c_[np.ones(n), x]
@@ -328,7 +328,7 @@ class SplitKonformal(CQR):
         return m - s.q, m + s.q
 
 
-# Shapley
+#  Shapley
 def shapley_eksak(n, v):
     m = np.arange(1 << n)
     val = np.array([v(int(i)) for i in m], float)
@@ -369,7 +369,7 @@ def shapley_sampling(n, v, sampel=2000, seed=0):
     }
 
 
-# Optimal transport
+#  Optimal transport
 def ot_eksak(a, b, C):
     n, m = C.shape
     A = np.vstack([np.kron(np.eye(n), np.ones(m)), np.kron(np.ones(n), np.eye(m))])
@@ -417,7 +417,7 @@ def sinkhorn_log(a, b, C, eps):
     }
 
 
-# PSRL (MDP episodik)
+#  PSRL (MDP episodik)
 def riverswim(n=6):
     P = np.zeros((n, 2, n))
     R = np.zeros((n, 2))
@@ -481,7 +481,7 @@ def psrl_jalankan(env, episode=200, mode="psrl", seed=0, eps=0.1):
     return {"regret_kumulatif": np.cumsum(reg)}
 
 
-# Cincin penipuan: atribut yang membentuk segitiga lintas akun
+#  Cincin penipuan: atribut yang membentuk segitiga lintas akun
 def deteksi_cincin(akun, derajat_maks=20, min_akun=3):
     pemilik = {}
     for a, at in akun.items():
@@ -516,7 +516,7 @@ def deteksi_cincin(akun, derajat_maks=20, min_akun=3):
     return {"cincin": [{"akun": h} for h in hasil if len(h) >= min_akun]}
 
 
-# Liquid time-constant
+#  Liquid time-constant
 class LTC:
     def __init__(s, n, m, tau=1.0, seed=0, skala=1.0) -> None:
         g = np.random.default_rng(seed)
@@ -540,7 +540,7 @@ class LTC:
         d = s._dx(x + dt * c, I)
         return x + dt / 6 * (a + 2 * b + 2 * c + d)
 
-    # eksponensial titik-tengah: orde 2 dan selalu terbatas
+    #  eksponensial titik-tengah: orde 2 dan selalu terbatas
     def langkah(s, x, I, dt, sub=4):
         h = dt / sub
 

@@ -32,8 +32,8 @@ MAXPCT, WACC, LAMBDA, ALPHA = (
     E("LAMBDA_RISK", 1),
     E("ES_ALPHA", 0.95),
 )
-# Faratin, Sierra & Jennings 1998: a(t)=(t/T)^(1/beta). beta<1 Boulware (tahan harga), beta>1 Conceder (menyerah cepat).
-# Dulu (1.2, 2.0, 3.0) = semuanya Conceder: 58-69% ruang diskon habis di ronde 1. Kini Boulware sampai linear.
+#  Faratin, Sierra & Jennings 1998: a(t)=(t/T)^(1/beta). beta<1 Boulware (tahan harga), beta>1 Conceder (menyerah cepat).
+#  Dulu (1.2, 2.0, 3.0) = semuanya Conceder: 58-69% ruang diskon habis di ronde 1. Kini Boulware sampai linear.
 BETAS = (0.4, 0.7, 1.0)
 FAKTA = json.loads(os.getenv("VEXRA_FAKTA", "{}"))
 PASAR = {
@@ -50,7 +50,7 @@ TRANSAKSI = re.compile(
 )
 PCT = re.compile(r"(\d+(?:[.,]\d+)?)\s*(?:%|persen|peratus|percent)")
 
-# 1 POMDP: b'(s') ~ O(o|s') * sum_s T(s'|s) b(s)
+#  1 POMDP: b'(s') ~ O(o|s') * sum_s T(s'|s) b(s)
 TIPE = ("harga", "ragu", "cepat")
 OBS = {
     "tawar": (0.6, 0.15, 0.25),
@@ -72,7 +72,7 @@ def H(b):
     return -sum(p * math.log(p) for p in b if p > 0)
 
 
-# 5 Mutual information: q* = argmax H(b) - E[H(b|O)]
+#  5 Mutual information: q* = argmax H(b) - E[H(b|O)]
 TANYA = {
     "Awak lebih utamakan harga, atau kualiti yang terjamin?": (0.85, 0.15, 0.5),
     "Barang ni nak guna cepat minggu ni?": (0.4, 0.2, 0.9),
@@ -90,7 +90,7 @@ def tanya_terbaik(b):
     return max(TANYA, key=lambda q: mi(TANYA[q]))
 
 
-# 3 Liquid decay minat ; 4 Hawkes lambda(t)=mu+sum a*exp(-k(t-ti))
+#  3 Liquid decay minat ; 4 Hawkes lambda(t)=mu+sum a*exp(-k(t-ti))
 def minat(m, jam, o):
     return min(1.0, m * math.exp(-jam / (24 if o == "ragu" else 48)) + 0.2)
 
@@ -102,7 +102,7 @@ def jeda_followup(ts, now, mu=0.02, a=0.5, k=0.15):
     return 48
 
 
-# 10 beta1 = E - V + 1 : percakapan berputar
+#  10 beta1 = E - V + 1 : percakapan berputar
 def beta1(jejak):
     edges = {frozenset(p) for p in zip(jejak, jejak[1:])}
     return len(edges) - len(set(jejak)) + 1 if jejak else 0
@@ -114,13 +114,13 @@ def berputar(jejak):
     )
 
 
-# 11 Rubinstein: x* = (1-db)/(1-ds*db)
+#  11 Rubinstein: x* = (1-db)/(1-ds*db)
 def bagian_pembeli(b, m, ds=0.9):
     db = max(0.5, min(0.97, 0.95 - 0.25 * b[2] - 0.1 * m))
     return 1 - (1 - db) / (1 - ds * db)
 
 
-# 41 NPV ; 43 Expected Shortfall ; 31 CBF h = NPV - l*ES - Mmin >= 0
+#  41 NPV ; 43 Expected Shortfall ; 31 CBF h = NPV - l*ES - Mmin >= 0
 def npv(revenue, biaya, hari):
     return revenue / (1 + WACC) ** (hari / 365) - biaya
 
@@ -146,7 +146,7 @@ def cbf(diskon, gross, biaya, hari, risiko, mmin):
     return math.floor(lo * 100) / 100
 
 
-# 38 Hedge + 8 KL control: pi(beta) ~ p0 * exp(skor)
+#  38 Hedge + 8 KL control: pi(beta) ~ p0 * exp(skor)
 def bobot(t):
     return json.loads(v.kv_get(f"hedge:{t}", "[1,1,1]"))
 
@@ -219,7 +219,7 @@ def tawar(s, pct, st):
         f.append("DIPERSETUJUI. Ajak sahkan order.")
     elif pct is not None:
         f.append(f"ARAHAN: belum boleh {pct * 100:.0f}%, ini tawaran balas.")
-    # 9 Snell: henti jika g(sekarang) >= nilai teruskan
+    #  9 Snell: henti jika g(sekarang) >= nilai teruskan
     naik = d0 + (T - d0) * (min(r + 1, 3) / 3) ** (1 / beta)
     g = (1 - dapat) * min(1, dapat / T if T else 1)
     U = (1 - naik) * min(1, naik / T if T else 1) * st["m"]

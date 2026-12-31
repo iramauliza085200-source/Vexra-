@@ -20,7 +20,7 @@ def cek(k, m):
     print("PASS", m)
 
 
-# ---------- perencana murni ----------
+#  ---------- perencana murni ----------
 acak = random.Random(7)
 for uji in range(3000):
     stok = {f"G{i}": {k: acak.randint(0, 6) for k in "ABC"} for i in range(acak.randint(1, 6))}
@@ -49,7 +49,7 @@ for uji in range(3000):
 cek(True, "3000 kasus acak sama dengan pencarian brute force (paket paling sedikit, lalu jarak)")
 cek(abs(dom.jarak_km((3.139, 101.6869), (1.4927, 103.7414)) - 293) < 3, "haversine Kuala Lumpur - Johor Bahru sekitar 293 km")
 
-# ---------- alur nyata ----------
+#  ---------- alur nyata ----------
 erp.user_set("bos", "sandi-uji-panjang-123", "owner")
 tok = erp.login("bos", "sandi-uji-panjang-123")
 
@@ -70,7 +70,7 @@ for lok, gud in (("K1", "KL"), ("J1", "JB"), ("P1", "PG")):
     ok("lokasi_buat", lokasi=lok, cabang="HQ", gudang=gud)
 for g in (g1, g2):
     ok("adjust", grade=g, qty=100 - v.stock_of(erp.TENANT, g), reason="set 100")
-# KL hanya punya g1, JB punya keduanya, PG punya g2
+#  KL hanya punya g1, JB punya keduanya, PG punya g2
 for lok, g, n in (("K1", g1, 10), ("J1", g1, 6), ("J1", g2, 6), ("P1", g2, 10)):
     ok("bin_taruh", lokasi=lok, kode=g, qty=n)
 ok("titik_simpan", gudang="KL", lat=3.139, lon=101.687, ambil="ya")
@@ -113,7 +113,7 @@ for gud, isi in p.items():
         cek(set(hasil["dari_bin"]) <= sumber and sum(hasil["dari_bin"].values()) == n, f"paket {gud}/{grade} keluar dari gudang itu")
 cek(ok("so_daftar")[0]["status"] == "SELESAI", "order selesai setelah semua paket terkirim")
 
-# kapasitas: KL sudah memegang satu order, order berikutnya pindah ke gudang lain
+#  kapasitas: KL sudah memegang satu order, order berikutnya pindah ke gudang lain
 ok("titik_simpan", gudang="KL", lat=3.139, lon=101.687, ambil="ya", kapasitas=1)
 e = so(f"{g1}:1", lat=3.14, lon=101.69)
 f = so(f"{g1}:1", lat=3.14, lon=101.69)
@@ -123,7 +123,7 @@ ok("so_alokasi", nomor=f, ulang="ya")
 cek(set(gudang_paket(f)) == {"KL"}, "evaluasi ulang memindah order ke gudang terdekat yang sudah lowong")
 ok("so_batal", nomor=f, alasan="uji")
 
-# ambil di toko
+#  ambil di toko
 h = so(f"{g1}:2", lat=1.5, lon=103.7)
 cek(panggil("so_ambil_siapkan", nomor=h, gudang="PG")[0] == 400, "gudang tanpa layanan ambil ditolak")
 kode = ok("so_ambil_siapkan", nomor=h, gudang="KL")["kode_ambil"]
@@ -141,7 +141,7 @@ ok("so_ambil_serahkan", nomor=h, kode=kode)
 cek(v.stock_of(erp.TENANT, g1) == stok - 2 and gudang_paket(h) == {}, "diserahkan: stok keluar, faktur dan jurnal lewat so_kirim")
 cek(panggil("so_ambil_serahkan", nomor=h, kode=kode)[0] == 400, "tidak bisa diserahkan dua kali")
 
-# order webstore membawa koordinat yang sudah dibulatkan
+#  order webstore membawa koordinat yang sudah dibulatkan
 isi = omni.normal("shopify", "orders/paid", {"id": 1, "financial_status": "paid", "line_items": [],
                                            "shipping_address": {"latitude": "3.13912", "longitude": "101.68687"}})
 cek((isi["lat"], isi["lon"]) == (3.14, 101.69), "koordinat Shopify dibulatkan 2 desimal")

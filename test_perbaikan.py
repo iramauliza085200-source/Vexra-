@@ -24,7 +24,7 @@ case = lambda pol, **c: nx.compliance_decide(
     today,
 )["checks"]
 
-# 1-4 Nexus tidak boleh gagal-terbuka
+#  1-4 Nexus tidak boleh gagal-terbuka
 assert case(dict(base, watchlist=[]))["pihak"]["verdict"] == "CEK", "daftar kosong"
 assert case({"as_of": today.isoformat()})["negara"]["verdict"] == "CEK", "negara belum diisi"
 assert not nx.PolicyBook({"as_of": "2099-01-01"}).fresh(today), "tanggal masa depan"
@@ -38,17 +38,17 @@ for bad in (
         raise AssertionError("kebijakan buruk diterima")
     except ValueError:
         pass
-# 5 kata utuh
+#  5 kata utuh
 assert case(dict(base, import_bans={"MY": ["gun"]}))["barang"]["verdict"] == "LOLOS"
 assert (
     case(dict(base, import_bans={"MY": ["gun"]}), goods="hunting guns")["barang"]["verdict"]
     == "BLOK"
 )
-# 6 kode 3 huruf
+#  6 kode 3 huruf
 assert case(base, country="RUS")["negara"]["verdict"] == "BLOK"
 assert case(base, country="QQQ")["negara"]["verdict"] == "CEK"
 
-# 7 transaksi bersarang tidak COMMIT lebih awal
+#  7 transaksi bersarang tidak COMMIT lebih awal
 try:
     with v.tx():
         with v.tx():
@@ -58,7 +58,7 @@ except RuntimeError:
     pass
 assert v.kv_get("uji:nest", "") == "", "rollback luar harus membatalkan isi dalam"
 
-# 8 persetujuan atas pembayaran PO (jalur yang bertransaksi bersarang)
+#  8 persetujuan atas pembayaran PO (jalur yang bertransaksi bersarang)
 os.environ["ERP_APPROVAL_LIMIT"] = "100"
 erp.opening_stock()
 erp.user_set("a1", "kata-sandi-panjang-1", "owner")
@@ -74,7 +74,7 @@ assert "menunggu" in erp.dispatch("po_receive", {"id": pid, "pay_now": 1}, T1)[1
 aid = erp.dispatch("approvals", {}, T2)[1]["result"][0]["id"]
 assert erp.dispatch("approve", {"id": aid}, T2)[0] == 200 and erp.balances()["1000"] == -90000
 
-# 9 mutasi bank: UNMATCHED boleh dicoba lagi; berita menyebut pesanan lain tidak boleh ditebak
+#  9 mutasi bank: UNMATCHED boleh dicoba lagi; berita menyebut pesanan lain tidak boleh ditebak
 T = erp.TENANT
 
 
@@ -97,8 +97,8 @@ async def bank() -> None:
         "dulu: DUPLICATE selamanya"
     )
     a, sa = invoice("60111111111")
-    # total berbeda: sejak pencocokan memakai rujukan ISO 11649, dua invois bernominal sama memang
-    # boleh cocok ke pesanan yang disebut berita. Skenario "jangan menebak" butuh nominal yang hanya cocok ke a.
+    #  total berbeda: sejak pencocokan memakai rujukan ISO 11649, dua invois bernominal sama memang
+    #  boleh cocok ke pesanan yang disebut berita. Skenario "jangan menebak" butuh nominal yang hanya cocok ke a.
     b, sb = invoice("60122222222", qty=3)
     assert a["total"] != b["total"], (a["total"], b["total"])
     st = await plus.bank_mutation(T, float(a["total"]), "TX-silang", note=sb.order_id)
@@ -112,7 +112,7 @@ async def bank() -> None:
 
 asyncio.run(bank())
 
-# 10 indeks sanksi: kecepatan dan ketepatan dibanding membandingkan semuanya (nama buatan)
+#  10 indeks sanksi: kecepatan dan ketepatan dibanding membandingkan semuanya (nama buatan)
 r = random.Random(7)
 syl = "ka ro mi ten vol dra sha bel ur an ski ov ich far nu ze qi lo ha mer".split()
 

@@ -17,7 +17,7 @@ assert K.stempel(b"k", b) == K.stempel(b"k", dict(reversed(list(b.items())))) an
 ) != K.stempel(b"k", dict(b, ttd=["a", "b"]))
 assert K.stempel(b"k", b) != K.stempel(b"x", b) and K.stempel(b"", b) == "KUNCI_BELUM_DIISI"
 
-# tren bulanan: periode, tanda debit/kredit, selisih kumulatif, dan "tidak menebak"
+#  tren bulanan: periode, tanda debit/kredit, selisih kumulatif, dan "tidak menebak"
 assert K.periode_mundur("2026-12", 3) == ["2026-10", "2026-11", "2026-12"]
 assert K.periode_mundur("2026-02", 4) == ["2025-11", "2025-12", "2026-01", "2026-02"]
 J = {"1000": "A", "4000": "R", "4100": "R", "5000": "X", "5200": "X", "3000": "E"}
@@ -70,7 +70,7 @@ assert (
     K.banding(seri[:2])["omzet"] is None
     and K.banding([dict(x, omzet=None) for x in seri])["marjin_pt"] is None
 )
-# arus selat IMF PortWatch: normal = rata-rata harian 2025, kini = 7 hari terakhir; data kurang = None (tidak menebak)
+#  arus selat IMF PortWatch: normal = rata-rata harian 2025, kini = 7 hari terakhir; data kurang = None (tidak menebak)
 import calendar
 
 
@@ -117,7 +117,7 @@ try:
 except ValueError:
     pass
 
-# paginasi PortWatch: halaman penuh (1000 baris) berarti masih ada yang lebih lama
+#  paginasi PortWatch: halaman penuh (1000 baris) berarti masih ada yang lebih lama
 hal = {
     0: [
         {"portname": "Suez", "date": ms(2026, 1, 1) - i * 86400000, "n_total": 5}
@@ -137,7 +137,7 @@ def bertingkat(u):
 
 
 assert len(K.ambil_selat("SUZ", bertingkat)) == 1037 and dipanggil == [0, 1000]
-# satu definisi harian + normal (dipakai hitung_selat DAN wargame)
+#  satu definisi harian + normal (dipakai hitung_selat DAN wargame)
 nama, hh = K.harian_selat(
     dasar + kini + [{"portname": "Lain", "date": ms(2026, 12, 1), "n_total": 999}]
 )
@@ -154,7 +154,7 @@ assert (
     and abs(rasio["HRM"]["2026-12-07"] - 0.1) < 1e-12
     and abs(rasio["HRM"]["2025-06-01"] - 1) < 1e-12
 )
-# aksi wargame: validasi masukan (tanpa DB)
+#  aksi wargame: validasi masukan (tanpa DB)
 q = K.parameter_wargame({}, 60)
 assert (
     q["n"] == 10000
@@ -192,7 +192,7 @@ for buruk in (
         raise SystemExit("harus ditolak: %s" % buruk)
     except ValueError:
         pass
-# dari baris PortWatch + kurs perusahaan sampai kalibrasi Wargame (kegagalan data = galat terbaca)
+#  dari baris PortWatch + kurs perusahaan sampai kalibrasi Wargame (kegagalan data = galat terbaca)
 import numpy as np
 import vexra_v31_wargame as W
 import datetime

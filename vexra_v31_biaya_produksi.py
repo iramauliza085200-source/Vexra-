@@ -86,7 +86,7 @@ def a_standar(d, u):
             "SELECT o.setup,o.per_unit,p.tarif_jam FROM rute_operasi o JOIN rute_pusat p ON p.tenant_id=o.tenant_id "
             "AND p.kode=o.pusat WHERE o.tenant_id=%s AND o.bom=%s", (erp.TENANT, bom))
     ))
-    # standar bersih: kredit produk sampingan per unit (IAS 2 par. 14) mengurangi bahan
+    #  standar bersih: kredit produk sampingan per unit (IAS 2 par. 14) mengurangi bahan
     bahan -= sum(r["qty"] * r["nrv"] for r in erp.all_("SELECT qty,nrv FROM mfg_samping WHERE tenant_id=%s AND bom=%s", (erp.TENANT, bom)))
     v.sql(
         "INSERT INTO mfg_standar VALUES(%s,%s,%s,%s,%s,%s,%s,%s,%s,%s) ON CONFLICT (tenant_id,kode,berlaku) DO UPDATE SET "

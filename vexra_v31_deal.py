@@ -37,10 +37,10 @@ def evaluate(d, policy, panel):
         return hasil | {"status": "HOLD_24H"}
     if m != "AMAN":
         return hasil | {"status": "ESKALASI"}
-    # fraud/compliance hanya dari policy server, bukan dari klien
+    #  fraud/compliance hanya dari policy server, bukan dari klien
     if policy.get("compliance", 1) == 0 or policy.get("fraud", 0) > 0.7:
         return hasil | {"status": "TOLAK", "alasan": ["tanda server: patuh/penipuan"]}
-    # data agen hanya dari policy server; klien cuma menentukan harga dan jumlah
+    #  data agen hanya dari policy server; klien cuma menentukan harga dan jumlah
     ai = panel(policy | {"price": d["price"], "qty": d["qty"], "sanctioned": False})
     status = {
         "TOLAK": "TOLAK",

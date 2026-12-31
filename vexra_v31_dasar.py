@@ -112,8 +112,8 @@ class Konteks:
         return datetime.fromtimestamp(self.now, timezone.utc).date()
 
 
-# jurnal ganda khusus 88 modul (per perusahaan; terpisah dari GL ERP)
-# daftar akun resmi (IAS 7.6: kas = uang tunai + giro; setara kas = investasi sangat likuid)
+#  jurnal ganda khusus 88 modul (per perusahaan; terpisah dari GL ERP)
+#  daftar akun resmi (IAS 7.6: kas = uang tunai + giro; setara kas = investasi sangat likuid)
 KAS_BAKU = {"Bank": "bank", "Kas": "tunai", "SetaraKas": "setara"}
 AKUN_BAKU = frozenset(
     "Piutang Persediaan Utang UtangKomisi UtangPajak Pendapatan HPP Ongkir Kemasan Penyusutan AkumulasiPenyusutan Modal Beban Aset".split()
@@ -171,7 +171,7 @@ def saldo(c):
     return {a: U(v) for a, v in hasil.items()}
 
 
-# stok: saldo dari mutasi, dikurangi reservasi aktif
+#  stok: saldo dari mutasi, dikurangi reservasi aktif
 def onhand(c, sku):
     return sum((D(v["qty"]) for _, v in c.s.items("mutasi") if v["sku"] == sku), Decimal(0))
 

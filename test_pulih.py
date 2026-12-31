@@ -34,7 +34,7 @@ try:
         c.execute("INSERT INTO t VALUES(4)")
 except db.Error:
     pass
-# putus di tengah transaksi: tidak ada setengah data
+#  putus di tengah transaksi: tidak ada setengah data
 assert [r[0] for r in c.execute("SELECT x FROM t ORDER BY x")] == [1]
 c.execute(f'DROP SCHEMA "{c.schema}" CASCADE')
 admin.execute(f'DROP SCHEMA "{admin.schema}" CASCADE')

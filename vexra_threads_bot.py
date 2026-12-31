@@ -19,7 +19,7 @@ API = "https://graph.threads.com/v1.0"
 TOKEN = os.environ.get("THREADS_TOKEN", "")
 AUTO = os.getenv("AUTO") == "1"
 KATA = re.compile(r"scrap|signal|sinyal|harga|berapa|order|jasa|bot", re.I)
-# klaim hasil/untung tidak boleh keluar dari bot
+#  klaim hasil/untung tidak boleh keluar dari bot
 TERLARANG = re.compile(r"\bWR\b|win ?rate|\d\s*%|pasti (profit|untung|cuan)|jamin|anti.?rugi|https?://", re.I)
 CADANGAN = "Halo bro, boleh DM ya biar gw cek dulu kebutuhannya."
 SISTEM = """Kamu asisten balasan otomatis akun rifal_aldi290 (jasa scraper dan otomasi).
@@ -58,7 +58,7 @@ def sekali(db, saya, mulai):
             ts = datetime.strptime(k["timestamp"], "%Y-%m-%dT%H:%M:%S%z").timestamp()
             if ts < mulai or k.get("username") == saya or not KATA.search(k.get("text", "")):
                 continue
-            # klaim dulu supaya tidak pernah dobel balas
+            #  klaim dulu supaya tidak pernah dobel balas
             if not db.execute("INSERT OR IGNORE INTO sudah VALUES(?)", (k["id"],)).rowcount:
                 continue
             db.commit()

@@ -37,7 +37,7 @@ def uang_keluar(n, p):
         j = jenis_akun(a)
         if j is None:
             continue
-        # huruf kecil "k" tetap dihitung sebagai kredit (uang keluar)
+        #  huruf kecil "k" tetap dihitung sebagai kredit (uang keluar)
         v = D(UM(x)) if str(s).strip().upper() == "K" else -D(UM(x))
         total += v
         if j == "bank":
@@ -135,7 +135,7 @@ def rem_uang(core, asli, n, p=None, role="ADMIN", actor="sys", co="HQ"):
                     return {"ok": False, "err": "REKENING_BARU_TAHAN_72_JAM"}
                 if not r.get("diverifikasi") or r["diverifikasi"] == actor:
                     return {"ok": False, "err": "REKENING_BUTUH_VERIFIKASI_ORANG_KEDUA"}
-            # batas berlaku untuk SELURUH perusahaan, cabang tidak punya jatah sendiri
+            #  batas berlaku untuk SELURUH perusahaan, cabang tidak punya jatah sendiri
             lama = pusat.get("kas_keluar", "riwayat")
             if lama is None:
                 lama = pusat.get("sistem", "keluar", [])

@@ -20,7 +20,7 @@ def cek(c, m) -> None:
     print("PASS", m)
 
 
-# ---------- murni ----------
+#  ---------- murni ----------
 cek(F.ruang_pct(150, 90, 0.05) == 35, "ruang diskon 150/90 lantai 5% = 35%")
 cek(F.ruang_pct(100, 99, 0.05) == 0 and F.ruang_pct(100, 120, 0.05) == 0 and F.ruang_pct(0, 0, 0.05) == 0, "tanpa ruang -> 0")
 cek(F.usulan_pct(100, 35) == 20 and F.usulan_pct(None, 35) == 30 and F.usulan_pct(None, 12) == 12 and F.usulan_pct(10, 35) == 0, "tangga diskon dipotong ruang")
@@ -41,7 +41,7 @@ cek([x["grade"] for x in k] == ["A", "C"], "yang baru laku dan gred tak dikenal 
 cek(k[0]["usulan_pct"] == 20 and k[1]["usulan_pct"] == 0 and k[1]["ruang_pct"] == 0, "A diskon 20%, C tanpa ruang tidak didiskon")
 cek(k[0]["modal_tertahan_sen"] == 30 * 9000 and k[0]["margin_unit"] == 30.0, "modal tertahan dan margin per unit benar")
 
-# ---------- jalur nyata ----------
+#  ---------- jalur nyata ----------
 T = v.TENANT
 gs = list(v.GRADES)
 cek(len(gs) >= 2, "katalog demo tersedia")

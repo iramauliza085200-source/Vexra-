@@ -15,7 +15,7 @@ import random
 import re
 
 
-# ---------------- MARKETING ----------------
+#  ---------------- MARKETING ----------------
 def sudut_pesan(segmen):  # M1
     return {"juara": "apresiasi dan akses awal stok baru", "setia": "hargai pesanan ulang, tunjukkan tier berikutnya",
             "berisiko": "tanya kendala dulu, bukan diskon", "baru": "bangun kepercayaan: kondisi jujur gred dan cara kerja",
@@ -82,7 +82,7 @@ def pilih_sudut(stat, rng=None):  # M10: Thompson sampling antar sudut pesan {su
     return max(stat, key=lambda k: r.betavariate(stat[k][0] + 1, stat[k][1] + 1))
 
 
-# ---------------- NEGOSIASI ----------------
+#  ---------------- NEGOSIASI ----------------
 def zopa(bajet, lantai_unit, harga_unit, qty=1):  # N1
     atas = min(harga_unit, bajet / max(qty, 1))
     return {"ada_zona": atas >= lantai_unit, "bawah": round(lantai_unit, 2), "atas": round(atas, 2)}
@@ -126,7 +126,7 @@ def pesaing(text):  # N10
     return bool(re.search(r"kedai lain|tempat lain|supplier lain|pembekal lain|toko lain|di sana murah|sebelah", (text or "").lower()))
 
 
-# ---------------- CLOSING ----------------
+#  ---------------- CLOSING ----------------
 PENUTUP = {
     "asumtif": "anggap setuju dan tanya detail praktis (alamat/cara hantar), bukan 'jadi ambil atau tidak'",
     "pilihan_ganda": "tawarkan dua opsi nyata dari DATA, keduanya berujung beli",

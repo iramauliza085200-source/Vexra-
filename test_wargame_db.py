@@ -64,7 +64,7 @@ assert len(aktif) == 2 and all(t["status"] != "GUGUR" for t in aktif), [
     (t["id"], t["status"], t["sebab"]) for t in aktif
 ]
 
-# PortWatch tiruan berbentuk asli {portname, date (ms UTC), n_total}: dasar 2025 + sampai hari ini, ada episode tutup
+#  PortWatch tiruan berbentuk asli {portname, date (ms UTC), n_total}: dasar 2025 + sampai hari ini, ada episode tutup
 awal = datetime.date(2025, 1, 1)
 baris = {}
 for k, nama in K.SELAT_NAMA.items():
@@ -105,7 +105,7 @@ assert lap["kalibrasi"]["mata_uang"] == ["USD"] and set(lap["kalibrasi"]["selat"
     "SUZ",
     "MLC",
 }
-# lewat Hormuz tanpa jalur pengganti: paling rapuh
+#  lewat Hormuz tanpa jalur pengganti: paling rapuh
 assert lap["kontrak_rapuh"] and lap["kontrak_rapuh"][0]["id"] == "UJI-WG-0", lap["kontrak_rapuh"]
 assert any("GOO" in x for x in lap["catatan"]), (
     "selat tanpa seri PortWatch dicatat, tidak diam-diam diabaikan"
@@ -167,7 +167,7 @@ assert (
     and any(t["tindakan"] == "lindung_kurs" for t in lap3["tindakan"])
 )
 
-# masukan salah dan data kurang = galat terbaca (400), bukan angka karangan
+#  masukan salah dan data kurang = galat terbaca (400), bukan angka karangan
 assert call("wargame", {"n": 10})[0] == 400 and call("wargame", {"ambang_tutup": 5})[0] == 400
 v.sql(
     "DELETE FROM ent_fx WHERE src='uji:wargame' AND day < %s",

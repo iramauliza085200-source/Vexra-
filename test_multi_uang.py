@@ -54,7 +54,7 @@ assert asyncio.run(lk.terjemah(["Total RM300000.00"], erp.TENANT)) == ["Total RM
 v.llm = palsu
 o = v.brain(s, "nak bayar", None, None)
 teks = lk.keluar(" ".join(o["replies"] + o["locked"]), "IDR")
-# kode rujukan acak boleh memuat "RM"; yang dilarang hanya RM sebagai mata uang
+#  kode rujukan acak boleh memuat "RM"; yang dilarang hanya RM sebagai mata uang
 assert v.get_invoice(s) and "Rp" in teks and not lk.re.search(r"(?<![A-Za-z0-9])RM ?\d", lk._RUJUKAN.sub("", teks)), (teks, s.stage)
 for ref in ("RF84 GTRM CVA2 XE", "RF12 RM45 RM7A RM", "RF09RM12ABCD"):
     assert lk.keluar(f"Bayar RM12.50 rujukan {ref} (RM)", "IDR") == f"Bayar Rp12,50 rujukan {ref} (IDR)", lk.keluar(ref, "IDR")

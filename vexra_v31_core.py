@@ -1,6 +1,6 @@
-# vexra_v31_core.py - mesin inti VEXRA v31: 88 modul berfungsi (PostgreSQL, Decimal, rantai hash), panel 12 agen AI berbobot, penarik API, rute FastAPI.
-# Tes: python vexra_v31_core.py --selftest | Produksi: uvicorn vexra_app:app --host 127.0.0.1 --port 8000 (satu proses)
-# ENV: V26_KEYS=OWNER:kunci1,MANAGER:kunci2,ADMIN:kunci3 | kunci LLM: lihat vexra_v31_connectors.py | FX_URL | VEXRA_V26_DB (default memori; isi path untuk permanen)
+#  vexra_v31_core.py - mesin inti VEXRA v31: 88 modul berfungsi (PostgreSQL, Decimal, rantai hash), panel 12 agen AI berbobot, penarik API, rute FastAPI.
+#  Tes: python vexra_v31_core.py --selftest | Produksi: uvicorn vexra_app:app --host 127.0.0.1 --port 8000 (satu proses)
+#  ENV: V26_KEYS=OWNER:kunci1,MANAGER:kunci2,ADMIN:kunci3 | kunci LLM: lihat vexra_v31_connectors.py | FX_URL | VEXRA_V26_DB (default memori; isi path untuk permanen)
 import os
 import re
 import hashlib
@@ -47,8 +47,8 @@ ROLE = V.LEVEL
 
 
 def audit(co, n, actor, p):
-    # Kunci dipegang fungsi ini sendiri, bukan disiplin pemanggil. LOCK: antar-thread; DB.tx(): antar-proses
-    # di dalam tx() (db.py sudah mengambil advisory lock per schema).
+    #  Kunci dipegang fungsi ini sendiri, bukan disiplin pemanggil. LOCK: antar-thread; DB.tx(): antar-proses
+    #  di dalam tx() (db.py sudah mengambil advisory lock per schema).
     with LOCK:
         with DB.tx():
             r = DB.execute(
@@ -96,7 +96,7 @@ def wake(co="HQ", now=None):
     ).fetchall()
 
 
-# berlaku untuk seluruh perusahaan, bukan per cabang
+#  berlaku untuk seluruh perusahaan, bukan per cabang
 BERSAMA = ("optout", "optin", "nonce", "kategori", "arahan")
 
 
@@ -128,7 +128,7 @@ class Toko:
             if k == "lisensi":
                 v = induk  # lisensi hanya dari pusat
             elif k == "safe":
-                # SAFE_MODE pusat tidak bisa dimatikan cabang
+                #  SAFE_MODE pusat tidak bisa dimatikan cabang
                 v = True if induk else v
             elif v is None:
                 v = induk
@@ -155,7 +155,7 @@ class Toko:
         )
 
 
-# Cabang & identitas: tolak secara bawaan, periksa di setiap permintaan
+#  Cabang & identitas: tolak secara bawaan, periksa di setiap permintaan
 def daftar_cabang():
     """VEXRA_CABANG=KL,JB,PG (kode unik, paling banyak VEXRA_MAKS_CABANG, bawaan 10)."""
     d = [x.strip().upper() for x in os.environ.get("VEXRA_CABANG", "").split(",") if x.strip()]
@@ -179,14 +179,14 @@ def identitas(k):
         peran, _, sisa = kv.strip().partition(":")
         kunci, nama, hak = (sisa.split("|") + ["", ""])[:3]
         if len(kunci) < 24 and os.environ.get("VEXRA_DEV") != "1":
-            # kunci pendek ditolak di produksi (sama dengan ADMIN_API_KEY di vexra_v31.py)
+            #  kunci pendek ditolak di produksi (sama dengan ADMIN_API_KEY di vexra_v31.py)
             continue
         if kunci and hmac.compare_digest(kunci.encode(), str(k).encode()) and peran in ROLE:
             hak = hak.strip().upper()
             if peran == "OWNER" or (peran == "ADMIN" and hak in ("HQ", "*")):
                 hak = "*"  # bos & admin pusat
             elif hak in ("", "*"):
-                # peran lain tidak bisa "semua"
+                #  peran lain tidak bisa "semua"
                 hak = "HQ"
             if hak in ("*", "HQ") or hak in daftar_cabang():
                 hasil = (
@@ -197,7 +197,7 @@ def identitas(k):
     return hasil
 
 
-# Cabang hanya mendapat modul operasional; sisanya ditolak secara bawaan
+#  Cabang hanya mendapat modul operasional; sisanya ditolak secara bawaan
 MODUL_CABANG = frozenset(
     {
         4,
@@ -238,7 +238,7 @@ MODUL_CABANG = frozenset(
         83,
     }
 )
-# tidak bisa dibuka lewat ENV
+#  tidak bisa dibuka lewat ENV
 HANYA_PUSAT = frozenset({30, 36, 42, 44, 45, 47, 50, 71, 75, 80, 85, 86, 88})
 
 
@@ -285,7 +285,7 @@ def safe_on(co="HQ"):
     return Toko(co).get("sistem", "safe", False)
 
 
-# Panel 12 agen: satu mesin yang sama dengan alur deal (rumus + LLM wajib)
+#  Panel 12 agen: satu mesin yang sama dengan alur deal (rumus + LLM wajib)
 import vexra_v31_agents as AG
 
 PANEL = AG.AGEN
@@ -305,7 +305,7 @@ def optout_bot():
     if not DB.execute("SELECT to_regclass(%s)", (tabel,)).fetchone()[0]:
         log.warning("daftar berhenti bot tidak ditemukan; cek VEXRA_DB")
         return []
-    # tabel sudah dikutip oleh pg.ident(); tidak ada nilai pengguna di teks ini
+    #  tabel sudah dikutip oleh pg.ident(); tidak ada nilai pengguna di teks ini
     return [r[0] for r in DB.execute(f"SELECT buyer_id FROM {tabel} WHERE optout=1").fetchall()]  # nosec B608
 
 
@@ -352,7 +352,7 @@ def call(n, p=None, role="ADMIN", actor="sys", co="HQ"):
     return pengaman.rem_uang(sys.modules[__name__], _call_inti, n, p, role, actor, co)
 
 
-# Penarik API: cache TTL, retry backoff, DLQ, jatuh ke cache lama jika sumber mati
+#  Penarik API: cache TTL, retry backoff, DLQ, jatuh ke cache lama jika sumber mati
 def pull(name, url, ttl=3600, tries=3, headers=None):
     now = time.time()
     r = DB.execute(
@@ -431,7 +431,7 @@ def mount(app) -> None:
         return {"rantai": verify(s), "safe": safe_on(s), "modul": len(REG), "agen": len(PANEL)}
 
 
-# Server produksi tanpa dependensi: kunci API, batas laju, UI, penyapu hold 24 jam
+#  Server produksi tanpa dependensi: kunci API, batas laju, UI, penyapu hold 24 jam
 UI = os.path.join(os.path.dirname(os.path.abspath(__file__)), "vexra_v31_baru.html")
 
 

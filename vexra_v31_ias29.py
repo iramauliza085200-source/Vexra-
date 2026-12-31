@@ -149,7 +149,7 @@ def terjemahkan(unit: dict, akhir: str, st: dict, kurs, sejak: str | None = None
     akun_moneter = RUGI if moneter > 0 else UNTUNG
     saldo[akun_moneter] = saldo.get(akun_moneter, D(0)) + moneter
     r = kurs(mu, akhir)
-    # sesudah hiperinflasi berakhir (par. 38): transaksi baru kembali ke IAS 21 biasa
+    #  sesudah hiperinflasi berakhir (par. 38): transaksi baru kembali ke IAS 21 biasa
     baru = [b for b in baris if b[0][:7] > ref and b[0] > (sejak or "") and erp.ACCOUNTS[b[1]][1] not in "AL"]
     lama = dict(saldo)
     for _, a, n in baru:

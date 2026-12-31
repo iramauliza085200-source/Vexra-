@@ -52,7 +52,7 @@ def putuskan(jenis: str, obj: dict, sampai: float, kini: float, tenggang: float)
     if jenis == "subscription.scheduled_cancel":
         return "akan_batal", akhir
     if jenis in ("subscription.past_due", "subscription.unpaid"):
-        # Periode pada muatan bisa sudah maju walau belum dibayar: jangan perpanjang darinya.
+        #  Periode pada muatan bisa sudah maju walau belum dibayar: jangan perpanjang darinya.
         return "tunggakan", max(sampai, kini) + tenggang if sampai else kini + tenggang
     if jenis == "subscription.expired":
         return "kedaluwarsa", min(sampai or kini, kini + tenggang)

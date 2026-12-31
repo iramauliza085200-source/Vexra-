@@ -6,7 +6,7 @@ Contoh: po_new dan po_pay. Jejak pelaku dicatat sejak modul terpasang; data lama
 import vexra_v31_base as v
 import vexra_v31_erp as erp
 
-# aksi -> cara mengambil nomor objek dari (data, hasil)
+#  aksi -> cara mengambil nomor objek dari (data, hasil)
 OBJEK = {
     "po_new": lambda d, h: h["id"],
     "po_receive": lambda d, h: d.get("id"),

@@ -17,7 +17,7 @@ def _skema() -> None:
     v._db.executescript("""
 CREATE TABLE IF NOT EXISTS ent_cabang_aktif(tenant_id TEXT NOT NULL, nama TEXT NOT NULL, cabang TEXT NOT NULL, PRIMARY KEY(tenant_id, nama));
 """)
-    # tabel cabang hanya terlihat oleh koneksi perusahaan yang sama (db.Connection menyetel vexra.company)
+    #  tabel cabang hanya terlihat oleh koneksi perusahaan yang sama (db.Connection menyetel vexra.company)
     for t in ("ent_branches", "ent_bank_accounts", "ent_cabang_aktif"):
         v._db.executescript(f"""
 ALTER TABLE {t} ENABLE ROW LEVEL SECURITY;
@@ -95,7 +95,7 @@ def a_einvois(d, u):
         raise erp.Bad("e-invois ditolak: " + str(e)) from e
 
 
-# (label, area peran, SQL). SQL tetap; hanya kata kunci yang menjadi parameter.
+#  (label, area peran, SQL). SQL tetap; hanya kata kunci yang menjadi parameter.
 SUMBER = (
     ("kontak", "mkt", "SELECT phone, name FROM contacts WHERE name ILIKE %s OR phone ILIKE %s LIMIT 8"),
     ("po", "inv", "SELECT id, supplier FROM pos WHERE supplier ILIKE %s OR CAST(id AS TEXT) LIKE %s LIMIT 8"),

@@ -24,7 +24,7 @@ def nilai(p, untung, rugi):
     return p * untung - (1 - p) * rugi
 
 
-# 1 Toko bayangan: skenario acak yang sama untuk semua strategi; skor = rata2 - lam * rugi ekor 5%
+#  1 Toko bayangan: skenario acak yang sama untuk semua strategi; skor = rata2 - lam * rugi ekor 5%
 def toko_bayangan(harga_list, modal, permintaan, stok, sisa=0.0, lam=0.5, n=4000, seed=7):
     """permintaan(harga, rng) -> unit diminta."""
     hasil = []
@@ -40,7 +40,7 @@ def toko_bayangan(harga_list, modal, permintaan, stok, sisa=0.0, lam=0.5, n=4000
     return max(hasil)
 
 
-# 2 Deal tidur: syarat = {nama: (">=" atau "<=", batas)}
+#  2 Deal tidur: syarat = {nama: (">=" atau "<=", batas)}
 def bangunkan(deals, fakta, sekarang):
     def ok(k, op, b):
         return k in fakta and (fakta[k] >= b if op == ">=" else fakta[k] <= b)
@@ -54,12 +54,12 @@ def bangunkan(deals, fakta, sekarang):
     ]
 
 
-# 3 Jual ketidakpastian: kedatangan muatan searah ~ Poisson; diskon = bagian alfa dari hemat harapan
+#  3 Jual ketidakpastian: kedatangan muatan searah ~ Poisson; diskon = bagian alfa dari hemat harapan
 def diskon_tunggu(hari, muatan_per_hari, hemat, alfa=0.5):
     return alfa * hemat * (1 - math.exp(-muatan_per_hari * max(0, hari)))
 
 
-# 4 Pesanan terbalik: peluang PERSIS (Poisson-binomial) unit yang ditepati >= MOQ
+#  4 Pesanan terbalik: peluang PERSIS (Poisson-binomial) unit yang ditepati >= MOQ
 def peluang_moq(komitmen, moq):
     """komitmen = [(unit, peluang_menepati)]"""
     dist = {0: 1.0}
@@ -73,7 +73,7 @@ def peluang_moq(komitmen, moq):
     return dist.get(moq, 0.0)
 
 
-# 5 Pemburu yang hilang: z robust (median + MAD) atas jeda antar pesanan (hari)
+#  5 Pemburu yang hilang: z robust (median + MAD) atas jeda antar pesanan (hari)
 def skor_hilang(jeda, hari_sejak):
     if len(jeda) < 3:
         return None
@@ -82,7 +82,7 @@ def skor_hilang(jeda, hari_sejak):
     return (hari_sejak - med) / max(1.4826 * mad, 0.1 * med, 1.0)
 
 
-# 6 Rantai domino: peluang jalur terbaik dari satu order; berhenti di bawah ambang
+#  6 Rantai domino: peluang jalur terbaik dari satu order; berhenti di bawah ambang
 def domino(graf, awal, ambang=0.2):
     terbaik, antre = {awal: 1.0}, [awal]
     while antre:
@@ -96,7 +96,7 @@ def domino(graf, awal, ambang=0.2):
     return sorted(terbaik.items(), key=lambda x: -x[1])
 
 
-# 7 Pasar kegagalan: kiriman batal -> pembeli dengan nilai harapan tertinggi yang masih sempat
+#  7 Pasar kegagalan: kiriman batal -> pembeli dengan nilai harapan tertinggi yang masih sempat
 def km(a, b):
     la, lo, lb, lp = map(math.radians, (*a, *b))
     h = math.sin((lb - la) / 2) ** 2 + math.cos(la) * math.cos(lb) * math.sin((lp - lo) / 2) ** 2
@@ -114,7 +114,7 @@ def selamatkan(posisi, pembeli, ongkos_km, sisa_jam, kmh=35):
     return terbaik if terbaik and terbaik[0] > 0 else None
 
 
-# 8 Beli informasi: EVPI = E[untung terbaik bila tahu] - untung terbaik sekarang (batas atas harga data)
+#  8 Beli informasi: EVPI = E[untung terbaik bila tahu] - untung terbaik sekarang (batas atas harga data)
 def nilai_informasi(prob, untung):
     """prob[s]; untung[aksi][s]"""
     if abs(sum(prob) - 1) > 1e-6:
@@ -124,7 +124,7 @@ def nilai_informasi(prob, untung):
     return tahu - kini
 
 
-# 9 Pengadilan deal: gabungan log-odds berbobot; larangan keras mengalahkan skor
+#  9 Pengadilan deal: gabungan log-odds berbobot; larangan keras mengalahkan skor
 def pengadilan(suara, bobot, untung, rugi, larangan=()):
     if larangan:
         return {"putusan": "TOLAK", "alasan": list(larangan)}
@@ -149,7 +149,7 @@ def belajar_bobot(bobot, suara, berhasil, eta=1.0):
     return {a: v / t for a, v in w.items()}
 
 
-# 10 Pencipta bisnis: permintaan tak terlayani -> balik modal dengan permintaan pesimis
+#  10 Pencipta bisnis: permintaan tak terlayani -> balik modal dengan permintaan pesimis
 def usaha_baru(permintaan_bulanan, margin_unit, biaya_tetap, modal, tangkap=0.2):
     if len(permintaan_bulanan) < 3:
         return None

@@ -43,7 +43,7 @@ MODS = (
     "mesin1_api",
 )
 
-# 50 komponen blueprint -> fungsi nyata
+#  50 komponen blueprint -> fungsi nyata
 REG = [
     (1, "POMDP", ["bayes", "pomdp_plan"]),
     (2, "Active Inference", ["active_inference"]),
@@ -96,7 +96,7 @@ REG = [
     (49, "Risk Parity", ["markowitz2"]),
     (50, "Fraud Ring", ["graf_risiko", "audit_aliran"]),
 ]
-# MESIN-1: ditambahkan di AKHIR daftar fungsi, jadi fungsi_ke=0 (bawaan) tidak berubah
+#  MESIN-1: ditambahkan di AKHIR daftar fungsi, jadi fungsi_ke=0 (bawaan) tidak berubah
 _M1 = {
     3: ["ltc"],
     15: ["cfr_kuhn"],
@@ -113,7 +113,7 @@ _M1 = {
 }
 REG = [(n, nama, fs + ["m1_" + f for f in _M1.get(n, [])]) for n, nama, fs in REG]
 _FN, _ERR = {}, {}
-# Sumber tiap fungsi registri dikunci per modul, independen dari urutan impor.
+#  Sumber tiap fungsi registri dikunci per modul, independen dari urutan impor.
 SUMBER = {
     **dict.fromkeys(
         [
@@ -208,7 +208,7 @@ SUMBER = {
 def _load() -> None:
     if _FN or _ERR:
         return
-    # semua tetap diimpor: beberapa modul memasang kait saat impor
+    #  semua tetap diimpor: beberapa modul memasang kait saat impor
     for m in MODS:
         try:
             importlib.import_module(PFX + m)
@@ -239,13 +239,13 @@ def registry():
     return out
 
 
-# pagar
+#  pagar
 def _digest(s):
     return hashlib.sha256(s.encode()).digest()
 
 
 def admin_keys():
-    # PREV = jendela rotasi kunci
+    #  PREV = jendela rotasi kunci
     ks = [os.environ.get(k, "") for k in ("ADMIN_API_KEY", "ADMIN_API_KEY_PREV")]
     return [k for k in ks if len(k) >= 24]
 
@@ -272,7 +272,7 @@ class Bucket:
                 return boleh
         now = time.monotonic() if now is None else now
         with s.l:
-            # buang separuh tertua, jangan reset semua orang
+            #  buang separuh tertua, jangan reset semua orang
             if len(s.t) >= 50000 and k not in s.t:
                 for x in sorted(s.t, key=lambda x: s.t[x][1])[:25000]:
                     del s.t[x]
@@ -338,7 +338,7 @@ async def di_loop_kerja(app, scope, receive, send) -> None:
     await asyncio.wrap_future(asyncio.run_coroutine_threadsafe(app(scope, rx, tx), loop_kerja()))
 
 
-# pagar ASGI murni, tanpa dependensi
+#  pagar ASGI murni, tanpa dependensi
 def host_sah(host):
     izin = [x.strip().lower() for x in os.environ.get("ALLOWED_HOSTS", "").split(",") if x.strip()]
     return not izin or host.split(":")[0].lower() in izin
@@ -393,13 +393,13 @@ def jalur_aman(path: str) -> str:
 
 class Guarded:
     def __init__(s, app, max_body=2_000_000, rate=2.0, burst=60) -> None:
-        # wk: batas longgar khusus webhook (Meta/hub datang dari sedikit IP)
+        #  wk: batas longgar khusus webhook (Meta/hub datang dari sedikit IP)
         s.app, s.max, s.bk, s.wk = app, max_body, Bucket(rate, burst, "api"), Bucket(50.0, 500, "wa")
         s.ban = Perisai()
 
     async def __call__(s, scope, receive, send):
         if scope["type"] != "http":
-            # lifespan: tugas latar lahir di loop kerja
+            #  lifespan: tugas latar lahir di loop kerja
             return await di_loop_kerja(s.app, scope, receive, send)
         h = {k.decode().lower(): v.decode("latin1") for k, v in scope["headers"]}
         ip = (scope.get("client") or ("?",))[0]
@@ -434,11 +434,11 @@ class Guarded:
 
         if os.environ.get("SAFE_MODE") == "1" and path not in ("/v31/healthz", "/v31/readyz"):
             return await deny(503, "SAFE_MODE aktif")
-        # kunci pembatas = IP saja: header x-api-key dikendalikan penyerang
-        # Meta datang dari sedikit IP; tanda tangan diperiksa rutenya
+        #  kunci pembatas = IP saja: header x-api-key dikendalikan penyerang
+        #  Meta datang dari sedikit IP; tanda tangan diperiksa rutenya
         wa = path.startswith("/webhook/")
         batas = max(s.max, 12 << 20) if wa else s.max
-        # panggilan Redis sinkron: jangan menahan loop server
+        #  panggilan Redis sinkron: jangan menahan loop server
         async def cek(f, *a):
             return await asyncio.to_thread(f, *a) if bersama.aktif() else f(*a)
 
@@ -453,7 +453,7 @@ class Guarded:
             return await deny(400, "content-length tidak valid")
         if int(cl) > batas:
             return await deny(413, "badan terlalu besar")
-        # hitung byte nyata (chunked tanpa content-length)
+        #  hitung byte nyata (chunked tanpa content-length)
         pesan, total = [], 0
         while True:
             m = await receive()
@@ -499,7 +499,7 @@ class Guarded:
             raise
 
 
-# katalog data global GRATIS (kunci opsional di env)
+#  katalog data global GRATIS (kunci opsional di env)
 FEEDS = {
     "worldbank_gdp": (
         "Bank Dunia: PDB semua negara",
@@ -598,7 +598,7 @@ def fetch(fid, params=None, retries=2):
             last = e
             time.sleep(0.5 * (2**i))
     if c:
-        # jatuh ke cache lama saat sumber mati
+        #  jatuh ke cache lama saat sumber mati
         return {"cache": True, "stale": True, "data": c[1]}
     raise RuntimeError("sumber gagal: %r" % last)
 
@@ -637,7 +637,7 @@ def jalankan(n, body):
         return 422, str(e)[:200]
 
 
-# app
+#  app
 def build(base):
     from fastapi import APIRouter, Header, HTTPException, Request
 
@@ -657,7 +657,7 @@ def build(base):
     def readyz():
         reg = registry()
         bad = [x["n"] for x in reg if x["status"] != "ok"]
-        # detail error modul tidak dibuka tanpa kunci
+        #  detail error modul tidak dibuka tanpa kunci
         res = {
             "versi": VERSION,
             "kunci": bool(admin_keys()),
@@ -680,7 +680,7 @@ def build(base):
             body = await req.json()
         except ValueError as err:
             raise HTTPException(422, "JSON tidak valid") from err
-        # hitungan berat tidak memblokir server
+        #  hitungan berat tidak memblokir server
         kode, isi = await asyncio.to_thread(jalankan, n, body)
         if kode != 200:
             raise HTTPException(kode, isi)

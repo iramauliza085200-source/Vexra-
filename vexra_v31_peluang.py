@@ -1,4 +1,4 @@
-# vexra_v31_peluang.py - peluang penjualan: data nyata per tenant, nilai dihitung server dari baris barang.
+#  vexra_v31_peluang.py - peluang penjualan: data nyata per tenant, nilai dihitung server dari baris barang.
 import json, re, time
 from decimal import Decimal, InvalidOperation
 import vexra_v31_base as v
@@ -75,8 +75,8 @@ def a_ramal(d, u):
     }
 
 
-# Ambang hari diam per tahap, dari contoh modul Trailhead "Identify stuck sales deals" (Salesforce):
-# Qualification 30, Proposal/Quote 15, Negotiation 30. Pemetaan ke tahap VEXRA adalah asumsi; tahap lain memakai 30.
+#  Ambang hari diam per tahap, dari contoh modul Trailhead "Identify stuck sales deals" (Salesforce):
+#  Qualification 30, Proposal/Quote 15, Negotiation 30. Pemetaan ke tahap VEXRA adalah asumsi; tahap lain memakai 30.
 AMBANG_DIAM = (30, 15, 30, 30, 30, 30)
 
 
@@ -257,7 +257,7 @@ def a_pengiriman(d, u):
 
 
 def a_pemasok(d, u):
-    # tabel pos milik instalasi ini (satu entitas), sama dengan aksi "stock"
+    #  tabel pos milik instalasi ini (satu entitas), sama dengan aksi "stock"
     return [{"pemasok": r["supplier"], "jumlah_po": r["n"], "po_terakhir": r["t"]} for r in v.sql(
         "SELECT supplier, COUNT(*) n, MAX(created_at) t FROM pos GROUP BY supplier ORDER BY supplier").fetchall()]
 

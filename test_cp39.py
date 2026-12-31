@@ -53,7 +53,7 @@ cek(b[1:12] == "00531367080" and b[12:72].rstrip() == "ALI BIN ABU" and b[84:96]
 cek(b[110:118] == str(pcb).zfill(8) and b[118:126] == "0" * 8 and b[126:] == "AB012283  ", "jumlah dan nomor pekerja")
 tolak("pcb_cp39", "tidak ada PCB", **{**kirim, "periode": "2026-10"})
 
-# EA: angka setahun sama dengan slip dan CP39; kode formulir sengaja kosong
+#  EA: angka setahun sama dengan slip dan CP39; kode formulir sengaja kosong
 import vexra_v31_statutori as st
 
 e = aksi("gaji_ea", tahun=2026, majikan="8909151")

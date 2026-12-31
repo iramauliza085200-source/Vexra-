@@ -8,7 +8,7 @@ from vexra_v31_lanjut import graf_risiko, audit_aliran
 from vexra_v31_mesin import es_likuiditas, uji_kupiec, zona_basel
 
 
-# #13: cocok dengan optimasi numerik yang memakai SEMUA kendala IC dan IR
+#  #13: cocok dengan optimasi numerik yang memakai SEMUA kendala IC dan IR
 def numerik(t, p, c, g):
     n = len(t)
 
@@ -62,10 +62,10 @@ for salah in (lambda: screening(2, 1, 0.5), lambda: screening(tipe=[1, 2], pelua
     except ValueError:
         pass
 
-# #43
+#  #43
 assert es_likuiditas(3.0) == 3.0
 assert abs(es_likuiditas(10, {20: 5, 40: 4}) - math.sqrt(100 + 25 * 1 + 16 * 2)) < 1e-12
-# skala akar-waktu: 120/10
+#  skala akar-waktu: 120/10
 assert abs(es_likuiditas(1, {20: 1, 40: 1, 60: 1, 120: 1}) - math.sqrt(12)) < 1e-12
 for x in (0, 1, 3, 10, 250):
     r = uji_kupiec(x, 250, 0.01)
@@ -75,7 +75,7 @@ assert abs(uji_kupiec(10, 250)["lr"] - 12.9555) < 1e-3
 assert [zona_basel(x)["zona"] for x in (4, 5, 9, 10)] == ["hijau", "kuning", "kuning", "merah"]
 assert zona_basel(7)["pengali"] == 1.83
 
-# #50: PageRank dibanding solusi linear eksak; putaran dibanding pencarian brute force
+#  #50: PageRank dibanding solusi linear eksak; putaran dibanding pencarian brute force
 r = random.Random(2)
 for _ in range(30):
     n = 8

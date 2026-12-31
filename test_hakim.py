@@ -1,4 +1,4 @@
-# test_hakim.py - Hakim Margin dan pembaca nominal. Jalan tanpa PostgreSQL.
+#  test_hakim.py - Hakim Margin dan pembaca nominal. Jalan tanpa PostgreSQL.
 from vexra_v31_hakim import hakim, num, amounts
 
 assert num("1,200.50") == num("1.200,50") == 1200.5 and num("1.200") == 1200 and num("x") is None

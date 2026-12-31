@@ -105,9 +105,9 @@ def banding(seri) -> dict:
 
 
 SELAT_URL = "https://services9.arcgis.com/weJ1QsnbMYJlCHdG/arcgis/rest/services/Daily_Chokepoints_Data/FeatureServer/0/query"
-# dicocokkan (LIKE) dengan kolom portname IMF PortWatch
+#  dicocokkan (LIKE) dengan kolom portname IMF PortWatch
 SELAT_NAMA = {"HRM": "Hormuz", "BAM": "Mandeb", "SUZ": "Suez", "MLC": "Malacca"}
-# normal = rata-rata harian 2025, sebelum perang 28 Feb 2026
+#  normal = rata-rata harian 2025, sebelum perang 28 Feb 2026
 SELAT_TTL, SELAT_JENDELA, TAHUN_NORMAL = 6 * 3600, 7, "2025"
 _SELAT = {"at": 0.0, "isi": None, "jalan": False}
 
@@ -173,7 +173,7 @@ def ambil_selat(kode, buka=None):
                 raise ValueError("PortWatch: " + str(j["error"].get("message", ""))[:100])
             if j.get("features"):
                 hasil = [f["attributes"] for f in j["features"]]
-                # halaman penuh: masih ada baris lebih lama
+                #  halaman penuh: masih ada baris lebih lama
                 while len(j["features"]) >= 1000 and len(hasil) < 20000:
                     j = buka_url(SELAT_URL + "?" + q + "&resultOffset=%d" % len(hasil))
                     hasil += [f["attributes"] for f in j.get("features") or ()]
@@ -205,7 +205,7 @@ def selat_segarkan(buka=None) -> dict:
 
 def _selat_isi(h) -> None:
     _SELAT["isi"] = h
-    # gagal total: coba lagi 5 menit
+    #  gagal total: coba lagi 5 menit
     _SELAT["at"] = (
         time.time()
         if any("galat" not in x for x in h["selat"].values())
@@ -343,7 +343,7 @@ def attach() -> None:
             ttd.setdefault(r["tender"], []).append(r["nama"])
         now, hasil = time.time(), []
         for t in ent.a_tenders({}, u):
-            # laba dalam mata uang dasar: pembagi juga harus mata uang dasar
+            #  laba dalam mata uang dasar: pembagi juga harus mata uang dasar
             nilai, laba, nama = float(t.get("nilai_basis") or 0), t["laba"], ttd.get(t["id"], [])
             baris = dict(
                 t,
@@ -391,7 +391,7 @@ def attach() -> None:
         for p in periode_mundur(v.period(), JUMLAH_BULAN + 1):
             try:
                 titik.append((p, ringkas(ent.consolidate(p)["saldo"], jenis)))
-            # kurs periode itu tidak ada: dikosongkan, tidak ditebak
+            #  kurs periode itu tidak ada: dikosongkan, tidak ditebak
             except erp.Bad:
                 titik.append((p, None))
         seri = bulanan(titik)
@@ -469,15 +469,15 @@ def attach() -> None:
 
     def selat(d, u):
         if _SELAT["isi"] is None:
-            # panggilan pertama: tunggu (pemanasan latar belum selesai)
+            #  panggilan pertama: tunggu (pemanasan latar belum selesai)
             _selat_isi(selat_segarkan())
         elif time.time() - _SELAT["at"] > SELAT_TTL and not _SELAT["jalan"]:
-            # basi: kirim yang ada, segarkan di latar
+            #  basi: kirim yang ada, segarkan di latar
             threading.Thread(target=_selat_latar, daemon=True).start()
         return _SELAT["isi"]
 
     if os.getenv("VEXRA_SELAT", "1") != "0":
-        # hangatkan cache sebelum dasbor pertama dibuka
+        #  hangatkan cache sebelum dasbor pertama dibuka
         threading.Thread(target=_selat_latar, daemon=True).start()
 
     erp.daftarkan_aksi(

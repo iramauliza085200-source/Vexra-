@@ -15,7 +15,7 @@ def _b(x) -> bytes:
     return json.dumps(x, sort_keys=True, separators=(",", ":"), default=str).encode()
 
 
-# 1 PASPOR REKAM JEJAK: janji disegel sebelum hasil ada. garam = secrets.token_hex(16)
+#  1 PASPOR REKAM JEJAK: janji disegel sebelum hasil ada. garam = secrets.token_hex(16)
 def segel(janji: dict, garam: str) -> str:
     return hashlib.sha256(_b([janji, garam])).hexdigest()
 
@@ -30,12 +30,12 @@ def paspor(catatan, sekarang):
             continue
         n += 1
         s += c["tepat"] is True
-    # akar ini yang dikirim ke saksi luar; tanpa saksi, catatan masih bisa dihapus
+    #  akar ini yang dikirim ke saksi luar; tanpa saksi, catatan masih bisa dihapus
     return {"n": n, "tepat": s, "batas_bawah": wilson(s, n), "akar": akar([c["segel"].encode() for c in catatan]).hex()}
 
 
-# 2 FRAUD FISIKA. Acuan: Hapag-Lloyd Container Specification (20ft: 32,8 m3, payload 27.780 kg); batas diberi toleransi
-# ke atas agar tidak salah tuduh. KMH adalah ASUMSI batas wajar. Pelat CSC unit asli tetap penentu.
+#  2 FRAUD FISIKA. Acuan: Hapag-Lloyd Container Specification (20ft: 32,8 m3, payload 27.780 kg); batas diberi toleransi
+#  ke atas agar tidak salah tuduh. KMH adalah ASUMSI batas wajar. Pelat CSC unit asli tetap penentu.
 KONTAINER = {"20ft": (33.5, 28300), "40ft": (68.0, 28900), "40hc": (76.5, 28900)}  # m3, kg
 KMH = {"laut": 46, "darat": 100, "udara": 950}
 
@@ -54,14 +54,14 @@ def fraud_fisika(kg, m3, tipe, jumlah, asal, tujuan, jam, moda):
     return salah
 
 
-# 3 NILAI WAKTU KAS: nilai hari ini dari piutang yang belum pasti
+#  3 NILAI WAKTU KAS: nilai hari ini dari piutang yang belum pasti
 def nilai_kini(jumlah, hari, pd, lgd, bunga):
     if not (0 <= pd <= 1 and 0 <= lgd <= 1 and hari >= 0 and bunga > -1):
         raise ValueError("input di luar batas")
     return jumlah * (1 - pd * lgd) / (1 + bunga) ** (hari / 365)
 
 
-# 4 PEMUTUS UTANG MELINGKAR: satu mata uang; wajib persetujuan semua pihak (novasi)
+#  4 PEMUTUS UTANG MELINGKAR: satu mata uang; wajib persetujuan semua pihak (novasi)
 def netting(utang):
     """utang: [(pembayar, penerima, jumlah)] -> daftar transfer yang jauh lebih sedikit."""
     net = {}
@@ -84,14 +84,14 @@ def netting(utang):
     return hasil
 
 
-# 5 HARGA DISKON BAYAR DINI: biaya tahunan diskon; ambil dana lain bila bunganya lebih murah
+#  5 HARGA DISKON BAYAR DINI: biaya tahunan diskon; ambil dana lain bila bunganya lebih murah
 def biaya_diskon(diskon, hari_dipercepat):
     if not (0 < diskon < 1 and hari_dipercepat > 0):
         raise ValueError("diskon 0..1, hari > 0")
     return diskon / (1 - diskon) * 365 / hari_dipercepat
 
 
-# 6 TITIK RAPUH: pemasok yang bila hilang membuat SKU tidak punya sumber
+#  6 TITIK RAPUH: pemasok yang bila hilang membuat SKU tidak punya sumber
 def titik_rapuh(pasok):
     """pasok: {sku: [pemasok]}"""
     r = {}
@@ -101,7 +101,7 @@ def titik_rapuh(pasok):
     return sorted(r.items(), key=lambda x: -len(x[1]))
 
 
-# 7 DOMINO GAGAL BAYAR: asumsi pihak gagal tidak membayar sama sekali
+#  7 DOMINO GAGAL BAYAR: asumsi pihak gagal tidak membayar sama sekali
 def domino_kas(kas, utang, awal):
     gagal = set(awal)
     while True:
@@ -116,7 +116,7 @@ def domino_kas(kas, utang, awal):
         gagal |= baru
 
 
-# 8 MODE GELAP: transaksi offline berantai HMAC dengan kuota; diverifikasi saat online lagi
+#  8 MODE GELAP: transaksi offline berantai HMAC dengan kuota; diverifikasi saat online lagi
 def _tanda(kunci: bytes, isi) -> str:
     return hmac.new(kunci, _b(isi), hashlib.sha256).hexdigest()
 
@@ -142,7 +142,7 @@ def rekonsiliasi(rantai, kunci, kepala):
     return (len(rantai), sebelum) == tuple(kepala)
 
 
-# 9 RAPOR ATURAN: berapa untung yang dibuang tiap aturan penolak (dari hasil yang benar-benar diketahui)
+#  9 RAPOR ATURAN: berapa untung yang dibuang tiap aturan penolak (dari hasil yang benar-benar diketahui)
 def rapor_aturan(tolakan):
     """tolakan: [(aturan, untung_seandainya_diterima)], negatif = kerugian yang dihindari."""
     r = {}
@@ -155,14 +155,14 @@ def rapor_aturan(tolakan):
     return r
 
 
-# 10 KURS PEMBUNUH: kurs terendah (mata biaya per 1 mata jual) agar margin target tercapai
+#  10 KURS PEMBUNUH: kurs terendah (mata biaya per 1 mata jual) agar margin target tercapai
 def kurs_pembunuh(pendapatan_asing, biaya_lokal, margin=0.0):
     if pendapatan_asing <= 0 or biaya_lokal <= 0 or not 0 <= margin < 1:
         raise ValueError("input tidak sah")
     return biaya_lokal / (pendapatan_asing * (1 - margin))
 
 
-# SAMBUNGAN KE SISTEM: semua aksi lewat /api/<aksi> (izin per peran, audit berantai)
+#  SAMBUNGAN KE SISTEM: semua aksi lewat /api/<aksi> (izin per peran, audit berantai)
 SKEMA = """
 CREATE TABLE IF NOT EXISTS sepuluh_janji(id TEXT PRIMARY KEY, janji TEXT, garam TEXT, segel TEXT, tepat BIGINT);
 CREATE TABLE IF NOT EXISTS sepuluh_offline(ref TEXT PRIMARY KEY, no BIGINT, nilai TEXT, tanda TEXT);

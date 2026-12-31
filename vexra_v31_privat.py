@@ -22,7 +22,7 @@ from cryptography.hazmat.primitives.kdf.hkdf import HKDF
 import vexra_v31_merkle as MK
 
 MOD, K_MIN, B_MAKS = 1 << 64, 5, 10_000_000
-# total epsilon per peserta per metrik (komposisi berurutan)
+#  total epsilon per peserta per metrik (komposisi berurutan)
 ANGGARAN = float(os.getenv("VEXRA_EPSILON_MAKS", "3"))
 SKEMA = """CREATE TABLE IF NOT EXISTS privat_kunci(nama TEXT PRIMARY KEY, publik TEXT NOT NULL);
 CREATE TABLE IF NOT EXISTS privat_ronde(rid TEXT PRIMARY KEY, metrik TEXT, batas BIGINT, eps DOUBLE PRECISION, peserta TEXT, pembuka TEXT, hasil TEXT, akar TEXT);
@@ -223,7 +223,7 @@ def _klien(a) -> None:
         )
     elif a[:1] == ["setor"] and len(a) == 4:
         ronde = json.load(open(a[2], encoding="utf-8"))
-        # satu ronde, satu setoran
+        #  satu ronde, satu setoran
         os.close(os.open("%s.%s.terpakai" % (a[1], ronde["rid"]), os.O_CREAT | os.O_EXCL))
         print("sidik:", ronde["sidik"])
         print("setoran:", samarkan(open(a[1]).read().strip(), ronde, a[3]))

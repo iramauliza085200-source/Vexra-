@@ -47,7 +47,7 @@ aksi({"jenis": "saldo_awal", "csv": s, "jalankan": "ya"})
 cek(erp.balances()["1000"] == 500000, "saldo awal dibukukan")
 tolak({"jenis": "saldo_awal", "csv": s, "jalankan": "ya"}, "sudah pernah")
 
-# Excel .xlsx: aturan sama dengan CSV
+#  Excel .xlsx: aturan sama dengan CSV
 import base64
 import io
 import zipfile

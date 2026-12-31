@@ -618,7 +618,7 @@ def garman_kohlhagen(S, K, T, rd, rf, s, tipe="call"):
 
 
 def vol_implisit(harga, S, K, T, rd, rf, tipe="call"):
-    # satu implementasi (bisection pada harga GK)
+    #  satu implementasi (bisection pada harga GK)
     from vexra_v31_mesin import gk_implied_vol
 
     return gk_implied_vol(harga, S, K, T, rd, rf, tipe)

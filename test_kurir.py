@@ -89,7 +89,7 @@ cek(saldo("5100") - beban0 == 500, "biaya kurir dibukukan")
 cek(ok("cod_setor", **data)["ulang"] is True and saldo("5100") - beban0 == 500, "setoran ulang tidak membukukan lagi")
 tolak("ref sama isi beda ditolak", "cod_setor", **{**data, "tanggal": "2020-01-01"})
 
-# webhook mendahului penyimpanan AWB (kurir manual dipakai untuk meniru nomor yang sudah diketahui)
+#  webhook mendahului penyimpanan AWB (kurir manual dipakai untuk meniru nomor yang sudah diketahui)
 b = jual("Toko Dua")
 kurir._catat("MANUAL", "JT123", "TERKIRIM", 2_000_000_000, "awal")
 ok("awb_buat", surat_jalan=b["surat_jalan"], kurir="MANUAL", ekspedisi="J&T", awb="jt123")
@@ -114,7 +114,7 @@ cek(0 < kurir.wilson_bawah(1, 1) < 0.25 and kurir.wilson_bawah(0, 0) == 0, "Wils
 rapor = {(x["kurir"], x["jenis"]): x for x in ok("kurir_rapor")}
 cek(rapor[("SIMULATOR", "COD")]["selesai"] == 2 and rapor[("SIMULATOR", "COD")]["retur"] == 1, "rapor per jenis")
 
-# Ninja Van: pemesanan lewat adaptor dengan jaringan tiruan, tanda tangan webhook sesuai dokumen
+#  Ninja Van: pemesanan lewat adaptor dengan jaringan tiruan, tanda tangan webhook sesuai dokumen
 os.environ["KURIR_NV_PENGIRIM"] = json.dumps({"name": "Gudang"})
 terkirim = []
 kurir._nv = lambda m, j, b=None: terkirim.append((m, j, b)) or {"tracking_number": "NVMY1"}
@@ -126,7 +126,7 @@ cek((m, j) == ("POST", "/4.2/orders") and muatan["parcel_job"]["cash_on_delivery
 badan = json.dumps({"tracking_id": "NVMY1", "status": "Picked Up, In Transit to Origin Hub"}).encode()
 cek(kurir.terima("NINJAVAN", {"x-ninjavan-hmac-sha256": kurir.tanda("NINJAVAN", badan)}, badan) == 200, "webhook NV")
 cek(ok("awb_daftar")[0]["status"] == "DIJEMPUT", "status NV dipetakan")
-# picking wave: batal mengembalikan wave, ongkir sekali, COD ditolak
+#  picking wave: batal mengembalikan wave, ongkir sekali, COD ditolak
 v.sql("INSERT INTO wms_picking_waves(tenant_id,lokasi,kode,qty,status) VALUES(%s,'R1',%s,1,'DIAMBIL')", (erp.TENANT, g))
 w = v.sql("SELECT MAX(id) FROM wms_picking_waves").fetchone()[0]
 
@@ -147,7 +147,7 @@ ok("ongkir_bayar", surat_jalan=e["surat_jalan"], jumlah="7")
 tolak("ongkir tidak dua kali", "ongkir_bayar", surat_jalan=e["surat_jalan"], jumlah="7")
 cek(saldo("5100") - b0 == 700, "ongkir retur masuk 5100 sekali")
 
-# pindah data TMS lama, termasuk resi kembar
+#  pindah data TMS lama, termasuk resi kembar
 v._db.executescript("CREATE TABLE tms_shipments(id BIGSERIAL PRIMARY KEY, tenant_id TEXT NOT NULL, wave BIGINT NOT NULL, "
                     "kurir TEXT NOT NULL, resi TEXT NOT NULL, ongkir BIGINT NOT NULL, status TEXT NOT NULL);")
 for wv, st in ((901, "TIBA"), (902, "JALAN")):

@@ -22,12 +22,12 @@ for i in range(8):
             "maks_harian": 99,
         },
     )
-# sekring terbuka setelah 5
+#  sekring terbuka setelah 5
 assert len(O.putaran(j, lambda p: ("ULANG", "500"))) == 5
 r = j(72, {})
 assert r["sekring"] == {"wa": "TERBUKA"} and "notifikasi" in r["ditahan"]
 T[0] += O.ISTIRAHAT + 1
-# setengah terbuka: satu percobaan
+#  setengah terbuka: satu percobaan
 assert len(O.putaran(j, lambda p: ("ULANG", "500"))) == 1
 T[0] += O.ISTIRAHAT + 1
 assert len(O.putaran(j, lambda p: ("OK", ""))) >= 2 and j(72, {})["sekring"] == {}

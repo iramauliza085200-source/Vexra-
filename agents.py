@@ -9,8 +9,8 @@ from decimal import Decimal as D
 from xml.sax.saxutils import escape
 import titan as t
 
-# BLOK = ditolak sistem. REVIEW = wajib diputuskan Owner. CEK = tidak ada di tabel, BUKAN berarti boleh.
-# Disusun 2026-12-11. Perbarui berkala dan verifikasi ke ahli kepabeanan.
+#  BLOK = ditolak sistem. REVIEW = wajib diputuskan Owner. CEK = tidak ada di tabel, BUKAN berarti boleh.
+#  Disusun 2026-12-11. Perbarui berkala dan verifikasi ke ahli kepabeanan.
 EU = {"DE", "FR", "IT", "ES", "NL", "BE", "PL", "SE", "DK", "FI", "AT", "PT", "GR", "CZ"}
 
 
@@ -34,7 +34,7 @@ def check_route(asal, tujuan):
     return "CEK", "Tetap cek larangan per barang (HS) dan daftar sanksi pihak"
 
 
-# Indonesia: larangan diatur per BARANG. Ekspor: Permendag 22/2023 jo. 6/2026. Impor: Permendag 47/2025.
+#  Indonesia: larangan diatur per BARANG. Ekspor: Permendag 22/2023 jo. 6/2026. Impor: Permendag 47/2025.
 
 
 def mitra(cc, hs="TOTAL", flow="X", n=10):

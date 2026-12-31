@@ -127,7 +127,7 @@ def pomdp_plan(T, O, R, gamma=0.95, b0=None, aksi=None, iters=200):
     return pomdp.pomdp_plan(T, O, R, gamma, b0, aksi, int(iters))
 
 
-# Hanya fungsi MESIN-1 yang belum punya jalur; dp_eksak, shapley, OT, dan BBP sudah ada di atas.
+#  Hanya fungsi MESIN-1 yang belum punya jalur; dp_eksak, shapley, OT, dan BBP sudah ada di atas.
 FUNGSI.update({n: getattr(m1api, "m1_" + n) for n in (
     "cfr_kuhn", "sddp", "risk_parity", "kmv", "vol_implisit", "sinkhorn", "psrl", "ltc", "cincin")})
 FUNGSI["pomdp_plan"] = pomdp_plan

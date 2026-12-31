@@ -27,7 +27,7 @@ def j(n, data=None, role="OWNER", **k):
     )
 
 
-# siapkan stok dan deal, lalu SEMUA 88 modul dijalankan dengan contohnya
+#  siapkan stok dan deal, lalu SEMUA 88 modul dijalankan dengan contohnya
 assert (
     j(33)["status"] == "TERCATAT"
     and j(4)["status"] == "TEMBUS"
@@ -40,10 +40,10 @@ for n in range(1, 89):
     hasil[n] = r["status"]
 assert len({V.MODUL[n]["fn"] for n in V.MODUL}) == 88
 
-# voting: peran menentukan kursi, tidak bisa memilih dua kali sebagai orang lain
+#  voting: peran menentukan kursi, tidak bisa memilih dua kali sebagai orang lain
 assert hasil[13] == "MENUNGGU_SUARA" and j(13, role="OWNER")["status"] == "PERAN_TIDAK_BISA_MEMILIH"
 assert j(13, {"id": "D1", "suara": "NO"}, "MANAGER")["status"] == "ALASAN_WAJIB"
-# tie-breaker: untung, risiko rendah
+#  tie-breaker: untung, risiko rendah
 assert (
     j(13, {"id": "D1", "suara": "NO", "kode_alasan": "HARGA", "catatan": "tipis"}, "MANAGER")[
         "status"
@@ -60,7 +60,7 @@ assert (
     j(22, {"teks": j(21)["teks"]})["status"] == "LENGKAP" and hasil[22] == "DITOLAK_KLAUSUL_HILANG"
 )
 
-# uang dan stok
+#  uang dan stok
 assert (
     j(25)["status"] == "DUPLIKAT_DIABAIKAN"
     and j(25, {"ref": "J1", "baris": [["Beban", "D", 1], ["Modal", "K", 1]]})["status"]
@@ -93,15 +93,15 @@ assert (
     == "BLOKIR_MENUNGGAK"
 )
 
-# hold 24 jam
+#  hold 24 jam
 assert hasil[14] == "HOLD_24H" and len(jadwal) == 1 and j(57)["status"] == "MASIH_HOLD"
 assert j(57, now=NOW + 90000)["status"] == "MINTA_KEPUTUSAN"
 
-# AI wajib: tanpa LLM, mediasi tertahan
+#  AI wajib: tanpa LLM, mediasi tertahan
 assert hasil[15] == hasil[59] == "MEDIASI" and j(15, ask=None)["status"] == "TAHAN_LLM"
 
 
-# keamanan
+#  keamanan
 def mati(*a) -> None:
     raise RuntimeError("429")
 

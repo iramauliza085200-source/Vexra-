@@ -29,7 +29,7 @@ PETA = {
     "AkumulasiPenyusutan": "1595", "Modal": "3000", "Beban": "5200", "Aset": "1610", "Komisi": "5350", "Gaji": "5300",
 }
 SEMENTARA = "1990"
-# akun penjualan ERP -> nama akun modul (untuk dibaca modul, tidak disimpan ulang)
+#  akun penjualan ERP -> nama akun modul (untuk dibaca modul, tidak disimpan ulang)
 JUAL = {"1000": "Bank", "4000": "Pendapatan", "4100": "Pendapatan:ongkir", "5000": "HPP", "1200": "Persediaan",
         "2200": "UtangPajak", "5100": "Ongkir", "5200": "Beban", "2110": "Utang"}
 SETARA = {"1060": "1000", "1070": "1000", "1050": "1000", "1190": "1100", "1290": "1200", "2090": "2000"}
@@ -133,7 +133,7 @@ class Buku:
         return n
 
 
-# ---------- Radar Peristiwa Dobel ----------
+#  ---------- Radar Peristiwa Dobel ----------
 def dugaan_dobel(hari: int = 7, mundur: int = 90) -> list:
     """[(id_modul, id_erp, sen, hari_modul, hari_erp)] yang belum dibatalkan atau dinyatakan sah."""
     sejak = date.fromordinal(datetime.now(v.MYT).date().toordinal() - mundur).isoformat()

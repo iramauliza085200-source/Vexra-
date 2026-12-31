@@ -24,9 +24,9 @@ import vexra_v31_gaji_sandi as gaji
 
 WARGA = ("WARGA", "PR", "ASING")
 PLAFON_PERKESO = 600_000
-# Jadual 1 LHDN: (M ringgit, tarif %, B kategori 1&3, B kategori 2)
+#  Jadual 1 LHDN: (M ringgit, tarif %, B kategori 1&3, B kategori 2)
 _BAWAH = ((5000, 1, -400, -800), (20000, 3, -250, -650), (35000, 6, 600, 600), (50000, 11, 1500, 1500))
-# tahun pajak -> (relief individu, Jadual 1)
+#  tahun pajak -> (relief individu, Jadual 1)
 PAJAK = {
     2026: (9000, _BAWAH + ((70000, 19, 3700, 3700), (100000, 25, 9400, 9400), (400000, 26, 84400, 84400),
                            (600000, 28, 136400, 136400), (2000000, 30, 528400, 528400))),
@@ -277,8 +277,8 @@ def a_cp39(d, u):
             "jumlah": len(baris), "total_pcb": erp.rm(total)}
 
 
-# Kode kotak formulir EA (C.P.8A). SENGAJA KOSONG: isi dari formulir resmi LHDN tahun berjalan, jangan ditebak.
-# Selama masih ada yang kosong, keluaran ditandai DRAF dan bukan pengganti C.P.8A.
+#  Kode kotak formulir EA (C.P.8A). SENGAJA KOSONG: isi dari formulir resmi LHDN tahun berjalan, jangan ditebak.
+#  Selama masih ada yang kosong, keluaran ditandai DRAF dan bukan pengganti C.P.8A.
 KODE_EA = dict.fromkeys((
     "no_majikan", "nama", "no_cukai", "ic", "no_pekerja", "bulan", "gaji", "lembur", "bonus", "tunjangan",
     "jumlah_kasar", "pcb", "cp38", "zakat", "kwsp_pekerja", "perkeso_pekerja", "bebas_pajak"), "")
@@ -301,7 +301,7 @@ def a_ea(d, u):
     for r in gaji.baca("hr_statutori", "WHERE tenant_id=%s AND period BETWEEN %s AND %s", (erp.TENANT, *rentang)):
         potong.setdefault(r["emp"], []).append(r)
     for r in gaji.baca("hr_gaji_tambahan", "WHERE period BETWEEN %s AND %s", rentang):
-        # tambahan hanya dihitung bila bulannya benar-benar sudah digaji
+        #  tambahan hanya dihitung bila bulannya benar-benar sudah digaji
         if any(s["period"] == r["period"] for s in slip.get(r["emp"], [])):
             tambah.setdefault((r["emp"], r["jenis"]), []).append(int(r["sen"]))
     nama = {r["id"]: r["name"] for r in erp.all_("SELECT id,name FROM employees")}

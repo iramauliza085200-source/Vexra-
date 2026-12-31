@@ -71,7 +71,7 @@ def a_faktur(d, u):
         raise erp.Bad("faktur tidak ditemukan")
     pajak = int(f["pajak"]) if f["mata_uang"] == ent.BASE else 0
     total = int(f["asing"])
-    # faktur gabungan merinci tiap surat jalan
+    #  faktur gabungan merinci tiap surat jalan
     baris = [(f"{x['surat_jalan']} ({x['tanggal']})", 1, x["dasar"], x["dasar"]) for x in erp.all_(
         "SELECT surat_jalan,tanggal,dasar FROM ar_serah WHERE tenant_id=%s AND faktur=%s ORDER BY surat_jalan", (erp.TENANT, nomor))]
     baris = baris or [("Goods and services per invoice " + f["nomor"], 1, total - pajak, total - pajak)]

@@ -1,4 +1,4 @@
-# test_privat.py - alur penuh #45. Jalan tanpa PostgreSQL (SQLite sebagai pengganti).
+#  test_privat.py - alur penuh #45. Jalan tanpa PostgreSQL (SQLite sebagai pengganti).
 import json
 import sqlite3
 import types
@@ -51,7 +51,7 @@ r = json.loads(api("privat", {}, "A")[0]["klien"])
 for i, n in enumerate(kunci):
     tolak("privat_terbit", {"rid": r["rid"]}, "B")  # belum lengkap
     y = P.samarkan(kunci[n], r, 100 * (i + 1))
-    # satu setoran tampak acak
+    #  satu setoran tampak acak
     assert abs(P.jumlahkan([y])) > 10**9
     api("privat_setor", {"rid": r["rid"], "nilai": y}, n)
     tolak("privat_setor", {"rid": r["rid"], "nilai": y}, n)
@@ -59,7 +59,7 @@ tolak("privat_terbit", {"rid": r["rid"]}, "A")
 api("privat_terbit", {"rid": r["rid"]}, "B")
 h = api("privat", {}, "A")[0]
 assert h["akar"] and 0 <= h["rata"] <= 1000
-# statistik derau: varians jumlah n bagian = 2a/(1-a)^2
+#  statistik derau: varians jumlah n bagian = 2a/(1-a)^2
 g = np.random.default_rng(1)
 eps, B, a = 1.0, 100, np.exp(-0.01)
 s = np.array([sum(P.derau(5, eps, B, g) for _ in range(5)) for _ in range(6000)])

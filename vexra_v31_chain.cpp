@@ -1,17 +1,17 @@
-// vexra_v31_chain.cpp — verifikator rantai audit Vexra (HMAC-SHA256), C++17 tanpa dependensi
-// Build : g++ -O2 -std=c++17 vexra_v31_chain.cpp -o vexra_v31_chain
-// Pakai : RECEIPT_HMAC_KEY=... ./vexra_v31_chain audit_chain.tsv [--head <hash_terakhir>] [--count N] [--json]
-//         (kunci via env supaya tidak bocor di daftar proses; --key K masih boleh untuk uji)
-// Jangkar: simpan "jumlah hash_terakhir" di tempat LAIN (ponsel admin/mesin lain). Tanpa jangkar, pemotongan ekor rantai tidak terdeteksi:
-//         awk -F'\t' 'END{print NR, $2}' audit_chain.tsv
-// Kode keluar: 0 utuh, 1 rusak/terpotong, 2 salah pakai
-#include <cstdint>
-#include <cstdio>
-#include <cstdlib>
-#include <cstring>
-#include <fstream>
-#include <iostream>
-#include <string>
+//  vexra_v31_chain.cpp — verifikator rantai audit Vexra (HMAC-SHA256), C++17 tanpa dependensi
+//  Build : g++ -O2 -std=c++17 vexra_v31_chain.cpp -o vexra_v31_chain
+//  Pakai : RECEIPT_HMAC_KEY=... ./vexra_v31_chain audit_chain.tsv [--head <hash_terakhir>] [--count N] [--json]
+//          (kunci via env supaya tidak bocor di daftar proses; --key K masih boleh untuk uji)
+//  Jangkar: simpan "jumlah hash_terakhir" di tempat LAIN (ponsel admin/mesin lain). Tanpa jangkar, pemotongan ekor rantai tidak terdeteksi:
+//          awk -F'\t' 'END{print NR, $2}' audit_chain.tsv
+//  Kode keluar: 0 utuh, 1 rusak/terpotong, 2 salah pakai
+# include <cstdint>
+# include <cstdio>
+# include <cstdlib>
+# include <cstring>
+# include <fstream>
+# include <iostream>
+# include <string>
 using std::string;
 struct Sha { uint32_t h[8]; uint64_t n; uint8_t b[64]; size_t k;
   static uint32_t R(uint32_t x, int c) { return (x >> c) | (x << (32 - c)); }

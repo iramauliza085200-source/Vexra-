@@ -1,5 +1,5 @@
-# vexra_v31_aura.py - registri modul dan agen VEXRA v31 (stdlib saja).
-# Isi: registri 88 modul dari perintah, 20 ide baru, 8 agen AI, dan mesin deterministik inti. Tes: python vexra_v31_aura.py --selftest
+#  vexra_v31_aura.py - registri modul dan agen VEXRA v31 (stdlib saja).
+#  Isi: registri 88 modul dari perintah, 20 ide baru, 8 agen AI, dan mesin deterministik inti. Tes: python vexra_v31_aura.py --selftest
 import json
 import hashlib
 import sys

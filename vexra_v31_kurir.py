@@ -56,7 +56,7 @@ CREATE TABLE IF NOT EXISTS kurir_setoran(tenant_id TEXT NOT NULL, kurir TEXT NOT
 KURIR = ("NINJAVAN", "SIMULATOR", "MANUAL")
 AKHIR = ("TERKIRIM", "RETUR", "BATAL", "GAGAL_JEMPUT")
 STATUS = ("DIBUAT", "DIJEMPUT", "JALAN", "DIANTAR", "GAGAL_ANTAR", "RETUR_JALAN", *AKHIR)
-# nama peristiwa persis dari dokumen Ninja Van; peristiwa lain dicatat tetapi tidak mengubah status
+#  nama peristiwa persis dari dokumen Ninja Van; peristiwa lain dicatat tetapi tidak mengubah status
 PERISTIWA = {
     "Pending Pickup": "DIBUAT", "Cancelled": "BATAL",
     "Pickup Exception, Max Attempts Reached": "GAGAL_JEMPUT",
@@ -86,7 +86,7 @@ def _rahasia(kurir: str) -> str:
     return os.environ.get({"NINJAVAN": "KURIR_NV_SECRET", "SIMULATOR": "KURIR_SIM_SECRET"}.get(kurir, ""), "")
 
 
-# ---------- adaptor Ninja Van ----------
+#  ---------- adaptor Ninja Van ----------
 def _nv(metode: str, jalur: str, badan: dict | None = None) -> dict:
     cid, rahasia = os.environ.get("KURIR_NV_ID", ""), _rahasia("NINJAVAN")
     if not cid or not rahasia:
@@ -129,13 +129,13 @@ def muatan_nv(sj: str, cod_sen: int, d: dict) -> dict:
         raise erp.Bad("berat_kg harus lebih dari nol")
     if cod_sen:
         paket["cash_on_delivery"] = cod_sen / 100
-    # nomor permintaan turunan dari surat jalan: panggilan ulang tidak membuat paket kedua
+    #  nomor permintaan turunan dari surat jalan: panggilan ulang tidak membuat paket kedua
     minta = hashlib.sha256(f"{erp.TENANT}:{sj}".encode()).hexdigest()[:9].upper()
     return {"service_type": "Parcel", "service_level": "Standard", "requested_tracking_number": minta,
             "reference": {"merchant_order_number": sj}, "from": dari, "to": ke, "parcel_job": paket}
 
 
-# ---------- status ----------
+#  ---------- status ----------
 def _terapkan(baris_id: int) -> None:
     """Hitung ulang status dari peristiwa tersimpan; aman untuk kiriman ganda dan urutan terbalik."""
     k = v.sql("SELECT * FROM kurir_kiriman WHERE id=%s FOR UPDATE", (baris_id,)).fetchone()
@@ -196,7 +196,7 @@ def terima(kurir: str, kepala: dict, badan: bytes) -> int:
     return 200
 
 
-# ---------- aksi ----------
+#  ---------- aksi ----------
 def _wave(x) -> int:
     return erp.whole(x, 1, 2_000_000_000)
 
@@ -256,7 +256,7 @@ def a_awb_buat(d, u):
             "INSERT INTO kurir_kiriman(tenant_id,surat_jalan,kurir,so_nomor,faktur,cod_sen,status,dibuat,waktu_status,"
             "ekspedisi,ongkir_sen) VALUES(%s,%s,%s,%s,%s,%s,'MEMESAN',%s,0,%s,%s) RETURNING id",
             (erp.TENANT, sj, kurir, s["so"], s["faktur"], cod, now, ekspedisi, ongkir)).fetchone()[0]
-    # panggilan kurir di luar transaksi modul; baris MEMESAN tinggal bila gagal dan bisa diulang
+    #  panggilan kurir di luar transaksi modul; baris MEMESAN tinggal bila gagal dan bisa diulang
     if kurir == "NINJAVAN":
         awb = str(_nv("POST", "/4.2/orders", muatan_nv(sj, cod, d)).get("tracking_number") or "")
         if not awb:
@@ -354,7 +354,7 @@ def a_awb_jejak(d, u):
                               "ORDER BY waktu,sidik", (erp.TENANT, k["kurir"], k["awb"]))]
 
 
-# ---------- setoran COD ----------
+#  ---------- setoran COD ----------
 def a_cod_setor(d, u):
     """baris: "awb,jumlah_tertagih,biaya_kurir" dipisah ; atau enter. Semua cocok atau tidak ada yang dibukukan."""
     kurir, ref = _kurir(d.get("kurir")), erp.text(d.get("ref"), 40)
@@ -416,7 +416,7 @@ def a_cod_belum(d, u):
         "AND cod_sen>0 AND setoran='' ORDER BY selesai LIMIT 500", (erp.TENANT,))]
 
 
-# ---------- rapor dan pengawasan ----------
+#  ---------- rapor dan pengawasan ----------
 def wilson_bawah(sukses: int, n: int, z: float = 1.959963984540054) -> float:
     """Batas bawah selang Wilson 95%: kurir dengan sedikit data tidak tampak sempurna."""
     if n <= 0:
@@ -463,14 +463,14 @@ def pindah_tms() -> int:
                      (erp.TENANT, awb)).fetchone():
                 awb = f"{awb}-{r['id']}"  # resi kembar di data lama tidak boleh menghilangkan baris
             tiba = r["status"] == "TIBA"
-            # baris TIBA sudah dijurnal oleh TMS lama dengan sumber tms:<perusahaan>:<id>
+            #  baris TIBA sudah dijurnal oleh TMS lama dengan sumber tms:<perusahaan>:<id>
             v.sql("INSERT INTO kurir_kiriman(tenant_id,surat_jalan,kurir,awb,so_nomor,faktur,status,dibuat,waktu_status,"
                   "selesai,ekspedisi,ongkir_sen,ongkir_ref) VALUES(%s,%s,'MANUAL',%s,'','',%s,%s,%s,%s,%s,%s,%s)",
                   (erp.TENANT, f"WAVE-{r['wave']}", awb, "TERKIRIM" if tiba else "JALAN", now, now,
                    now if tiba else 0, r["kurir"].strip().upper(), r["ongkir"],
                    f"tms:{erp.TENANT}:{r['id']}" if tiba else ""))
         v.sql("DELETE FROM tms_shipments WHERE tenant_id=%s", (erp.TENANT,))
-        # tabel dibuang hanya bila pasti kosong untuk semua perusahaan (RLS tidak menyembunyikan baris)
+        #  tabel dibuang hanya bila pasti kosong untuk semua perusahaan (RLS tidak menyembunyikan baris)
         if not v.sql("SELECT row_security_active('tms_shipments'::regclass)").fetchone()[0] \
                 and not v.sql("SELECT 1 FROM tms_shipments LIMIT 1").fetchone():
             v.sql("DROP TABLE tms_shipments")

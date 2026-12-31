@@ -39,7 +39,7 @@ hari = date.fromisoformat(erp.today())
 g = sorted(v.GRADES)[0]
 erp.opening_stock()
 
-# beli: titik pesan ulang -> PR -> dua tawaran -> PO
+#  beli: titik pesan ulang -> PR -> dua tawaran -> PO
 awal = v.available(erp.TENANT, g)
 ok("stok_aturan", "gudang", grade=g, minimum=awal + 10, maksimum=awal + 50)
 pr = ok("stok_pesan_ulang", "gudang")["pr_dibuat"][0]
@@ -59,7 +59,7 @@ ok("po_receive", "gudang", id=po)
 cek(ok("janji_kirim", grade=g, qty=awal + 1)["tanggal"] == hari.isoformat(), "janji kirim hari ini setelah barang masuk")
 stok = v.stock_of(erp.TENANT, g)
 
-# jual
+#  jual
 ok("harga_set", grade=g, harga=200, min_qty=1)
 ok("harga_set", grade=g, harga=180, min_qty=10)
 ok("harga_set", grade=g, harga=150, min_qty=1, segmen="VIP")
@@ -86,7 +86,7 @@ cek(v.sql("SELECT COALESCE(SUM(sisa),0) FROM ar_faktur WHERE pelanggan='PT Maju'
 laba = ok("so_laba", "uang", nomor=n, bunga_tahunan=12)
 cek(laba["penjualan"] == 3600.0 and 0 < laba["hpp"] < 3600, "laba sejati dari jurnal")
 
-# persetujuan bertingkat atas konfirmasi
+#  persetujuan bertingkat atas konfirmasi
 ok("alur_aturan", aksi="so_konfirmasi", minimum=100, peran="owner")
 ok("piutang_plafon", "bos", pelanggan="PT Maju", batas=50000)
 aj = ok("so_konfirmasi", "uang", nomor=n2)["menunggu_persetujuan"]
@@ -95,7 +95,7 @@ cek(v.reserved(erp.TENANT, g) == 10, "konfirmasi jalan setelah disetujui")
 ok("so_batal", "uang", nomor=n2, alasan="pelanggan batal")
 cek(v.reserved(erp.TENANT, g) == 0, "batal melepas reservasi")
 
-# opname
+#  opname
 for _ in range(2):
     s = ok("opname_hitung", "gudang", hitung=f"{g}:{v.stock_of(erp.TENANT, g) - 2}")["nomor"]
     cek(tolak("opname_putus", "gudang", nomor=s, keputusan="DISETUJUI"), "gudang tidak bisa menyetujui")
@@ -103,7 +103,7 @@ for _ in range(2):
     ok("opname_putus", "uang", nomor=s, keputusan="DISETUJUI")
     cek(v.stock_of(erp.TENANT, g) == sebelum - 2, "selisih opname dibukukan")
 
-# radar + riwayat
+#  radar + riwayat
 jenis = {x["jenis"] for x in ok("radar_bocor", "uang", hari=0)}
 cek({"BARANG_DITERIMA_TANPA_TAGIHAN", "SUSUT_BERULANG"} <= jenis, "radar menemukan kebocoran")
 ok("catatan_tambah", "jual", dokumen=n, isi="pelanggan minta salinan")
@@ -115,7 +115,7 @@ except Exception as e:
     cek("riwayat" in str(e), "riwayat tidak bisa dihapus")
 cek(sum(erp.balances().values()) == 0, "buku seimbang")
 
-# SLA jam kerja: Kamis 17:00 + 8 jam kerja, Jumat libur -> Senin 16:00
+#  SLA jam kerja: Kamis 17:00 + 8 jam kerja, Jumat libur -> Senin 16:00
 t = operasi.tenggat_sla(datetime(2026, 12, 24, 17), 8, 9, 18, {1, 2, 3, 4, 5}, {"2026-12-25"})
 cek(t == datetime(2026, 12, 28, 16), "tenggat melewati libur dan akhir pekan")
 ok("sla_kalender", buka=9, tutup=18, hari_kerja="12345")

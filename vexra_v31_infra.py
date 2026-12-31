@@ -84,7 +84,7 @@ def buka(token):
     return d
 
 
-# 39: tolak jawaban berisi angka di luar fakta
+#  39: tolak jawaban berisi angka di luar fakta
 def balas_multibahasa(ask, pesan, fakta):
     import re
 
@@ -155,7 +155,7 @@ def pasang(app, core) -> None:
             order, buyer = d["order"], d["buyer"]
         except (ValueError, KeyError) as err:
             raise HTTPException(403) from err
-        # order bisa milik cabang mana pun
+        #  order bisa milik cabang mana pun
         for s in core.lingkup(os.getenv("V26_COMPANY", "HQ")):
             if core.Toko(s).get("order", order) is not None:
                 break
@@ -163,7 +163,7 @@ def pasang(app, core) -> None:
             s = os.getenv("V26_COMPANY", "HQ")
         return core.call(83, {"order": order, "buyer": buyer}, "VIEWER", "portal", s)
 
-    # 37: adaptor email/Telegram/WA mengirim ke sini
+    #  37: adaptor email/Telegram/WA mengirim ke sini
     @app.post("/v26/inbox")
     def d(m: dict, request: Request):
         staf(request)
@@ -176,7 +176,7 @@ def pasang(app, core) -> None:
                 (m["kanal"], str(m["id"]), str(m.get("dari")), str(m.get("teks"))[:4000]),
             )
         finally:
-            # tanpa ini tiap POST membocorkan satu koneksi PostgreSQL
+            #  tanpa ini tiap POST membocorkan satu koneksi PostgreSQL
             c.close()
         return {"ok": True}
 

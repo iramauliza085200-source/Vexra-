@@ -73,11 +73,11 @@ def posisi(m: dict, mata_uang: str, sampai: str) -> dict:
     na0 = D(m["aset_neto"])
     nci0 = D(m["nci_wajar"]) if m["metode"] == "WAJAR" else _bulat((1 - p) * na0)
     goodwill_f = _bulat(D(m["imbalan"]) / r0) + nci0 - na0
-    # laba rugi (kredit = untung) pada kurs tanggal transaksi, pembulatan sama dengan consolidate()
+    #  laba rugi (kredit = untung) pada kurs tanggal transaksi, pembulatan sama dengan consolidate()
     laba = -sum((_bulat(D(n) * rate_of(mata_uang, d)) for d, a, n in mutasi if erp.ACCOUNTS[a][1] in "RX"), D(0))
     delta_f = D(_aset_neto(kode, sampai)) - na0
     nci_laba = _bulat((1 - p) * laba)
-    # NCI = (saldo awal + porsi perubahan aset neto) pada kurs penutup: sudah memuat porsi selisih translasi
+    #  NCI = (saldo awal + porsi perubahan aset neto) pada kurs penutup: sudah memuat porsi selisih translasi
     nci = _bulat((nci0 + (1 - p) * delta_f) * r1)
     diskon = D(0)
     if goodwill_f < 0:  # IFRS 3.34: keuntungan sekali, pada kurs akuisisi
@@ -137,9 +137,9 @@ def eliminasi(total: dict, m: dict, x: dict, lepas: str | None) -> dict:
         _pindah(total, UNTUNG, -x["diskon"])
         info.update(goodwill=float(x["goodwill"] / 100), nci=float(x["nci"] / 100), status="DIKENDALIKAN")
     else:
-        # buku induk sudah membukukan hasil - biaya perolehan; laba porsi induk dan diskon pernah diakui grup,
-        # jadi dikeluarkan dari keuntungan pelepasan (IFRS 10 B98). Selisih translasi porsi induk ikut
-        # terdaur ulang dengan sendirinya (IAS 21.48); porsi NCI dihapus bersama NCI (IAS 21.48B).
+        #  buku induk sudah membukukan hasil - biaya perolehan; laba porsi induk dan diskon pernah diakui grup,
+        #  jadi dikeluarkan dari keuntungan pelepasan (IFRS 10 B98). Selisih translasi porsi induk ikut
+        #  terdaur ulang dengan sendirinya (IAS 21.48); porsi NCI dihapus bersama NCI (IAS 21.48B).
         _pindah(total, UNTUNG, x["laba"] - x["nci_laba"])
         untung = D(m["lepas_hasil"] + m["lepas_sisa"] - m["imbalan"]) - (x["laba"] - x["nci_laba"]) - x["diskon"]
         info.update(status="DILEPAS", tanggal_lepas=lepas, untung_pelepasan=float(untung / 100))

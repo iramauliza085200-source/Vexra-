@@ -24,8 +24,8 @@ from vexra_v31_rumus import RUMUS
 RUMUS.update(W.SEMUA)
 
 log = logging.getLogger("vexra.akal")
-# Katalog produk: diisi dari web (/app) dan diterapkan oleh vexra_v31_portal.terapkan; berkas VEXRA_KATALOG
-# lama diimpor sekali oleh portal.impor_berkas. Tidak ada pemuat kedua di sini.
+#  Katalog produk: diisi dari web (/app) dan diterapkan oleh vexra_v31_portal.terapkan; berkas VEXRA_KATALOG
+#  lama diimpor sekali oleh portal.impor_berkas. Tidak ada pemuat kedua di sini.
 
 SISTEM = """Kamu {agen}, negosiator penjualan {toko}. Tujuanmu: membuat pelanggan merasa didengar, lalu membawa obrolan ke deal yang untung untuk dua pihak.
 Cara bicara: seperti penjual berpengalaman di chat. Ikuti bahasa dan gaya pelanggan (Melayu, Indonesia, English, atau lainnya). Jawab dulu yang dia tanya atau keluhkan, baru arahkan. Pendek, 1-3 gelembung dipisah baris kosong, tanpa markdown, maksimal satu pertanyaan. Jangan mengulang kalimat yang ada di riwayat. Jangan membuka dengan terima kasih, sapaan, atau nama pelanggan kecuali ini pesan pertama; jangan mengulang harga yang sudah kamu sebut kecuali ditanya. Ikuti bahasa_balas, maks_kata, emosi_pelanggan, dan kamus_chat di STRATEGI. Kalau pelanggan minta gambar, foto, video, atau QR: kamu tidak bisa mengirimnya, katakan jujur staf yang kirim, panggil_staf, lalu beri satu langkah berguna lain.
@@ -314,7 +314,7 @@ async def pikir(s, text):
     b_baru = MW.parse_budget(text)
     bajet = b_baru or mem.get("b")
     mem["b"] = bajet
-    # hitungan bajet hanya saat bajet baru disebut atau pelanggan menanyakan kemampuan beli/harga (hemat kueri)
+    #  hitungan bajet hanya saat bajet baru disebut atau pelanggan menanyakan kemampuan beli/harga (hemat kueri)
     mampu = _mampu(s, bajet) if bajet and (b_baru or re.search(r"\b(mampu|cukup|beli|ambil|boleh|dapat|berapa|harga|gred|grade|unit|bale|bal)\b", low)) else None
     n30 = _pesanan_30h(s)
     ucap = [t for w, t in mem["h"] if w == "pelanggan"]
@@ -417,8 +417,8 @@ async def pikir(s, text):
 def brain_akal(lanjut, s, text, bill_text, bill_sha):
     low = v.norm(text)
     pendek = len(low.split()) <= 6
-    # Uang tidak bergantung pada LLM (OWASP LLM06): tanpa kunci AI, atau saat pelanggan minta bayar/konfirmasi,
-    # invois diterbitkan oleh mesin deterministik.
+    #  Uang tidak bergantung pada LLM (OWASP LLM06): tanpa kunci AI, atau saat pelanggan minta bayar/konfirmasi,
+    #  invois diterbitkan oleh mesin deterministik.
     bayar = bool(v.PAY_HOW.search(low)) and not v.NEG.search(low)
     setuju = pendek and v.confirmed(low) and s.stage in ("QUOTE", "NEGOTIATE")
     if (
@@ -451,7 +451,7 @@ async def free_akal(s, text, out):
             unhandled=False,
         )
         return out
-    # AI mati: jalur transaksi lama tetap hidup, TANPA menu berulang, dan admin diberi tahu
+    #  AI mati: jalur transaksi lama tetap hidup, TANPA menu berulang, dan admin diberi tahu
     urusan = o.TRANSAKSI.search(v.norm(text)) or v.confirmed(v.norm(text))
     lama = v.brain_inti(s, text, None, None) if urusan else v.res([], unhandled=True)
     if lama["unhandled"]:

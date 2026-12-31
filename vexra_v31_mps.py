@@ -229,7 +229,7 @@ def a_jadwal(d, u):
             akhir = mulai + lama
             ops.append({"urut": o["urut"], "pusat": o["pusat"], "mulai": tanggal(int(mulai + 1e-9)),
                         "selesai": tanggal(max(0, math.ceil(akhir - 1e-9) - 1))})
-        # tanpa operasi tersisa: waktu selesai tidak diketahui dari data rute
+        #  tanpa operasi tersisa: waktu selesai tidak diketahui dari data rute
         selesai[w["id"]] = akhir if ops else None
         tamat = ops[-1]["selesai"] if ops else None
         out.append({"wo": w["id"], "produk": w["hasil"], "tenggat": w["tanggal"], "selesai": tamat, "operasi": ops,

@@ -21,7 +21,7 @@ with tempfile.TemporaryDirectory() as d:
 
 os.environ["VEXRA_KEYWORDS"] = "cotton"
 dipanggil = []
-# sumber luar diganti tiruan: tes tidak boleh bergantung pada jaringan
+#  sumber luar diganti tiruan: tes tidak boleh bergantung pada jaringan
 titan.worldbank = lambda kata: dipanggil.append("wb") or []
 titan.uk = lambda kata: dipanggil.append("uk") or []
 hasil = asyncio.run(g.scout())

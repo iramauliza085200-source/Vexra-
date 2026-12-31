@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-# pemburu.py - PEMBURU CELAH: 20 ide dalam satu logika, diuji di perusahaan SIMULASI (bukan data nyata).
-# Jalankan: python pemburu.py
+#  pemburu.py - PEMBURU CELAH: 20 ide dalam satu logika, diuji di perusahaan SIMULASI (bukan data nyata).
+#  Jalankan: python pemburu.py
 import random
 import math
 import hashlib
@@ -83,7 +83,7 @@ class Dunia:  # krisis acak; celah & jebakan tersembunyi
         return out
 
 
-# stop-loss stok (asumsi simulasi: obral memotong rugi)
+#  stop-loss stok (asumsi simulasi: obral memotong rugi)
 def hasil(o, d):
     if not o["_lunas"]:
         return -1.0

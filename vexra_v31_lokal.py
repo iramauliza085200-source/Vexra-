@@ -11,7 +11,7 @@ import vexra_v31_base as v
 import vexra_v31_erp as erp
 
 MESIN = "MYR"  # seluruh harga, ongkir, lantai margin, dan OCR bayaran di mesin bot dihitung dalam RM
-# negara -> (mata uang, zona bawaan). Hanya mata uang 2 desimal (atau tampil tanpa desimal): buku besar menyimpan 1/100.
+#  negara -> (mata uang, zona bawaan). Hanya mata uang 2 desimal (atau tampil tanpa desimal): buku besar menyimpan 1/100.
 NEGARA = {
     "MY": ("MYR", "Asia/Kuala_Lumpur"), "ID": ("IDR", "Asia/Jakarta"), "SG": ("SGD", "Asia/Singapore"),
     "TH": ("THB", "Asia/Bangkok"), "VN": ("VND", "Asia/Ho_Chi_Minh"), "PH": ("PHP", "Asia/Manila"),
@@ -95,7 +95,7 @@ def masuk(teks: str, ccy: str) -> str:
     t = re.sub(rf"(?<![\w.,]){awal}({_ANGKA})\s*(rb|ribu|k|jt|juta)\b", kali, t, flags=re.I)
     t = re.sub(rf"(?<![a-z])(?:{tanda})\s*(?=\d)", "rm ", t, flags=re.I)
     t = re.sub(rf"(?<![\w.,])({_ANGKA})\s*(?:{tanda})(?![a-z])", lambda m: "rm " + m[1], t, flags=re.I)
-    # angka berkelompok saja (tanggal, persen, nomor rekening tidak tersentuh)
+    #  angka berkelompok saja (tanggal, persen, nomor rekening tidak tersentuh)
     return re.sub(r"(?<![\d.,])\d{1,3}(?:\.\d{3})+(?:,\d{1,2})?(?![\d]|[.,]\d)|(?<![\d.,])\d{1,3}(?:,\d{3})+(?:\.\d{1,2})?(?![\d]|[.,]\d)",
                   lambda m: _teks_angka(Decimal(_polos(m[0]))), t)
 
@@ -108,7 +108,7 @@ def uang(x, ccy: str) -> str:
     return {"IDR": f"Rp{s}", "VND": f"{s} \u20ab", "MYR": f"RM{s}"}.get(ccy, f"{ccy} {s}")
 
 
-# rujukan bayaran ISO 11649 (RF + 2 angka + kelompok 4) tidak boleh disentuh: kelompoknya acak dan bisa berawalan "RM"
+#  rujukan bayaran ISO 11649 (RF + 2 angka + kelompok 4) tidak boleh disentuh: kelompoknya acak dan bisa berawalan "RM"
 _RUJUKAN = re.compile(r"(?<![A-Za-z0-9])(RF\d{2}(?: ?[A-Z0-9]{4})*(?: ?[A-Z0-9]{1,3})?(?![A-Za-z0-9]))")
 
 

@@ -109,7 +109,7 @@ def pasang(app) -> None:
     v._db.executescript(SKEMA)
     erp.daftarkan_aksi({"survei_ringkas": ("mkt", a_ringkas)}, baca={"survei_ringkas"})
 
-    # GET tidak mengubah apa pun: pratinjau tautan di aplikasi chat tidak boleh dihitung sebagai jawaban
+    #  GET tidak mengubah apa pun: pratinjau tautan di aplikasi chat tidak boleh dihitung sebagai jawaban
     @app.get("/survei/{token}")
     async def formulir(token: str):
         return HTMLResponse(_halaman('<form method="post"><p>Seberapa puas Anda? (1 = tidak puas, 5 = sangat puas)</p>'

@@ -16,7 +16,7 @@ from datetime import datetime, timedelta, timezone, date
 from decimal import Decimal as D, ROUND_UP
 from zoneinfo import ZoneInfo
 
-# ISO2 ISO3 M49 zona
+#  ISO2 ISO3 M49 zona
 RAW = """ID IDN 360 Asia/Jakarta;MY MYS 458 Asia/Kuala_Lumpur;SG SGP 702 Asia/Singapore;TH THA 764 Asia/Bangkok;VN VNM 704 Asia/Ho_Chi_Minh
 PH PHL 608 Asia/Manila;CN CHN 156 Asia/Shanghai;JP JPN 392 Asia/Tokyo;KR KOR 410 Asia/Seoul;IN IND 699 Asia/Kolkata
 PK PAK 586 Asia/Karachi;BD BGD 50 Asia/Dhaka;AU AUS 36 Australia/Sydney;NZ NZL 554 Pacific/Auckland;AE ARE 784 Asia/Dubai
@@ -75,7 +75,7 @@ def verify():
     return True
 
 
-# uang: Decimal, bukan float
+#  uang: Decimal, bukan float
 def price_floor(cogs, freight, fx_buf, ops, margin):
     m = D(str(margin))
     if not 0 <= m < 1:
@@ -91,7 +91,7 @@ def next_offer(current, floor, rnd, got_something, step=D("0.02"), max_rounds=3)
     return max(floor, (current * (1 - step)).quantize(D("0.01"), ROUND_UP))
 
 
-# gerbang kirim
+#  gerbang kirim
 def killed():
     return os.path.exists("KILL")
 
@@ -120,7 +120,7 @@ def queue_draft(deal, channel, rcpt, ver, intent, text, price, floor, opted_in, 
     return "DRAFT"
 
 
-# sumber data publik tanpa API key
+#  sumber data publik tanpa API key
 def http(url, payload=None, tries=3):
     for i in range(tries):
         if killed():
@@ -209,7 +209,7 @@ def comtrade(iso2, hs, year):
     return max((x.get("primaryValue") or 0 for x in j.get("data", [])), default=0)
 
 
-# radar
+#  radar
 def norm_title(t):
     return " ".join("".join(c if c.isalnum() else " " for c in t.lower()).split())
 

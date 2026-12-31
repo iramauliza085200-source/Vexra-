@@ -1,4 +1,4 @@
-# test_lapisan.py - satu definisi per nama, pemulihan pesan, retensi dedup. Jalan tanpa PostgreSQL.
+#  test_lapisan.py - satu definisi per nama, pemulihan pesan, retensi dedup. Jalan tanpa PostgreSQL.
 import ast
 import asyncio
 import pathlib
@@ -16,7 +16,7 @@ def ambil(nama, g):
     return g[nama]
 
 
-# salinan ulang tidak menghapus catatan pulih milik pemroses asli
+#  salinan ulang tidak menghapus catatan pulih milik pemroses asli
 hapus = []
 
 
@@ -48,7 +48,7 @@ async def main() -> None:
 asyncio.run(main())
 
 
-# floor persen dan urutan perintah admin
+#  floor persen dan urutan perintah admin
 class S:
     grade, qty, expense, shipping_fee, min_net_floor, tenant_id = "A", 10, 0, 0, 10, "t"
 
@@ -77,7 +77,7 @@ f = ambil("admin_extra", g)
 assert asyncio.run(f("t", ["/x"])) == ["baru"] and asyncio.run(f("t", ["/y"])) == ["inti"]
 assert "timedelta(days=3)).isoformat()" not in src
 print("LULUS lapisan")
-# setiap perintah admin harus bisa dipanggil sebagai handler(tenant, p)
+#  setiap perintah admin harus bisa dipanggil sebagai handler(tenant, p)
 for p in pathlib.Path(__file__).parent.glob("vexra*.py"):
     for n in ast.walk(ast.parse(p.read_text(encoding="utf-8"))):
         if not isinstance(n, (ast.FunctionDef, ast.AsyncFunctionDef)):

@@ -58,7 +58,7 @@ def urai_mt940(isi: str) -> dict:
         m = BARIS.match(nilai)
         if not m:
             raise erp.Bad(f"baris :61: tidak dikenali: {nilai[:60]}")
-        # C dan RD (pembalikan debit) menambah saldo; D dan RC mengurangi
+        #  C dan RD (pembalikan debit) menambah saldo; D dan RC mengurangi
         tanda = 1 if m[2] in ("C", "RD") else -1
         ket = tag[i + 1][1] if i + 1 < len(tag) and tag[i + 1][0] == "86" else m[4]
         mutasi.append((_tanggal(m[1]), tanda * _sen(m[3]), " ".join(ket.split())[:300]))

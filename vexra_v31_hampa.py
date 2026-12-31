@@ -83,7 +83,7 @@ def gerbang(uji, kalibrasi, fdr=0.2) -> list:
     return [{"p": round(float(x), 5), "gerbang": "verifikasi" if y <= fdr else "lolos"} for x, y in zip(p, q)]
 
 
-# skenario gladi: tebak sandi beruntun, dan 1 gagal di tiap 5 permintaan (MITRE ATT&CK T1110)
+#  skenario gladi: tebak sandi beruntun, dan 1 gagal di tiap 5 permintaan (MITRE ATT&CK T1110)
 SKENARIO = {"beruntun": [1] * 12, "pelan": [0, 0, 0, 0, 1] * 30}
 
 
@@ -128,7 +128,7 @@ def nilai(gagal, p0=0.05) -> dict:
 
 
 DETEKTOR = ("berubah", "pelan", "gerbang", "ranjau")
-# jalur yang tidak pernah dipakai VEXRA; yang memintanya sedang memindai (MITRE D3FEND: Decoy Object)
+#  jalur yang tidak pernah dipakai VEXRA; yang memintanya sedang memindai (MITRE D3FEND: Decoy Object)
 RANJAU = re.compile(r"/(\.env|\.git/|\.aws/|wp-login\.php|wp-admin|phpmyadmin|xmlrpc\.php|actuator/env)", re.I)
 
 
@@ -158,7 +158,7 @@ def bobot(riwayat) -> list:
     if not riwayat:
         return [1 / len(DETEKTOR)] * len(DETEKTOR)
     rugi = [[abs(int(v) - y) for v in suara] for suara, y in riwayat]
-    # baris nol di akhir: ambil bobot SESUDAH label terakhir dihitung
+    #  baris nol di akhir: ambil bobot SESUDAH label terakhir dihitung
     return [float(w) for w in hedge(rugi + [[0] * len(DETEKTOR)])["weights"][-1]]
 
 
@@ -238,11 +238,11 @@ def laporan(jam: float = 1.0, maks: int = 50, nilai_maks: int = 1000) -> list:
             data.append((s, [x[0] for x in d], [int(x[1] >= 400) for x in d]))
             gagal[s] = {x[2] for x in d if x[1] >= 400}
             ranjau[s] = any(RANJAU.search(x[2]) for x in d)
-        # laju normal dihitung dari SEMUA sumber, bukan hanya yang terpilih karena banyak gagal
+        #  laju normal dihitung dari SEMUA sumber, bukan hanya yang terpilih karena banyak gagal
         p0 = laju_wajar([x[0] for x in db.execute(
             "SELECT AVG(CASE WHEN status >= 400 THEN 1.0 ELSE 0.0 END) FROM hampa_jejak WHERE ts >= %s"
             " GROUP BY sumber HAVING COUNT(*) >= %s", (sejak, MINIMUM)).fetchall()])
-        # kalibrasi: satu blok MINIMUM kejadian terakhir per sumber, dari trafik SEBELUM jendela yang dinilai
+        #  kalibrasi: satu blok MINIMUM kejadian terakhir per sumber, dari trafik SEBELUM jendela yang dinilai
         lama = db.execute("SELECT sumber, status FROM (SELECT sumber, status, ROW_NUMBER() OVER (PARTITION BY sumber"
                           " ORDER BY ts DESC, id DESC) AS urut FROM hampa_jejak WHERE ts < %s) x WHERE urut <= %s"
                           " ORDER BY sumber, urut DESC", (sejak, MINIMUM)).fetchall()
@@ -264,7 +264,7 @@ def laporan(jam: float = 1.0, maks: int = 50, nilai_maks: int = 1000) -> list:
         keluar = sorted(keluar, key=lambda h: (-h["skor"], -h["rasio_gagal"]))[:maks]
         waktu = {s: t for s, t, _ in data}
         for h in keluar:
-            # fit Hawkes mahal (~0,4 dtk per sumber) dan tidak ikut memvonis: hanya untuk sumber yang menyala
+            #  fit Hawkes mahal (~0,4 dtk per sumber) dan tidak ikut memvonis: hanya untuk sumber yang menyala
             h["percabangan"] = percabangan(waktu[h["sumber"]]) if "1" in h["suara"] else None
         return keluar
     finally:

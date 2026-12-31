@@ -31,7 +31,7 @@ def risiko_gagal_bayar(c, p):
         1 + float(tak_negatif(p["transaksi_lunas"])),
     )
     rata = a / (a + b)
-    # data sedikit = lebih hati-hati
+    #  data sedikit = lebih hati-hati
     atas = min(1.0, rata + 1.645 * math.sqrt(a * b / ((a + b) ** 2 * (a + b + 1))))
     skor = (
         (1 - min(1.0, float(tak_negatif(p["profil_lengkap"])))) * 25
@@ -49,7 +49,7 @@ def risiko_gagal_bayar(c, p):
 
 
 
-# hasil audit 88 modul
+#  hasil audit 88 modul
 import re
 import statistics as st
 from decimal import ROUND_CEILING
@@ -69,7 +69,7 @@ def lantai(p):  # dibulatkan KE ATAS supaya lantai tidak melanggar pagarnya send
     return v.quantize(D("0.01"), ROUND_CEILING)
 
 
-# bobot bisa naik DAN turun, total tetap 100
+#  bobot bisa naik DAN turun, total tetap 100
 def pro_kalibrator(c, p, lama):
     baru = [r for r in p["hasil"] if not c.s.get("kalibrasi", r["id"])]
     w0 = dict(bobot(c))
@@ -93,7 +93,7 @@ def pro_copilot_nego(c, p, lama):
     return lama(c, p) | {"harga_terendah_aman": str(lantai(p))}
 
 
-# cocok per kata, abaikan yang dinegasikan ("tidak mahal")
+#  cocok per kata, abaikan yang dinegasikan ("tidak mahal")
 def pro_keberatan(c, p, lama):
     teks = " . ".join(map(str, p["catatan"])).lower()
     t = sorted(
@@ -113,7 +113,7 @@ def pro_keberatan(c, p, lama):
     }
 
 
-# seluruh kalimat klausul harus utuh, bukan hanya awalnya
+#  seluruh kalimat klausul harus utuh, bukan hanya awalnya
 def pro_perisai_klausul(c, p, lama):
     hilang = [
         k
@@ -123,7 +123,7 @@ def pro_perisai_klausul(c, p, lama):
     return {"status": "DITOLAK_KLAUSUL_HILANG" if hilang else "LENGKAP", "hilang": hilang}
 
 
-# stok aman dari naik-turunnya permintaan (layanan 95%)
+#  stok aman dari naik-turunnya permintaan (layanan 95%)
 def pro_titik_pesan_ulang(c, p, lama):
     h = p.get("harian")
     if not h or len(h) < 7:
@@ -141,7 +141,7 @@ def pro_titik_pesan_ulang(c, p, lama):
     }
 
 
-# median: satu jeda aneh tidak merusak jadwal
+#  median: satu jeda aneh tidak merusak jadwal
 def pro_repeat_buyer(c, p, lama):
     t = sorted({hari(x) for x in p["tanggal_order"]})
     r = lama(c, p)
@@ -158,7 +158,7 @@ def pro_repeat_buyer(c, p, lama):
     }
 
 
-# tambah lift: >1 berarti benar-benar berkaitan, bukan sekadar laris
+#  tambah lift: >1 berarti benar-benar berkaitan, bukan sekadar laris
 def pro_silang_jual(c, p, lama):
     r = lama(c, p)
     n = len(p["keranjang"])
@@ -167,7 +167,7 @@ def pro_silang_jual(c, p, lama):
     return r
 
 
-# pajak adalah utang, bukan pendapatan
+#  pajak adalah utang, bukan pendapatan
 def pro_order_dan_tagihan(c, p, lama):
     r = lama(c, p)
     if r["status"] == "DIBUAT":
@@ -182,7 +182,7 @@ def pro_order_dan_tagihan(c, p, lama):
     return r
 
 
-# tawaran balik tidak boleh di bawah tawaran pembeli
+#  tawaran balik tidak boleh di bawah tawaran pembeli
 def pro_nego_buyer(c, p, lama):
     r = lama(c, p)
     if r["status"] == "TAWARAN_BALIK":
@@ -192,7 +192,7 @@ def pro_nego_buyer(c, p, lama):
     return r
 
 
-# tangkap semua harga bermata uang di bawah batas
+#  tangkap semua harga bermata uang di bawah batas
 def pro_guardrail(c, p, lama):
     r = lama(c, p)
     teks = re.sub(r"(?<=\d),(?=\d{3}\b)", "", p.get("teks_llm", ""))
@@ -210,7 +210,7 @@ def pro_guardrail(c, p, lama):
     return r
 
 
-# potongan retur tidak boleh melebihi nilai order
+#  potongan retur tidak boleh melebihi nilai order
 def pro_retur_klaim(c, p, lama):
     o = c.s.get("order", p["order"])
     if o and p.get("keputusan") == "potong" and not c.s.get("klaim", p["klaim"]):

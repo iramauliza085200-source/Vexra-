@@ -14,7 +14,7 @@ from scipy.optimize import linprog as _linprog, linear_sum_assignment as _lsa, f
 from scipy.stats import norm as _norm
 
 
-# 9. SNELL (penghentian optimal pada rantai Markov)
+#  9. SNELL (penghentian optimal pada rantai Markov)
 def snell(P, g, N=None, beta=1.0, tol=1e-13, maxit=200000):
     """Envelope Snell: V = max(g, beta*P V). N=langkah tersisa (hingga) atau None (tak hingga, butuh beta<1)."""
     P = np.asarray(P, float)
@@ -46,7 +46,7 @@ def snell(P, g, N=None, beta=1.0, tol=1e-13, maxit=200000):
     return {"value": V, "stop": g >= beta * P @ V - 1e-12}
 
 
-# 11. RUBINSTEIN (tawar-menawar bergiliran)
+#  11. RUBINSTEIN (tawar-menawar bergiliran)
 def rubinstein(d1, d2, n=None):
     """Bagian pemain 1 (penawar pertama). n=None: horizon tak hingga SPE = (1-d2)/(1-d1 d2). n hingga: induksi mundur."""
     if not (0 <= d1 <= 1 and 0 <= d2 <= 1):
@@ -57,14 +57,14 @@ def rubinstein(d1, d2, n=None):
         x = (1 - d2) / (1 - d1 * d2)
         return {"p1": x, "p2": 1 - x}
     v = 1.0  # periode terakhir: penawar ambil semua
-    # t=periode (1-based) penawar; penjawab = penawar periode t+1
+    #  t=periode (1-based) penawar; penjawab = penawar periode t+1
     for t in range(n - 1, 0, -1):
         resp_d = d2 if t % 2 == 1 else d1  # penawar ganjil=P1 -> penjawab P2
         v = 1 - resp_d * v
     return {"p1": v, "p2": 1 - v}
 
 
-# 12. MYERSON (lelang optimal, nilai diskret iid)
+#  12. MYERSON (lelang optimal, nilai diskret iid)
 def _myerson_rev(v, F, n, r):
     Fm = float(F[v < r][-1]) if (v < r).any() else 0.0
     cdfS = F**n + n * F ** (n - 1) * (1 - F)
@@ -96,7 +96,7 @@ def myerson(vals, probs, n=2):
     }
 
 
-# 14. STACKELBERG (kuat, Conitzer-Sandholm LP)
+#  14. STACKELBERG (kuat, Conitzer-Sandholm LP)
 def stackelberg(A, B):
     """A,B: matriks m x n (baris=aksi pemimpin, kolom=aksi pengikut). Pemimpin berkomitmen campuran; seri dipecah menguntungkan pemimpin."""
     A = np.asarray(A, float)
@@ -126,7 +126,7 @@ def stackelberg(A, B):
     return best
 
 
-# 15. CFR (Kuhn poker, vanila) + eksploitabilitas
+#  15. CFR (Kuhn poker, vanila) + eksploitabilitas
 def _kt(c, h):
     n = len(h)
     if n > 1:
@@ -190,7 +190,7 @@ def cfr(iters=4000):
 
     value = sum(_kev(c, "", sg) for c in _DEALS) / 6
 
-    # respons terbaik eksak lewat enumerasi strategi murni (64)
+    #  respons terbaik eksak lewat enumerasi strategi murni (64)
     def br(pl):
         isets = _ISETS(pl)
         bestv = -9
@@ -207,7 +207,7 @@ def cfr(iters=4000):
     return {"value_p1": value, "exploitability": (br(0) + br(1)) / 2, "strategy": avg}
 
 
-# 17. VCG (permintaan-satuan, Clarke pivot)
+#  17. VCG (permintaan-satuan, Clarke pivot)
 def vcg(V):
     """V[i][j]=nilai penawar i untuk barang j (maks 1 barang per penawar). Mengembalikan alokasi & bayaran pivot Clarke."""
     V = np.asarray(V, float)
@@ -230,7 +230,7 @@ def vcg(V):
     return {"welfare": tot, "alloc": alloc, "pay": pay}
 
 
-# 18. SHAPLEY (eksak bitmask / Monte Carlo permutasi)
+#  18. SHAPLEY (eksak bitmask / Monte Carlo permutasi)
 def shapley(v, n, exact_max=16, samples=20000, seed=0):
     """v(frozenset)->nilai koalisi. Eksak untuk n<=exact_max (2^n), selain itu rata-rata kontribusi marginal permutasi acak."""
     if n <= exact_max:
@@ -257,7 +257,7 @@ def shapley(v, n, exact_max=16, samples=20000, seed=0):
     return list(phi / samples)
 
 
-# 19. WASSERSTEIN / TRANSPOR OPTIMAL
+#  19. WASSERSTEIN / TRANSPOR OPTIMAL
 def wasserstein1d(x, y, p=1, wx=None, wy=None):
     """W_p eksak 1D lewat kuantil (mendukung bobot)."""
     x = np.asarray(x, float)
@@ -297,7 +297,7 @@ def wasserstein(x, y, p=1, wx=None, wy=None):
     return wasserstein1d(x, y, p, wx, wy)
 
 
-# 41. NPV / IRR / CCC
+#  41. NPV / IRR / CCC
 def npv(rate, cfs, times=None):
     t = range(len(cfs)) if times is None else times
     return float(sum(c / (1 + rate) ** ti for c, ti in zip(cfs, t)))
@@ -342,7 +342,7 @@ def ccc(inventory, cogs, receivable, sales, payable, days=365):
     return {"dio": dio, "dso": dso, "dpo": dpo, "ccc": dio + dso - dpo}
 
 
-# 42. MERTON (jarak ke default)
+#  42. MERTON (jarak ke default)
 def merton_dd(E, sE, D, T, r, mu=None):
     """Dari ekuitas E, volatilitas ekuitas sE, utang D (jatuh tempo T): selesaikan V (aset) & sV, lalu DD dan PD."""
 
@@ -366,7 +366,7 @@ def merton_dd(E, sE, D, T, r, mu=None):
     return {"V": float(V), "sigma_V": float(sV), "dd": float(dd), "pd": float(_norm.cdf(-dd))}
 
 
-# 43. EXPECTED SHORTFALL
+#  43. EXPECTED SHORTFALL
 def es(returns=None, alpha=0.05, mu=0.0, sigma=1.0):
     """Tanpa returns: ES normal analitik. Dengan returns: ES historis (interpolasi pecahan ekor) + VaR + cek Rockafellar-Uryasev."""
     if not 0 < alpha < 1:
@@ -431,7 +431,7 @@ def zona_basel(pelanggaran):
     return {"zona": "kuning", "pengali": {5: 1.70, 6: 1.76, 7: 1.83, 8: 1.88, 9: 1.92}[x]}
 
 
-# 31. CONTROL BARRIER FUNCTION (gerbang aksi)
+#  31. CONTROL BARRIER FUNCTION (gerbang aksi)
 def gerbang_cbf(h_sekarang, aksi, gamma=0.3):
     """Syarat CBF waktu diskret: h(x_baru) >= (1-gamma)*h(x), 0<gamma<=1 (Zeng, Zhang, Sreenath, arXiv:2007.11718).
     h_sekarang: {nama_batas: sisa ruang aman, >=0 berarti aman}. aksi: [{"nama", "nilai", "h": {..sesudah aksi}}].
@@ -446,7 +446,7 @@ def gerbang_cbf(h_sekarang, aksi, gamma=0.3):
         h = a["h"]
         if set(h) != set(h_sekarang):
             raise ValueError("batas pada aksi %s tidak lengkap" % a.get("nama"))
-        # NaN otomatis gagal
+        #  NaN otomatis gagal
         gagal = [k for k, v in h_sekarang.items() if not h[k] >= (1 - gamma) * v]
         if gagal:
             ditolak[a["nama"]] = gagal
@@ -461,7 +461,7 @@ def gerbang_cbf(h_sekarang, aksi, gamma=0.3):
     }
 
 
-# 46b. BARBELL DENGAN BATAS CVaR
+#  46b. BARBELL DENGAN BATAS CVaR
 def barbell_cvar(modal, rugi_maks, skenario, peluang=None, aman=0.02, alpha=0.05):
     """Alokasi kas-aman vs beberapa aset berisiko: maks imbal harapan dengan CVaR_alpha(rugi) <= rugi_maks*modal.
     Program linear Rockafellar & Uryasev (2000). skenario: tiap baris = imbal hasil semua aset berisiko."""
@@ -483,7 +483,7 @@ def barbell_cvar(modal, rugi_maks, skenario, peluang=None, aman=0.02, alpha=0.05
     ):
         raise ValueError("argumen barbell tidak valid")
     mu = p @ X
-    # variabel: bobot w, ambang z, kelebihan u
+    #  variabel: bobot w, ambang z, kelebihan u
     c = np.r_[-(mu - aman), 0.0, np.zeros(n)]
     A = np.zeros((n + 2, k + 1 + n))
     b = np.zeros(n + 2)
@@ -512,7 +512,7 @@ def barbell_cvar(modal, rugi_maks, skenario, peluang=None, aman=0.02, alpha=0.05
     }
 
 
-# 24. LOMPATAN HARGA: kalibrasi Merton & uji Lee-Mykland
+#  24. LOMPATAN HARGA: kalibrasi Merton & uji Lee-Mykland
 def _nll_merton(th, r, dt, kmax=10):
     from scipy.special import logsumexp, gammaln
 
@@ -597,7 +597,7 @@ def lompatan_lee_mykland(harga, K=16, alpha=0.01):
     if n < 2:
         raise ValueError("data kurang dari jendela")
     a = np.abs(r)
-    # cum[i] = jumlah hasil kali sampai indeks i
+    #  cum[i] = jumlah hasil kali sampai indeks i
     cum = np.r_[0.0, np.cumsum(a[1:] * a[:-1])]
     i = np.arange(mulai, len(r))
     var = (cum[i - 1] - cum[i - K + 1]) / (K - 2)
@@ -618,7 +618,7 @@ def lompatan_lee_mykland(harga, K=16, alpha=0.01):
     }
 
 
-# 47. KELLY / LIMIT KREDIT
+#  47. KELLY / LIMIT KREDIT
 def kelly(x, p, frac=1.0):
     """x=hasil per satuan taruhan (mis. +b atau -1), p=probabilitas. Maksimalkan E[ln(1+f x)]. frac=Kelly pecahan."""
     x = np.asarray(x, float)
@@ -710,7 +710,7 @@ def modal_irb(pd, lgd, ead, jatuh_tempo=2.5, omzet_juta_eur=None):
     }
 
 
-# 48. GARMAN-KOHLHAGEN (opsi FX)
+#  48. GARMAN-KOHLHAGEN (opsi FX)
 def garman_kohlhagen(S, K, T, rd, rf, sigma, kind="call"):
     """rd=suku bunga domestik (kuotasi), rf=asing (dasar). Harga + Greeks analitik."""
     if kind not in ("call", "put"):
@@ -764,7 +764,7 @@ def gk_implied_vol(price, S, K, T, rd, rf, kind="call", lo=1e-6, hi=5.0):
     return (lo + hi) / 2
 
 
-# 49. RISK PARITY / MARKOWITZ
+#  49. RISK PARITY / MARKOWITZ
 def markowitz2(cov, mu=None, kind="erc", budget=None, rf=0.0, tol=1e-13, maxit=100000):
     """kind: 'erc' (paritas risiko / risk budgeting, koordinat Spinu), 'minvar' (long-only), 'maxsharpe' (long-only)."""
     S = np.asarray(cov, float)
@@ -818,7 +818,7 @@ def markowitz2(cov, mu=None, kind="erc", budget=None, rf=0.0, tol=1e-13, maxit=1
     return {"w": w, "vol": sp, "risk_contrib": rc, "risk_share": rc / sp}
 
 
-# 44. COX PH (Breslow) & WEIBULL PH
+#  44. COX PH (Breslow) & WEIBULL PH
 def cox_ph(time, event, X, maxit=50, tol=1e-10):
     """Cox proportional hazards: Newton-Raphson pada log partial-likelihood Breslow. SE dari Hessian."""
     t = np.asarray(time, float)
@@ -931,7 +931,7 @@ def weibull_ph(time, event, X=None):
     }
 
 
-# 36. CONFORMAL (split + CQR)
+#  36. CONFORMAL (split + CQR)
 def conformal(cal_lo, cal_hi, cal_y, alpha=0.1):
     """CQR: skor E=max(lo-y, y-hi); q = kuantil ceil((n+1)(1-alpha))/n. Interval akhir = [lo-q, hi+q]. Jaminan cakupan >= 1-alpha (sampel hingga)."""
     lo, hi, y = (np.asarray(a, float) for a in (cal_lo, cal_hi, cal_y))
@@ -949,7 +949,7 @@ def conformal_split(cal_pred, cal_y, alpha=0.1):
     return {"q": float(np.sort(r)[k - 1]) if k <= n else float("inf"), "n": n, "alpha": alpha}
 
 
-# 38. HEDGE (bobot eksponensial)
+#  38. HEDGE (bobot eksponensial)
 def hedge(losses, eta=None):
     """losses T x N di [0,1]. eta=sqrt(8 ln N/T) memberi regret <= sqrt(T ln N / 2)."""
     L = np.asarray(losses, float)
@@ -979,7 +979,7 @@ def hedge(losses, eta=None):
     }
 
 
-# 28. MARCHENKO-PASTUR
+#  28. MARCHENKO-PASTUR
 def mp_edges(q, s2=1.0):
     return s2 * (1 - math.sqrt(q)) ** 2, s2 * (1 + math.sqrt(q)) ** 2
 
@@ -1027,7 +1027,7 @@ def marchenko_pastur(returns):
     }
 
 
-# 29. LANGEVIN / ORNSTEIN-UHLENBECK
+#  29. LANGEVIN / ORNSTEIN-UHLENBECK
 def ou_path(x0, theta, mu, sigma, dt, n, seed=0):
     """Diskretisasi eksak OU: x' = x e^{-th dt} + mu(1-e^{-th dt}) + sigma sqrt((1-e^{-2 th dt})/(2 th)) Z."""
     r = np.random.default_rng(seed)
@@ -1067,7 +1067,7 @@ def langevin(grad_U, x0, dt, n, beta=1.0, seed=0):
     return x
 
 
-# 23. ISING
+#  23. ISING
 def ising_exact(L, beta, J=1.0, h=0.0):
     """Enumerasi eksak kisi L x L periodik (L<=4). Mengembalikan Z, <E>/N, <|m|>."""
     if L > 4:
@@ -1160,7 +1160,7 @@ ENGINE = {
     "ising_1d_exact": ising_1d_exact,
 }
 
-# UJI KEBENARAN-DASAR
+#  UJI KEBENARAN-DASAR
 _trap = getattr(np, "trapezoid", None) or np.trapz
 
 
@@ -1174,7 +1174,7 @@ def _selftest():
     def ap(a, b, t=1e-06):
         return abs(a - b) <= t
 
-    # Snell: dadu N+1 lemparan -> 3.5, 4.25, 14/3
+    #  Snell: dadu N+1 lemparan -> 3.5, 4.25, 14/3
     P = np.full((6, 6), 1 / 6)
     g = np.arange(1, 7)
     chk("snell dadu 3 lemparan = 14/3", ap(snell(P, g, 2)["value"].mean(), 14 / 3, 1e-12))
@@ -1182,7 +1182,7 @@ def _selftest():
     s = snell(P, g, None, beta=0.9)
     V = s["value"]
     chk("snell tak hingga memenuhi Bellman", np.abs(V - np.maximum(g, 0.9 * P @ V)).max() < 1e-10)
-    # Rubinstein
+    #  Rubinstein
     chk("rubinstein d=.9 -> 1/1.9", ap(rubinstein(0.9, 0.9)["p1"], 1 / 1.9, 1e-12))
     chk("rubinstein n=1 -> 1", rubinstein(0.9, 0.8, 1)["p1"] == 1.0)
     chk("rubinstein n=2 -> 1-d2", ap(rubinstein(0.9, 0.8, 2)["p1"], 0.2, 1e-12))
@@ -1190,7 +1190,7 @@ def _selftest():
         "rubinstein n besar -> tak hingga",
         ap(rubinstein(0.9, 0.8, 400)["p1"], rubinstein(0.9, 0.8)["p1"], 1e-9),
     )
-    # Myerson: seragam [0,1]
+    #  Myerson: seragam [0,1]
     N = 2000
     vv = np.arange(1, N + 1) / N
     pp = np.full(N, 1 / N)
@@ -1206,7 +1206,7 @@ def _selftest():
         "myerson n=1: harga monopoli .5, pendapatan .25",
         ap(m1["reserve"], 0.5, 2e-3) and ap(m1["revenue"], 0.25, 2e-3),
     )
-    # Stackelberg vs grid brute-force
+    #  Stackelberg vs grid brute-force
     A = [[2, 4], [1, 3]]
     B = [[1, 0], [0, 2]]
     st = stackelberg(A, B)
@@ -1221,7 +1221,7 @@ def _selftest():
         ap(st["leader"], best, 1e-3) and ap(st["leader"], 11 / 3, 1e-9),
         f"{st['leader']:.5f}",
     )
-    # CFR Kuhn
+    #  CFR Kuhn
     k = cfr(4000)
     sg = k["strategy"]
     chk("CFR Kuhn nilai P1 ~ -1/18", ap(k["value_p1"], -1 / 18, 6e-3), f"{k['value_p1']:.4f}")
@@ -1232,7 +1232,7 @@ def _selftest():
         aq < 0.02 and ap(ak, 3 * aj, 0.06) and aj <= 1 / 3 + 0.03,
         f"J={aj:.3f} K={ak:.3f}",
     )
-    # VCG
+    #  VCG
     r = vcg([[10], [7], [3]])
     chk(
         "vcg 1 barang = harga kedua",
@@ -1256,7 +1256,7 @@ def _selftest():
                 ok = False
     chk("vcg jujur dominan (750 salah-lapor acak)", ok)
 
-    # Shapley
+    #  Shapley
     def glove(S_):
         return min(len(S_ & {0}), len(S_ & {1, 2})) if True else 0
 
@@ -1271,7 +1271,7 @@ def _selftest():
     w = list(range(1, 19))
     ph = shapley(lambda S_: sum(w[i] for i in S_), 18, samples=300)
     chk("shapley Monte Carlo n=18 aditif = bobot", all(ap(a, b, 1e-9) for a, b in zip(ph, w)))
-    # Wasserstein / OT
+    #  Wasserstein / OT
     chk("W1 dua titik massa = jarak", ap(wasserstein1d([0], [3]), 3, 1e-12))
     q = _norm.ppf((np.arange(4000) + 0.5) / 4000)
     chk("W2 geser 2 = 2", ap(wasserstein1d(q, q + 2, 2), 2, 1e-9))
@@ -1291,7 +1291,7 @@ def _selftest():
             1e-9,
         ),
     )
-    # Keuangan
+    #  Keuangan
     chk("npv([-100,110],10%) = 0", ap(npv(0.1, [-100, 110]), 0, 1e-9))
     chk("irr [-100,0,121] = 10%", ap(irr([-100, 0, 121])["irr"], 0.1, 1e-9))
     z = irr([-1000, 300, 400, 500])
@@ -1382,7 +1382,7 @@ def _selftest():
         "vol implisit pulang-pergi",
         ap(gk_implied_vol(c["price"], 1.10, 1.05, 0.5, 0.04, 0.02, "call"), 0.09, 1e-9),
     )
-    # lote 2
+    #  lote 2
     S = np.array([[0.04, 0.006, 0.002], [0.006, 0.09, 0.01], [0.002, 0.01, 0.16]])
     rp = markowitz2(S)
     chk(
@@ -1478,7 +1478,7 @@ def _selftest():
         xt = rr.uniform(0, 1, 2000)
         st = 0.2 + xt
         yt = xt + st * rr.normal(size=2000)
-        # kuantil SALAH (50%): harus dikoreksi
+        #  kuantil SALAH (50%): harus dikoreksi
         cq = conformal(xc + (0.2 + xc) * -0.6745, xc + (0.2 + xc) * 0.6745, yc, 0.1)["q"]
         cov_.append(np.mean((yt >= xt + st * -0.6745 - cq) & (yt <= xt + st * 0.6745 + cq)))
     chk(

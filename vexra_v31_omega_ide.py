@@ -9,7 +9,7 @@ import statistics as st
 import vexra_v31_base as v
 
 
-# matematika
+#  matematika
 
 
 def kalman(ys, q=0.05, r=1.0):
@@ -75,7 +75,7 @@ def eoq(D, S, H):
     return math.sqrt(2 * D * S / H)
 
 
-# Kelly pecahan 1/4 untuk taruhan biner; satu implementasi di vexra_v31_mesin
+#  Kelly pecahan 1/4 untuk taruhan biner; satu implementasi di vexra_v31_mesin
 def kelly(p, b, c=0.25):
     from vexra_v31_mesin import kelly as _kelly
 
@@ -86,7 +86,7 @@ def newsvendor(mu, sd, price, cost, salvage=0.0):
     return st.NormalDist(mu, sd).inv_cdf((price - cost) / (price - salvage))
 
 
-# belajar + "rasa bersalah"
+#  belajar + "rasa bersalah"
 def pilih_gaya():
     """Thompson sampling: theta~Beta(1+menang, 1+kalah)."""
     d = json.loads(v.kv_get("omega:gaya") or '{"hangat":[1,1],"ringkas":[1,1],"data":[1,1]}')
@@ -102,7 +102,7 @@ def sesal(buyer, sebab, bobot=1.0):
     return G
 
 
-# perbaikan chat
+#  perbaikan chat
 KELUH = re.compile(
     r"tengah cakap|(nape|kenapa).*(pula|lagi|harga)|bukan (itu|tu)|tak faham|gak nyambung"
 )
@@ -176,7 +176,7 @@ def brain(lanjut, s, text, bill_text, bill_sha):
     return out
 
 
-# penjaga + panel
+#  penjaga + panel
 def ringkas(tenant="default"):
     rows = v.sql(
         "SELECT total,status FROM invoices WHERE tenant_id=%s ORDER BY expires", (tenant,)

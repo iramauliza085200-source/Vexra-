@@ -48,7 +48,7 @@ def akar(data: Sequence[bytes]) -> bytes:
     return _mth(h, 0, len(h)) if h else KOSONG
 
 
-# PATH(m, D[n]), urutan dari bawah ke atas
+#  PATH(m, D[n]), urutan dari bawah ke atas
 def bukti_inklusi(data: Sequence[bytes], indeks: int) -> List[bytes]:
     h = _daun(data)
     if not 0 <= indeks < len(h):
@@ -88,7 +88,7 @@ def verifikasi_inklusi(
     return sn == 0 and hmac.compare_digest(r, akar_)
 
 
-# PROOF(m, D[n]): pohon `lama` daun adalah awalan pohon ini
+#  PROOF(m, D[n]): pohon `lama` daun adalah awalan pohon ini
 def bukti_konsistensi(data: Sequence[bytes], lama: int) -> List[bytes]:
     h = _daun(data)
     n = len(h)

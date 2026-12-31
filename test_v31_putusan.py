@@ -2,7 +2,7 @@ import numpy as np
 import itertools
 import vexra_v31_putusan as K
 
-# 6. Persuasi: jaksa-hakim (Kamenica-Gentzkow 2011): prior bersalah .3, hakim menghukum bila posterior >= .5 -> hukuman optimal 60%
+#  6. Persuasi: jaksa-hakim (Kamenica-Gentzkow 2011): prior bersalah .3, hakim menghukum bila posterior >= .5 -> hukuman optimal 60%
 r = K.persuasi_optimal([0.7, 0.3], [[0, 1], [0, 1]], [[1, 0], [0, 1]])
 print("jaksa", round(r["nilai_pengirim"], 4), r["skema"].round(3).tolist())
 assert (
@@ -14,7 +14,7 @@ assert (
 assert r["nilai_dasar"] == 0 and r["nilai_penerima"] >= r["nilai_penerima_dasar"] - 1e-9
 
 
-# kebenaran-dasar independen: concavification 2 keadaan lewat grid + respon terbaik
+#  kebenaran-dasar independen: concavification 2 keadaan lewat grid + respon terbaik
 def v_pengirim(pp, Us, Ur):
     b = np.array([1 - pp, pp])
     eu = b @ Ur
@@ -49,7 +49,7 @@ for bad in (
         raise SystemExit("harus gagal")
     except ValueError:
         pass
-# 3 keadaan: kepatuhan terpenuhi untuk skema hasil
+#  3 keadaan: kepatuhan terpenuhi untuk skema hasil
 U3s, U3r = rng.uniform(0, 1, (3, 3)), rng.uniform(0, 1, (3, 3))
 pr3 = np.array([0.5, 0.3, 0.2])
 r3 = K.persuasi_optimal(pr3, U3s, U3r)
@@ -58,13 +58,13 @@ for a in range(3):
         pos = r3["posterior"][:, a]
         assert (pos @ U3r[:, a]) >= (pos @ U3r).max() - 1e-7
 assert r3["keuntungan"] >= -1e-9
-# 7. MAUT
+#  7. MAUT
 assert (
     np.allclose(K.bobot_roc(3), [11 / 18, 5 / 18, 2 / 18])
     and np.isclose(K.bobot_roc(5).sum(), 1)
     and np.allclose(K.bobot_rs(3), [3 / 6, 2 / 6, 1 / 6])
 )
-# baris 3 didominasi baris 0; baris 1 dan 3 juga
+#  baris 3 didominasi baris 0; baris 1 dan 3 juga
 X = np.array([[100, 5, 9], [80, 3, 7], [60, 8, 8], [100, 5, 8]], float)
 assert K.terdominasi(X) == [1, 3], K.terdominasi(X)
 V = K.normalisasi(np.array([[1, 10], [3, 20]]), arah=[1, -1])
@@ -85,7 +85,7 @@ try:
     raise SystemExit("harus gagal")
 except ValueError:
     pass
-# 8. KL control
+#  8. KL control
 rng = np.random.default_rng(2)
 n = 6
 P = rng.dirichlet(np.ones(n), n)
@@ -104,13 +104,13 @@ for _ in range(200):
         pol.append(pert)
     assert (K.evaluasi_kebijakan(P, q, pol, T, lam) >= S["V"][0] - 1e-9).all()
     worse += 1
-# kontrol nol (P apa adanya) tidak lebih baik
+#  kontrol nol (P apa adanya) tidak lebih baik
 assert K.evaluasi_kebijakan(P, q, [P] * T, T, lam).min() >= S["V"][0].min() - 1e-9
-# 1 langkah: cocok dengan rumus tertutup
+#  1 langkah: cocok dengan rumus tertutup
 one = K.lmdp_horizon(np.tile([0.2, 0.5, 0.3], (3, 1)), [0, 0, 0], 1, 1.0, q_akhir=[1, 0, 2])
 ref = K.kl_control([0.2, 0.5, 0.3], [1, 0, 2], 1.0)
 assert np.allclose(one["kebijakan"][0][0], ref["pi"]) and abs(one["V"][0][0] - ref["nilai"]) < 1e-9
-# rata-rata: nilai-eigen sama dengan laju eksak kebijakan
+#  rata-rata: nilai-eigen sama dengan laju eksak kebijakan
 A = K.lmdp_rata2(P, q, lam)
 assert abs(A["biaya_rata2"] - K.laju_rata2(P, q, A["kebijakan"], lam)) < 1e-9
 for _ in range(50):

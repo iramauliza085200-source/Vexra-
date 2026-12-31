@@ -75,7 +75,7 @@ KONSISTENSI = [
     (2, 5, ["5f083f0a1a33ca076a95279832580db3e0ef4584bdff1f54c8a360f50de3031e", DAUN[4]]),
 ]
 
-# 1. vektor jawaban-tetap
+#  1. vektor jawaban-tetap
 assert (
     M.KOSONG.hex() == "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     and M.akar([]) == M.KOSONG
@@ -95,7 +95,7 @@ for a, b, p in KONSISTENSI:
         b,
     )
 
-# 2. serangan: duplikasi daun dan preimage-kedua (daun menyamar jadi simpul)
+#  2. serangan: duplikasi daun dan preimage-kedua (daun menyamar jadi simpul)
 d = [f"o{i}".encode() for i in range(7)]
 assert M.akar(d + [d[-1]]) != M.akar(d), "duplikasi daun harus mengubah akar"
 a, b = M.hash_daun(b"a"), M.hash_daun(b"b")
@@ -104,7 +104,7 @@ assert M.akar([b"\x01" + a + b]) != M.akar([b"a", b"b"]), (
 )
 assert M.akar([b"a", b"b"]) != M.akar([b"b", b"a"]), "urutan penting"
 
-# 3. menyeluruh ukuran 0..64: tiap bukti sah HANYA untuk daun, indeks, ukuran, dan akar yang benar
+#  3. menyeluruh ukuran 0..64: tiap bukti sah HANYA untuk daun, indeks, ukuran, dan akar yang benar
 X = M.hash_daun(b"salah")
 for n in range(0, 65):
     dt = [bytes([i]) for i in range(n)]
@@ -117,7 +117,7 @@ for n in range(0, 65):
         for i2 in {i - 1, i + 1, i ^ 2, i // 2}:
             if i2 != i:
                 assert not M.verifikasi_inklusi(dt[i], i2, n, p, r), ("indeks salah", n, i, i2)
-        # ukuran tidak diautentikasi bukti; yang mengikatnya adalah akar bertanda tangan (checkpoint)
+        #  ukuran tidak diautentikasi bukti; yang mengikatnya adalah akar bertanda tangan (checkpoint)
         for n2 in {n * 2, n // 2}:
             if n2 != n:
                 assert not M.verifikasi_inklusi(dt[i], i, n2, p, r), (
@@ -170,7 +170,7 @@ for n in range(0, 65):
                     n2,
                 )
 
-# 4. perilaku tepi
+#  4. perilaku tepi
 assert not M.verifikasi_konsistensi(2, 1, M.KOSONG, M.KOSONG, []), "pohon tidak boleh menyusut"
 assert not M.verifikasi_konsistensi(1, 2, M.akar(DATA[:1]), M.akar(DATA[:2]), []), (
     "ukuran beda: bukti tidak boleh kosong"

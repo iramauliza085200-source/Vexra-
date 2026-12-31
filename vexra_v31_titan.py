@@ -1,8 +1,8 @@
-# vexra_v31_titan.py - VEXRA v31: 50 mesin kelas internasional (stdlib saja)
-# Tes      : python vexra_v31_titan.py --selftest
-# Produksi : uvicorn vexra_app:app --host 127.0.0.1 --port 8000   (memuat growth + rute /titan)
-# Daftar   : python vexra_v31_titan.py --list
-# Aturan: kadar pajak, kurs, daftar sanksi dan hari libur DIISI OLEH ANDA. Modul ini tidak mengarang angka.
+#  vexra_v31_titan.py - VEXRA v31: 50 mesin kelas internasional (stdlib saja)
+#  Tes      : python vexra_v31_titan.py --selftest
+#  Produksi : uvicorn vexra_app:app --host 127.0.0.1 --port 8000   (memuat growth + rute /titan)
+#  Daftar   : python vexra_v31_titan.py --list
+#  Aturan: kadar pajak, kurs, daftar sanksi dan hari libur DIISI OLEH ANDA. Modul ini tidak mengarang angka.
 from vexra_v31_nexus import allocate
 import base64
 import hashlib
@@ -23,10 +23,10 @@ from datetime import date, datetime, timedelta, timezone
 from decimal import Decimal, ROUND_HALF_EVEN, ROUND_HALF_UP
 from itertools import combinations
 
-# satu pohon Merkle RFC 6962 (ide 22) untuk seluruh sistem
+#  satu pohon Merkle RFC 6962 (ide 22) untuk seluruh sistem
 import vexra_v31_merkle as MK
 
-# satu pembangun e-invois UBL 2.1 (MyInvois + Peppol) untuk seluruh sistem
+#  satu pembangun e-invois UBL 2.1 (MyInvois + Peppol) untuk seluruh sistem
 import vexra_v31_einvois as EI
 
 IDEAS = {}
@@ -44,7 +44,7 @@ def D(x):
     return Decimal(str(x))
 
 
-# A. UANG & PERDAGANGAN GLOBAL
+#  A. UANG & PERDAGANGAN GLOBAL
 EXPONENT = {
     "JPY": 0,
     "KRW": 0,
@@ -179,7 +179,7 @@ def camt053(xml_text):
 idea(11, "E-invois UBL 2.1 MyInvois + Peppol BIS 3.0 (vexra_v31_einvois)")(EI.einvois)
 
 
-# B. KEAMANAN & KEPATUHAN
+#  B. KEAMANAN & KEPATUHAN
 @idea(13, "2FA TOTP (RFC 6238)")
 def totp(secret, t=None, step=30, digits=6):
     c = int((time.time() if t is None else t) // step)
@@ -283,7 +283,7 @@ def _norm(s):
     return " ".join(sorted(re.findall(r"[a-z0-9]+", s)))
 
 
-# satu implementasi (Winkler 1990, diuji terhadap rapidfuzz/jellyfish)
+#  satu implementasi (Winkler 1990, diuji terhadap rapidfuzz/jellyfish)
 from vexra_v31_nexus import jaro_winkler  # noqa: E402
 
 
@@ -317,7 +317,7 @@ idea(
 )(MK.bukti_inklusi)
 
 
-# C. RANTAI PASOK
+#  C. RANTAI PASOK
 @idea(23, "Ramalan musiman Holt-Winters")
 def holt_winters(y, season, horizon, a=0.3, b=0.05, g=0.2):
     if len(y) < 2 * season:
@@ -456,7 +456,7 @@ def route(depot, stops):
     return path, sum(km(a, b) for a, b in zip(path, path[1:]))
 
 
-# D. KEUANGAN
+#  D. KEUANGAN
 @idea(32, "Aging piutang + DSO")
 def aging(invoices, today, sales_90d):
     b = {"belum": 0, "1-30": 0, "31-60": 0, "61-90": 0, "90+": 0}
@@ -522,7 +522,7 @@ def kaplan_meier(data):
     return curve
 
 
-# E. AI & STATISTIK YANG JUJUR
+#  E. AI & STATISTIK YANG JUJUR
 @idea(38, "Interval prediksi konformal (jaminan cakupan, bukan tebakan)")
 def conformal(pred, residuals, alpha=0.1):
     r = sorted(map(abs, residuals))
@@ -593,7 +593,7 @@ def bundles(baskets, min_support=0.05):
     return sorted(out, key=lambda r: (-r[4], -r[3]))
 
 
-# F. KEANDALAN & OPERASI GLOBAL
+#  F. KEANDALAN & OPERASI GLOBAL
 @idea(44, "Idempotensi tahan restart (PostgreSQL): permintaan dobel = hasil sama")
 class Idempotent:
     def __init__(self, path=":memory:") -> None:
@@ -690,7 +690,7 @@ def fmt_money(minor, ccy, locale="en"):
     return f"{s} {ccy}" if locale == "de" else f"{ccy} {s}"
 
 
-# API (hanya fungsi tanpa efek samping)
+#  API (hanya fungsi tanpa efek samping)
 SAFE_API = {
     name: fn
     for _, (t, name, fn) in IDEAS.items()
@@ -766,7 +766,7 @@ if __name__ != "__main__":
         app = None
 
 
-# SELFTEST: satu bukti per ide
+#  SELFTEST: satu bukti per ide
 def selftest():
     import tempfile
 

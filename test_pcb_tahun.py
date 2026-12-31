@@ -18,7 +18,7 @@ for gaji, lama, baru in ((3000, 0, 0), (5000, 110, 95), (8000, 514.20, 458.35), 
     hasil = tuple(st.pcb(1, upah, 0, kwsp, 0, 0, 0, 0, 0, 0, LAJANG, th) / 100 for th in (2026, 2027))
     assert hasil == (lama, baru), (gaji, hasil, (lama, baru))
     print("PASS", gaji, hasil)
-# tiap B harus sama dengan pajak kumulatif band di bawahnya (menangkap salah ketik tabel)
+#  tiap B harus sama dengan pajak kumulatif band di bawahnya (menangkap salah ketik tabel)
 for tahun, (_, j) in st.PAJAK.items():
     for (m, r, b, _), (m2, _, b2, _) in zip(j[2:], j[3:]):
         assert b2 == b + (m2 - m) * r / 100, (tahun, m2)

@@ -1,10 +1,10 @@
-// vexra_v31_gateway.go v26 — gerbang Go di depan Python.
-// Build: go build -o vexra_v31_gateway vexra_v31_gateway.go
-// Env: WHATSAPP_APP_SECRET (wajib), UPSTREAM (http://127.0.0.1:8000), LISTEN (:8080), RATE (600/menit/IP), BURST (=RATE/10),
-//
-//	TRUSTED_PROXY=1 (pakai hop paling kanan X-Forwarded-For, mis. di belakang Cloudflare/nginx), MAXBODY (12582912)
-//
-// Hanya /webhook/whatsapp (GET/POST), /webhook/telegram (POST; rahasia header diperiksa Python), /health, /verify (GET) yang lewat; /admin/* tidak pernah terekspos.
+//  vexra_v31_gateway.go v26 — gerbang Go di depan Python.
+//  Build: go build -o vexra_v31_gateway vexra_v31_gateway.go
+//  Env: WHATSAPP_APP_SECRET (wajib), UPSTREAM (http://127.0.0.1:8000), LISTEN (:8080), RATE (600/menit/IP), BURST (=RATE/10),
+// 
+// 	TRUSTED_PROXY=1 (pakai hop paling kanan X-Forwarded-For, mis. di belakang Cloudflare/nginx), MAXBODY (12582912)
+// 
+//  Hanya /webhook/whatsapp (GET/POST), /webhook/telegram (POST; rahasia header diperiksa Python), /health, /verify (GET) yang lewat; /admin/* tidak pernah terekspos.
 package main
 
 import (
@@ -66,7 +66,7 @@ func envInt(k string, d int) int {
 	return n
 }
 
-// token bucket (tanpa lonjakan 2x di batas jendela seperti jendela tetap) + larangan sementara
+//  token bucket (tanpa lonjakan 2x di batas jendela seperti jendela tetap) + larangan sementara
 func allow(ip string, perMin, burst float64) bool {
 	s := sh(ip)
 	s.mu.Lock()
@@ -96,7 +96,7 @@ func allow(ip string, perMin, burst float64) bool {
 	return true
 }
 
-// 5 tanda tangan salah dalam 5 menit -> IP dilarang 15 menit
+//  5 tanda tangan salah dalam 5 menit -> IP dilarang 15 menit
 func strike(ip string) {
 	s := sh(ip)
 	s.mu.Lock()
@@ -118,7 +118,7 @@ func strike(ip string) {
 	}
 }
 
-// cegah pemutaran ulang: isi body yang sama persis dalam 10 menit tidak diteruskan dua kali
+//  cegah pemutaran ulang: isi body yang sama persis dalam 10 menit tidak diteruskan dua kali
 var (
 	rmu  sync.Mutex
 	seen = map[[32]byte]time.Time{}

@@ -63,14 +63,14 @@ cek(barang()["belum_ditempatkan"] == 40, "sisa stok tercatat belum ditempatkan")
 cek(tolak("bin_taruh", lokasi="A1", kode=g, qty=41), "bin tidak bisa melebihi stok")
 cek(tolak("stok_pindah", "jual", dari="A1", ke="A2", kode=g, qty=1, alasan="x"), "peran tanpa akses gudang ditolak")
 
-# keluar tanpa menyebut bin: yang belum ditempatkan dulu, lalu bin
+#  keluar tanpa menyebut bin: yang belum ditempatkan dulu, lalu bin
 ok("adjust", grade=g, qty=-30, reason="keluar")
 cek(isi() == {"A1": (40, 0), "A2": (20, 0)}, "stok belum ditempatkan terpakai lebih dulu")
 ok("adjust", grade=g, qty=-15, reason="keluar")
 cek(isi() == {"A1": (35, 0), "A2": (20, 0)} and barang()["stok"] == 55, "kelebihan dipotong dari bin, bukan dibiarkan")
 selalu_benar()
 
-# pindah antar gudang dua langkah
+#  pindah antar gudang dua langkah
 ok("adjust", grade=g, qty=45, reason="masuk")
 r = ok("stok_pindah", "g1", dari="A1", ke="P1", kode=g, qty=10, alasan="isi ulang Penang")
 cek(r["status"] == "DIKIRIM" and barang()["dalam_perjalanan"] == 10, "antar gudang: dalam perjalanan")
@@ -87,7 +87,7 @@ cek(ok("stok_pindah", dari="A2", ke="A1", kode=g, qty=5, alasan="rapikan")["stat
 cek(isi() == {"A1": (30, 0), "A2": (15, 0), "P1": (10, 0)}, "isi bin setelah pindah")
 selalu_benar()
 
-# reservasi per bin pada sales order
+#  reservasi per bin pada sales order
 tempo = (date.fromisoformat(erp.today()) + timedelta(30)).isoformat()
 ok("harga_set", grade=g, harga=200, min_qty=1)
 ok("piutang_plafon", pelanggan="PT Maju", batas=10**6)
@@ -99,7 +99,7 @@ cek(isi()["A1"] == (30, 20) and v.available(erp.TENANT, g) == 80, "direservasi d
 cek(tolak("pick", lokasi="A1", kode=g, qty=11), "pick tidak boleh mengambil yang direservasi")
 cek(tolak("stok_pindah", dari="A1", ke="P1", kode=g, qty=11, alasan="x"), "pindah tidak boleh membawa reservasi")
 
-# keluar tanpa bin tidak boleh memakan reservasi bin
+#  keluar tanpa bin tidak boleh memakan reservasi bin
 ok("adjust", grade=g, qty=-70, reason="keluar besar")
 cek(isi().get("A1") == (20, 20) and barang()["stok"] == 30, "reservasi bin utuh saat stok lain keluar")
 cek(tolak("adjust", grade=g, qty=-11, reason="x"), "sisanya tidak cukup: ditolak")
@@ -116,14 +116,14 @@ selalu_benar()
 ok("so_batal", nomor=so, alasan="selesai uji")
 cek(all(r == 0 for _, r in isi().values()), "batal melepas reservasi bin")
 
-# serentak: dua pindah atas isi bin yang sama hanya satu yang lolos
+#  serentak: dua pindah atas isi bin yang sama hanya satu yang lolos
 ada = isi()["P1"][0]
 with ThreadPoolExecutor(2) as ex:
     hasil = list(ex.map(lambda _: erp.dispatch("stok_pindah", {"dari": "P1", "ke": "A1", "kode": g, "qty": ada, "alasan": "balap"}, tok["bos"])[0], range(2)))
 cek(sorted(hasil) == [200, 400], "pindah serentak tidak bisa mengambil dua kali")
 selalu_benar()
 
-# data lama yang sudah melenceng dirapikan sekali
+#  data lama yang sudah melenceng dirapikan sekali
 v.sql("UPDATE wms_bins SET qty=qty+1000 WHERE tenant_id=%s AND lokasi='A1' AND kode=%s", (erp.TENANT, g))
 gudang.rapikan()
 selalu_benar()

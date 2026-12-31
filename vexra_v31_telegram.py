@@ -93,7 +93,7 @@ def pecah(teks: str, maks: int = BATAS_TEKS) -> List[str]:
     return out
 
 
-# ---- masuk: update Telegram -> pesan berbentuk WhatsApp ----
+#  ---- masuk: update Telegram -> pesan berbentuk WhatsApp ----
 def _perintah(t: str) -> str:
     """'/net@NamaBot x' -> '/net x'; '/start' -> 'hai' (tombol Mulai di Telegram)."""
     if not t.startswith("/"):
@@ -166,7 +166,7 @@ def ke_pesan(update: Dict[str, Any]) -> Optional[Tuple[Dict[str, Any], str, str]
     return m, nama, ""
 
 
-# ---- keluar: badan pesan berbentuk WhatsApp -> panggilan Bot API ----
+#  ---- keluar: badan pesan berbentuk WhatsApp -> panggilan Bot API ----
 async def panggil(metode: str, data: Optional[dict] = None, files: Optional[dict] = None) -> Tuple[int, dict]:
     import httpx
 

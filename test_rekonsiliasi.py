@@ -35,7 +35,7 @@ def ok(aksi, **data):
     return r["result"]
 
 
-# saldo menurun ganda: seluruh bulan tepat = biaya - residu, tahun pertama 2/5 = 40%
+#  saldo menurun ganda: seluruh bulan tepat = biaya - residu, tahun pertama 2/5 = 40%
 for biaya, residu, umur in ((1_000_000, 100_000, 60), (999_999, 0, 36), (500_00, 400_00, 24), (7, 0, 12)):
     for m in ("GL", "SMG"):
         x = [aset.susut_bulan(m, biaya, residu, umur, k) for k in range(1, umur + 1)]

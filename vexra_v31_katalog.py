@@ -20,7 +20,7 @@ def _pohon(berkas: str) -> ast.Module:
         return ast.parse(f.read())
 
 
-# Aksi sesi dan keamanan punya alur sendiri di layar, jadi bukan formulir modul.
+#  Aksi sesi dan keamanan punya alur sendiri di layar, jadi bukan formulir modul.
 MESIN = {"saya", "katalog", "logout", "mfa_enroll", "mfa_confirm", "passkey_options", "passkey_register", "agen_ajukan"}
 
 
@@ -119,7 +119,7 @@ def isian(fn, _lihat=None) -> list:
     hasil = _baca(fn, fn.__code__.co_varnames[0], {}, lihat) if fn.__code__.co_argcount else []
     for sel in fn.__closure__ or ():
         isi = sel.cell_contents
-        # hanya penangan yang dilapisi (d, u); pembantu seperti staf(u) tidak membaca isian
+        #  hanya penangan yang dilapisi (d, u); pembantu seperti staf(u) tidak membaca isian
         if inspect.isfunction(isi) and isi.__code__.co_argcount == 2 and isi.__code__.co_varnames[1] == "u":
             hasil += isian(isi, lihat)
     return list(dict.fromkeys(hasil))

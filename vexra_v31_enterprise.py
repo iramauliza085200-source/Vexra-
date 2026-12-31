@@ -49,7 +49,7 @@ CREATE TABLE IF NOT EXISTS ent_feed(source TEXT PRIMARY KEY, as_of TEXT, n BIGIN
 """
 
 
-# MFA TOTP (RFC 6238)
+#  MFA TOTP (RFC 6238)
 def totp(secret_b32: str, step: int, digits: int = 6) -> str:
     key = base64.b32decode(secret_b32 + "=" * (-len(secret_b32) % 8))
     h = hmac.new(key, struct.pack(">Q", step), hashlib.sha1).digest()
@@ -63,7 +63,7 @@ def _check_otp(name: str, secret: str, otp: str, last: int) -> bool:
         if step > last and hmac.compare_digest(
             totp(secret, step).encode(), str(otp).strip().encode()
         ):
-            # klaim atomik: satu kode hanya bisa dipakai sekali
+            #  klaim atomik: satu kode hanya bisa dipakai sekali
             return (
                 v.sql(
                     "UPDATE ent_mfa SET last_step=%s WHERE name=%s AND last_step<%s",
@@ -92,7 +92,7 @@ def a_mfa_confirm(d, u):
     if not r or not _check_otp(u["name"], buka(r["secret"]), d.get("otp", ""), r["last_step"]):
         raise erp.Bad("kode salah atau belum daftar")
     v.sql("UPDATE ent_mfa SET active=1 WHERE name=%s", (u["name"],))
-    # sesi yang dibuat tanpa OTP ikut dicabut
+    #  sesi yang dibuat tanpa OTP ikut dicabut
     v.sql("DELETE FROM erp_tokens WHERE name=%s", (u["name"],))
     return "MFA aktif; silakan masuk ulang dengan kode OTP berikutnya"
 
@@ -130,7 +130,7 @@ def a_user_hapus(d, u):
     return "akses dicabut"
 
 
-# KURS & ENTITAS
+#  KURS & ENTITAS
 def cur_code(x) -> str:
     c = str(x or "").upper()
     if not re.fullmatch(r"[A-Z]{3}", c):
@@ -280,11 +280,11 @@ def consolidate(period: str) -> dict:
         if not neraca and not info:
             continue  # belum diakuisisi
         r = rate_of(e["currency"], end) if neraca else None
-        # aset & liabilitas: kurs penutup
+        #  aset & liabilitas: kurs penutup
         for a, n in erp.balances(to=end, entity=e["code"]).items() if neraca else ():
             if erp.ACCOUNTS[a][1] in ("A", "L"):
                 total[a] += (D(n) * r).to_integral_value(ROUND_HALF_UP)
-        # IAS 21: pendapatan, beban, dan modal memakai kurs tanggal transaksi
+        #  IAS 21: pendapatan, beban, dan modal memakai kurs tanggal transaksi
         for x in erp.all_(
             "SELECT e.day d, l.account a, SUM(l.debit-l.credit) n FROM gl_lines l JOIN gl_entries e ON e.id=l.entry_id "
             "JOIN gl_entity t ON t.entry_id=e.id WHERE t.entity=%s AND e.day>%s AND e.day<=%s "
@@ -297,13 +297,13 @@ def consolidate(period: str) -> dict:
                 ).to_integral_value(ROUND_HALF_UP)
         if neraca:
             units.append({"entitas": e["code"], "mata_uang": e["currency"], "kurs": str(r)})
-    # piutang (debit +) + hutang (kredit -) harus 0
+    #  piutang (debit +) + hutang (kredit -) harus 0
     ic_gap = total["1300"] + total["2300"]
     total["1300"] = total["2300"] = D(0)
     grup.rapikan(total)
     rounding = -sum(total.values()) - ic_gap
     rows = [[a, erp.ACCOUNTS[a][0], float(n / 100)] for a, n in total.items() if n]
-    # IAS 21 par. 45: selisih kurs pos moneter antar-entitas TIDAK boleh ikut tereliminasi; tanpa baris ini neraca tidak seimbang
+    #  IAS 21 par. 45: selisih kurs pos moneter antar-entitas TIDAK boleh ikut tereliminasi; tanpa baris ini neraca tidak seimbang
     if ic_gap:
         rows.append(["3910", "Selisih kurs antar-entitas (IAS 21.45)", float(ic_gap / 100)])
     if rounding:
@@ -320,7 +320,7 @@ def consolidate(period: str) -> dict:
     }
 
 
-# TUTUP BUKU, JURNAL BALIK, NERACA SALDO
+#  TUTUP BUKU, JURNAL BALIK, NERACA SALDO
 def close_period(period: str, by: str) -> str:
     month_end(period)
     if period >= v.period():
@@ -381,7 +381,7 @@ def a_journals(d, u):
     )
 
 
-# MAKER-CHECKER
+#  MAKER-CHECKER
 def limit_sen() -> int:
     return int(D(os.getenv("ERP_APPROVAL_LIMIT", "10000")) * 100)
 
@@ -410,7 +410,7 @@ def _amount(action: str, d: dict) -> int:
     if action == "po_receive" and str(d.get("pay_now", "")).lower() in ("1", "ya", "true"):
         return _po_total(d.get("id"))
     if action == "adjust":
-        # nilai persediaan yang ditambah atau dihapus, pada harga pokok rata-rata
+        #  nilai persediaan yang ditambah atau dihapus, pada harga pokok rata-rata
         return round(abs(erp.whole(d.get("qty"), -100000, 100000)) * erp.hpp(erp.grade_of(d.get("grade")), str(d.get("cabang") or "").strip().upper(), str(d.get("lokasi") or "").strip()))
     return 0
 
@@ -440,7 +440,7 @@ def a_approvals(d, u):
 
 def a_approve(d, u):
     aid, yes = erp.whole(d.get("id")), str(d.get("approve", "1")).lower() in ("1", "ya", "true")
-    # keputusan + eksekusi: dua-duanya jadi atau batal
+    #  keputusan + eksekusi: dua-duanya jadi atau batal
     with v.tx():
         r = v.sql(
             "SELECT * FROM ent_approvals WHERE id=%s AND status='PENDING' FOR UPDATE", (aid,)
@@ -477,7 +477,7 @@ def a_simulasi(d, u):
     return erp.simulasikan(lambda: _eksekusi(r, maker))
 
 
-# INDEKS NAMA SANKSI
+#  INDEKS NAMA SANKSI
 class WatchIndex:
     """Menyaring puluhan ribu nama tanpa membandingkan semuanya. Kandidat = berbagi awalan/akhiran 3 huruf per kata."""
 
@@ -515,7 +515,7 @@ class WatchIndex:
         return best, bs
 
 
-# DAFTAR SANKSI RESMI
+#  DAFTAR SANKSI RESMI
 SOURCES = {  # sumber: (url, jumlah nama minimum yang masuk akal)
     "ofac_sdn": (
         "https://sanctionslistservice.ofac.treas.gov/api/PublicationPreview/exports/SDN.CSV",
@@ -604,7 +604,7 @@ def feed_sync(fetch=http_get) -> dict:
             names = sorted(set(PARSERS[src](fetch(url))))
             old = v.sql("SELECT n FROM ent_feed WHERE source=%s", (src,)).fetchone()
             floor = max(minimum, int(old[0] * 0.8) if old else 0)
-            # unduhan terpotong / format berubah: pertahankan yang lama
+            #  unduhan terpotong / format berubah: pertahankan yang lama
             if len(names) < floor:
                 raise ValueError(f"hanya {len(names)} nama, minimum {floor}")
             v.sql(
@@ -620,13 +620,13 @@ def feed_sync(fetch=http_get) -> dict:
 
 
 def fx_sync(fetch=http_get) -> int:
-    # sumber resmi Bank Negara Malaysia lewat Frankfurter v2: 1 MYR = rate unit asing
+    #  sumber resmi Bank Negara Malaysia lewat Frankfurter v2: 1 MYR = rate unit asing
     if BASE == "MYR":
-        # riwayat untuk volatilitas
+        #  riwayat untuk volatilitas
         url = f"https://api.frankfurter.dev/v2/rates?base=MYR&from={(hari_ini() - timedelta(days=90)).isoformat()}"
         bnm = json.loads(fetch(url + "&providers=BNM"))
         resmi = {x["quote"] for x in bnm}
-        # satu sumber per mata uang: tidak dicampur
+        #  satu sumber per mata uang: tidak dicampur
         pakai = [(x, "frankfurter:BNM") for x in bnm]
         pakai += [
             (x, "frankfurter:gabungan") for x in json.loads(fetch(url)) if x["quote"] not in resmi
@@ -637,7 +637,7 @@ def fx_sync(fetch=http_get) -> int:
         rows = [(data["date"], c, x, "frankfurter") for c, x in data["rates"].items()]
     if not rows:
         raise erp.Bad("sumber kurs kosong")
-    # dibalik: nilai 1 unit asing dalam dasar
+    #  dibalik: nilai 1 unit asing dalam dasar
     for day, c, per_base, src in rows:
         rate_set(erp.day_of(day), c, (D(1) / D(str(per_base))).quantize(D("0.0000000001")), src)
     return len(rows)
@@ -666,7 +666,7 @@ def a_feed_sync(d, u):
     return out
 
 
-# RADAR TENDER (vexra_global.saring; status dihitung ulang tiap dibuka)
+#  RADAR TENDER (vexra_global.saring; status dihitung ulang tiap dibuka)
 def _vol(cur: str, day: str):
     from vexra_global import vol_fx
 
@@ -756,7 +756,7 @@ def a_legal_set(d, u):
     return "legalitas impor dicatat"
 
 
-# PASANG
+#  PASANG
 def _screen(name: str):
     return nx.screen_party(name, nx.NEXUS.policy, hari_ini())
 
@@ -827,7 +827,7 @@ def attach(growth, nexus) -> None:
     grup.pasang(erp, v, rate_of, entity)
     ias29.pasang()
     erp.kait_aksi("periksa", "batas_nilai", GUARDED, periksa_batas)
-    # unduhan besar jalan di thread: server tetap melayani
+    #  unduhan besar jalan di thread: server tetap melayani
     erp.API.pop("feed_sync")
 
     async def sync_now(d, u):
@@ -860,19 +860,19 @@ def attach(growth, nexus) -> None:
             checks["database"] = False
         checks["nexus"] = "nexus" in g.TERPASANG
         ok = all(checks.values())
-        # informasi: basi = autopilot ditahan, server tetap sehat
+        #  informasi: basi = autopilot ditahan, server tetap sehat
         checks["kebijakan_segar"] = nx.NEXUS.policy.fresh()
         return JSONResponse(checks, status_code=200 if ok else 503)
 
     g.TERPASANG.add("enterprise")
 
 
-# SELF-TEST
+#  SELF-TEST
 def _selftest() -> None:
     import vexra_v31_growth as growth
     import vexra_v31_nexus as nexus
 
-    # modul yang benar-benar dipasang (bukan salinan __main__)
+    #  modul yang benar-benar dipasang (bukan salinan __main__)
     import vexra_v31_enterprise as me
 
     me._tests(growth, nexus)
@@ -905,7 +905,7 @@ def _tests(growth, nexus) -> None:
         c, b = erp.dispatch(a, d or {}, t or T)
         return c, b.get("result", b.get("error"))
 
-    # RFC 6238 vektor SHA1 (T=59 -> 94287082)
+    #  RFC 6238 vektor SHA1 (T=59 -> 94287082)
     ok(
         totp(base64.b32encode(b"12345678901234567890").decode(), 59 // 30, 8) == "94287082",
         "TOTP sesuai vektor RFC 6238",
@@ -996,7 +996,7 @@ def _tests(growth, nexus) -> None:
         "buku utama tidak tercampur entitas lain",
     )
 
-    # daftar sanksi dari data buatan, format meniru berkas resmi
+    #  daftar sanksi dari data buatan, format meniru berkas resmi
     saved = dict(SOURCES)
     for k, (u_, _) in saved.items():
         SOURCES[k] = (u_, 1)

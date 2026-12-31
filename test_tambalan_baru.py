@@ -33,7 +33,7 @@ def ok(c, m):
     return print("PASS", m) if c else (_ for _ in ()).throw(AssertionError(m))
 
 
-# 1. room(): katalog kosong tidak KeyError (kedua lapisan)
+#  1. room(): katalog kosong tidak KeyError (kedua lapisan)
 asli = dict(v.GRADES)
 v.GRADES.clear()
 try:
@@ -42,7 +42,7 @@ finally:
     v.GRADES.update(asli)
 ok(v.room(v.Sess(buyer_id="x", tenant_id="t")) >= 0.0, "room() normal tetap jalan")
 
-# 2. cust(): bentrok kode rujukan tidak menghilangkan baris pelanggan
+#  2. cust(): bentrok kode rujukan tidak menghilangkan baris pelanggan
 v.cust("t", "lama")
 import hashlib
 
@@ -59,7 +59,7 @@ ok(
 ok(v.cust("t", "baru")["ref_code"] == r["ref_code"], "cust(): panggilan kedua stabil")
 ok(v.cust("t", "baru", "Lain")["name"] == "Budi", "cust(): nama tidak ditimpa")
 
-# 3. load(): sesi rusak -> takeover manual, nomor order lanjut dari invois
+#  3. load(): sesi rusak -> takeover manual, nomor order lanjut dari invois
 s = v.Sess(buyer_id="9", tenant_id="t")
 v.cust("t", "9")
 s.is_new_buyer = False
@@ -78,7 +78,7 @@ y = v.load("t", "77")
 ok(y.human_takeover and y.seq == 1 and y.is_new_buyer, "sesi rusak tanpa invois: takeover, seq 1")
 ok(v.load("t", "belum-ada").human_takeover is False, "sesi tidak ada: normal")
 
-# 4. restock: kunci per pesan WA, putar ulang tidak menggandakan stok maupun jurnal
+#  4. restock: kunci per pesan WA, putar ulang tidak menggandakan stok maupun jurnal
 T = erp.TENANT
 q0, h0 = v.stock_of(T, "A"), erp.balances()["2000"]
 v.EVENT.set("wamid.1")
@@ -100,7 +100,7 @@ ok(
     "tanpa event: perilaku lama, buku tetap seimbang",
 )
 
-# 5. pesan WA tertunda diputar ulang; hapus setelah selesai; menyerah setelah 3 kali
+#  5. pesan WA tertunda diputar ulang; hapus setelah selesai; menyerah setelah 3 kali
 dapat = []
 
 
@@ -163,7 +163,7 @@ ok(
     "w-gagal" not in ids(),
     "handle gagal tidak membiarkan baris menggantung (tidak diulang tanpa akhir)",
 )
-# putaran serentak tidak memutar ulang pesan yang sedang jalan
+#  putaran serentak tidak memutar ulang pesan yang sedang jalan
 mulai = asyncio.Event()
 selesai = asyncio.Event()
 n = []
@@ -190,18 +190,18 @@ finally:
     v.handle = asli_handle
 ok(n == ["w-lambat"], "pesan yang sedang diproses tidak diputar ulang (sewa di database)")
 
-# 6. /backup: sandi tidak ada di argumen/lingkungan DATABASE_URL, berkas jadi, tidak memblokir event loop
+#  6. /backup: sandi tidak ada di argumen/lingkungan DATABASE_URL, berkas jadi, tidak memblokir event loop
 if shutil.which("pg_dump"):
     ditangkap = {}
     asli_run = subprocess.run
     from psycopg.conninfo import conninfo_to_dict
 
-    # URL yang benar-benar dipakai backup
+    #  URL yang benar-benar dipakai backup
     var = "BACKUP_DATABASE_URL" if os.environ.get("BACKUP_DATABASE_URL") else "DATABASE_URL"
     asal = os.environ[var]
     sandi = conninfo_to_dict(asal).get("password", "")
 
-    # catat apa yang dikirim aplikasi, lalu jalankan dengan sandi asli supaya server bersandi juga lulus
+    #  catat apa yang dikirim aplikasi, lalu jalankan dengan sandi asli supaya server bersandi juga lulus
     def tangkap(a, **k):
         ditangkap.update(a=a, env=k.get("env"))
         return asli_run(a, **{**k, "env": dict(k["env"], PGPASSWORD=sandi)})
@@ -234,7 +234,7 @@ if shutil.which("pg_dump"):
 else:
     print("LEWATI backup: pg_dump tidak ada")
 
-# 7. /catalog/132 hanya untuk admin
+#  7. /catalog/132 hanya untuk admin
 from fastapi import HTTPException
 
 v.DEV, v.ADMIN_KEY = False, "k" * 32
@@ -249,7 +249,7 @@ try:
 finally:
     v.DEV = True
 
-# 8. batas laju: webhook punya ember longgar sendiri, rute lain tetap ketat
+#  8. batas laju: webhook punya ember longgar sendiri, rute lain tetap ketat
 import vexra_v31 as V31
 
 

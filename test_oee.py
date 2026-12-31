@@ -39,7 +39,7 @@ x = api("oee_ringkas")[1]["result"][0]
 cek(x["oee_pct"] == 71.2 and x["rugi_total"] == 138.0 and x["serang_dulu"] == "henti", f"ringkas {x}")
 cek(x["peluang_gangguan_shift_depan_pct"] is None, "data sedikit: tidak meramal")
 
-# batas hari: 18.00 UTC sudah hari berikutnya di Malaysia
+#  batas hari: 18.00 UTC sudah hari berikutnya di Malaysia
 import vexra_v31_base as v
 
 cek(v.tanggal_lokal("2026-12-24T18:00:00+00:00").isoformat() == "2026-12-25", "UTC ke tanggal MYT")

@@ -22,7 +22,7 @@ for n in S.SUPLAI:
     hasil = S.jalankan_dari_data(n, S.Data(erp, v))
     assert all(h["status"] == "DATA_KURANG" for h in hasil), (n, hasil)
 
-# data sintetis khusus pengujian
+#  data sintetis khusus pengujian
 acak = random.Random(7)
 hari_ini = date.fromisoformat(erp.today())
 kurs = {"USD": 4.4, "SGD": 3.3, "EUR": 4.8}

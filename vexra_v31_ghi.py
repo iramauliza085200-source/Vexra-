@@ -231,7 +231,7 @@ def anggaran_ai(c, p):
             "panggilan": int(positif(p["batas_panggilan"])),
         }
         c.s.put("sistem", "batas_ai", batas)
-    # permintaan hanya boleh memperketat
+    #  permintaan hanya boleh memperketat
     maks_t = min(batas["token"], int(p.get("batas_token", batas["token"])))
     maks_n = min(batas["panggilan"], int(p.get("batas_panggilan", batas["panggilan"])))
     t, n = (
@@ -424,7 +424,7 @@ def matriks_otorisasi(c, p):
     elif D(v["nilai"]) != D(U(p["nilai"])):
         return {"status": "NILAI_BERUBAH_AJUKAN_BARU"}
     nama = {ADMIN: "ADMIN", MANAGER: "MANAGER", OWNER: "OWNER"}[v["butuh"]]
-    # risiko naik = syarat ikut naik
+    #  risiko naik = syarat ikut naik
     v["butuh"] = max(v["butuh"], tingkat(p["nilai"], p["risiko"]))
     if v["oleh"] is None and LEVEL[c.role] >= v["butuh"] and c.actor != v.get("pengaju"):
         v["oleh"] = c.actor
@@ -530,7 +530,7 @@ def cadangan(c, p):
         for ns in RUANG_CADANG
     )
     folder, berkas = os.environ.get("VEXRA_BACKUP_DIR"), None
-    # simpan sungguhan: tulis atomik, baca ulang, cocokkan tanda
+    #  simpan sungguhan: tulis atomik, baca ulang, cocokkan tanda
     if cocok and folder:
         os.makedirs(folder, exist_ok=True)
         berkas = os.path.join(folder, f"vexra-{int(c.now)}-{tanda[:12]}.json")

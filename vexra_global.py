@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
-# vexra_global.py - MULTI MATA UANG + RADAR TENDER EKSPOR 50 NEGARA (semua bahasa). Tambahan: kode asli VEXRA TIDAK diubah.
-# Pakai: rate_of = fungsi rate_of(currency, day) milik modul ENT VEXRA (tidak pernah menebak; kurs tak ada = ditolak).
+#  vexra_global.py - MULTI MATA UANG + RADAR TENDER EKSPOR 50 NEGARA (semua bahasa). Tambahan: kode asli VEXRA TIDAK diubah.
+#  Pakai: rate_of = fungsi rate_of(currency, day) milik modul ENT VEXRA (tidak pernah menebak; kurs tak ada = ditolak).
 from decimal import Decimal as D, ROUND_HALF_UP
 import math
 import re
 
-# 50 NEGARA: iso3 | nama | mata uang | bahasa (resmi nasional + penutur besar)
+#  50 NEGARA: iso3 | nama | mata uang | bahasa (resmi nasional + penutur besar)
 NEGARA = {
     k: (v[0], v[1], v[2], v[3].split())
     for k, v in {
@@ -66,8 +66,8 @@ NEGARA = {
         "UG": ("UGA", "Uganda", "UGX", "en sw"),
     }.items()
 }
-# KAMUS: bahasa | kata "tender" | produk "pakaian bekas" | keyakinan h=tinggi m=sedang l=rendah x=pinjam bahasa lain
-# CATATAN: istilah BELUM diverifikasi penutur asli. Verifikasi dulu sebelum dipakai membeli.
+#  KAMUS: bahasa | kata "tender" | produk "pakaian bekas" | keyakinan h=tinggi m=sedang l=rendah x=pinjam bahasa lain
+#  CATATAN: istilah BELUM diverifikasi penutur asli. Verifikasi dulu sebelum dipakai membeli.
 _K = """id|tender|pakaian bekas|h
 jv|tender|sandhangan bekas|m
 su|tender|baju bekas|m
@@ -142,7 +142,7 @@ for b, e in KAMUS.items():
 _RANK = {"h": 3, "m": 2, "l": 1, "x": 0}
 
 
-# untuk env VEXRA_KEYWORDS (daftar dipisah koma, tanpa koma di dalam istilah)
+#  untuk env VEXRA_KEYWORDS (daftar dipisah koma, tanpa koma di dalam istilah)
 def kata_kunci(negara=None, min_conf="m"):
     out = []
     for n in negara or NEGARA:
@@ -162,14 +162,14 @@ EXCLUDE_LOKAL = {
     "nl": ["inzameling", "recycling"],
     "id": ["pengumpulan", "pembuangan"],
 }
-# PORTAL (nama saja; ADAPTER hanya yang benar-benar ada di VEXRA hari ini)
-# 11 dari 50
+#  PORTAL (nama saja; ADAPTER hanya yang benar-benar ada di VEXRA hari ini)
+#  11 dari 50
 ADAPTER_ADA = {
     **{c: "TED (EU)" for c in "DE FR IT ES NL PL SE RO GR".split()},
     "GB": "Contracts Finder (OCDS)",
     "US": "SAM.gov (butuh SAM_API_KEY)",
 }
-# MULTI MATA UANG (ISO 4217; ROUND_HALF_UP sama dgn VEXRA)
+#  MULTI MATA UANG (ISO 4217; ROUND_HALF_UP sama dgn VEXRA)
 EXP0 = {"JPY", "KRW", "VND", "CLP", "ISK", "UGX", "PYG", "XAF", "XOF"}
 EXP3 = {"KWD", "OMR", "BHD", "JOD", "TND", "LYD", "IQD"}
 
@@ -182,7 +182,7 @@ def kuant(x, c):
     return D(str(x)).quantize(D(1).scaleb(-eksp(c)), ROUND_HALF_UP)
 
 
-# rate_of(cur,day)=nilai 1 unit cur dalam basis; tak ada = raise (tidak menebak)
+#  rate_of(cur,day)=nilai 1 unit cur dalam basis; tak ada = raise (tidak menebak)
 def ke_basis(jumlah, cur, day, basis, rate_of):
     return (
         kuant(jumlah, basis)
@@ -199,7 +199,7 @@ def silang(jumlah, a, b, day, basis, rate_of):  # a -> b lewat basis
     return kuant(D(str(jumlah)) * ra / rb, b)
 
 
-# JALANKAN DI SALINAN/STAGING DULU; baris lama dianggap berbasis `basis`
+#  JALANKAN DI SALINAN/STAGING DULU; baris lama dianggap berbasis `basis`
 def migrasi_sql(basis):
     return (
         "ALTER TABLE invoices ADD COLUMN IF NOT EXISTS currency TEXT NOT NULL DEFAULT '%s';\n"
@@ -209,7 +209,7 @@ def migrasi_sql(basis):
     ) % basis
 
 
-# rows: {currency, amount, due, tipe: piutang|utang}; mata uang basis = tanpa risiko kurs
+#  rows: {currency, amount, due, tipe: piutang|utang}; mata uang basis = tanpa risiko kurs
 def eksposur(rows, basis, day, rate_of):
     net, due = {}, {}
     for r in rows:
@@ -229,13 +229,13 @@ def eksposur(rows, basis, day, rate_of):
     }
 
 
-# eksposur masuk Pusaka agar modul hedging membaca satu sumber
+#  eksposur masuk Pusaka agar modul hedging membaca satu sumber
 def ke_pusaka(P, ek) -> None:
     for c, v in ek.items():
         P.set("EXPO_" + c, float(v["net_basis"]))
 
 
-# simpangan baku log-return harian dari ent_fx NYATA (urut lama->baru)
+#  simpangan baku log-return harian dari ent_fx NYATA (urut lama->baru)
 def vol_fx(rates):
     r = [
         math.log(float(b) / float(a))
@@ -248,7 +248,7 @@ def vol_fx(rates):
     return math.sqrt(sum((x - m) ** 2 for x in r) / (len(r) - 1))
 
 
-# RADAR: gerbang keras -> aritmetika laba -> bobot dari hasil NYATA
+#  RADAR: gerbang keras -> aritmetika laba -> bobot dari hasil NYATA
 def _norm(s):
     return re.sub(r"[^a-z0-9]", "", str(s).lower())
 
@@ -274,7 +274,7 @@ def saring(t, day, basis, rate_of, vol, sanksi=(), legal=None, hari_bayar=60, z=
         return ("GUGUR", "RUGI_SETELAH_KURS", None)
     f = {"laba": laba, "buf": buf, "laba_pct": float(laba / nb), "nilai_basis": nb}
     if not (legal or {}).get(t["tujuan"]):
-        # pakaian bekas: banyak negara membatasi/melarang
+        #  pakaian bekas: banyak negara membatasi/melarang
         return ("TAHAN", "LEGAL_IMPOR_BELUM_DIVERIFIKASI", f)
     return ("LOLOS", None, f)
 
@@ -288,7 +288,7 @@ def _corr(x, y):
     return sxy / math.sqrt(sxx * syy) if sxx > 0 and syy > 0 else 0.0
 
 
-# riwayat: [(fitur{nama:float}, hasil float)] dari tender yang SUDAH selesai
+#  riwayat: [(fitur{nama:float}, hasil float)] dari tender yang SUDAH selesai
 def bobot_fitur(riwayat, min_n=30, z=2.0):
     if len(riwayat) < min_n:
         return {}, {}
@@ -305,7 +305,7 @@ def bobot_fitur(riwayat, min_n=30, z=2.0):
     return ({k: v / s for k, v in W.items()} if s > 0 else {}), S
 
 
-# tanpa bobot terbukti: urut laba (aritmetika), bukan tebakan
+#  tanpa bobot terbukti: urut laba (aritmetika), bukan tebakan
 def urutkan(lolos, W, S):
     if not W:
         return sorted(lolos, key=lambda x: -x[2]["laba"])

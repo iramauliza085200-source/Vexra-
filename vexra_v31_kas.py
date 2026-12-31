@@ -36,11 +36,11 @@ import vexra_v31_base as v
 import vexra_v31_migrasi as migrasi
 
 PAKSA = "TETAP AMBIL"
-# kode akun buku besar tunggal (vexra_v31_base.ACCOUNTS)
+#  kode akun buku besar tunggal (vexra_v31_base.ACCOUNTS)
 BANK, LACI, BIAYA, PRIVE, SELISIH = "1000", "1050", "5210", "3200", "5910"
 
-# kata kunci -> kategori; urutan = prioritas (kata kerja perbaikan mengalahkan kata benda: "servis lori" = PERBAIKAN).
-# Hanya kata utuh, supaya "pending" tidak terbaca "pen".
+#  kata kunci -> kategori; urutan = prioritas (kata kerja perbaikan mengalahkan kata benda: "servis lori" = PERBAIKAN).
+#  Hanya kata utuh, supaya "pending" tidak terbaca "pen".
 KATEGORI = (
     ("PERBAIKAN", {"servis", "service", "repair", "baiki", "perbaikan", "bateri", "battery"}),
     ("PERLENGKAPAN", {"lakban", "plastik", "kertas", "tali", "pen", "label", "kardus", "box", "tape", "staples"}),
@@ -59,7 +59,7 @@ SQL_TABEL = (
 )
 
 
-# ---------- fungsi murni ----------
+#  ---------- fungsi murni ----------
 def baca_sen(teks) -> int:
     """'12', 'RM12.50', '12,50' -> sen. Menolak lebih dari 2 desimal, nol, negatif, dan di atas MAKS_NILAI."""
     t = str(teks).strip().lower().removeprefix("rm").strip()
@@ -147,7 +147,7 @@ def tafsir_bebas(kalimat: str):
     return None
 
 
-# ---------- basis data ----------
+#  ---------- basis data ----------
 def saldo_laci(t: str, cabang: str | None = None) -> int:
     """cabang None = seluruh perusahaan; "" = laci pusat."""
     if t != v.TENANT:
@@ -274,7 +274,7 @@ def laporan(t: str) -> str:
     return "\n".join(baris)
 
 
-# ---------- perintah ----------
+#  ---------- perintah ----------
 def jawab(t: str, p: list) -> str:
     """p = token setelah '/kas'. Fungsi tunggal untuk perintah slash dan kalimat bebas."""
     if not p:

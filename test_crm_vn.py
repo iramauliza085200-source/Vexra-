@@ -74,10 +74,10 @@ async def tunggu() -> None:
 
 
 async def utama() -> None:
-    # 1 tenant: nomor toko ini = TENANT (sama dengan Telegram dan ERP); nomor lain tetap sendiri
+    #  1 tenant: nomor toko ini = TENANT (sama dengan Telegram dan ERP); nomor lain tetap sendiri
     cek(v.TENANT == "HQ" and v.tenant_wa("PN1") == "HQ" and v.tenant_wa("PN9") == "PN9", "tenant WA = tenant ERP")
 
-    # 2 pesan masuk tercatat sekali, walau webhook diulang
+    #  2 pesan masuk tercatat sekali, walau webhook diulang
     aman, v.safe_handle = v.safe_handle, (lambda *a: asyncio.sleep(0))
     m = {"id": "wamid.in1" + U, "from": A, "type": "text", "text": {"body": "hai kain A ada?"}}
     await v.terima(T, m, "Ali")
@@ -90,7 +90,7 @@ async def utama() -> None:
     cek(baris("tg_77" + U)[0]["channel"] == "telegram", "kanal Telegram dikenali")
     cek(not v.catat_pesan(T, "60999", "IN", "text", "/stock"), "pesan admin tidak masuk CRM")
 
-    # 3 pesan keluar + status kirim
+    #  3 pesan keluar + status kirim
     n = [0]
 
     def handler(req: httpx.Request) -> httpx.Response:
@@ -130,11 +130,11 @@ async def utama() -> None:
         TG.kirim = asli_kirim
     cek(baris("tg_77" + U, "OUT")[0]["status"] == "TERKIRIM", "keluar Telegram tercatat")
 
-    # 4 Telegram: file_id VN tidak lagi dibuang
+    #  4 Telegram: file_id VN tidak lagi dibuang
     up = {"update_id": 9, "message": {"chat": {"id": 77, "type": "private"}, "from": {"id": 77, "first_name": "T"}, "voice": {"file_id": "FID1", "duration": 3}}}
     cek(TG.ke_pesan(up)[0]["audio"] == {"id": "tgf:FID1"}, "VN Telegram membawa file_id")
 
-    # 5 VN tanpa STT: tidak dibuang, jadi tugas staf
+    #  5 VN tanpa STT: tidak dibuang, jadi tugas staf
     kabar.clear()
     mv = {"id": "wamid.vn1" + U, "from": Bp, "type": "audio", "audio": {"id": "mid1"}}
     await v.terima(T, mv, "Budi")
@@ -142,7 +142,7 @@ async def utama() -> None:
     cek(len(tugas(Bp, "vn")) == 1 and any("Voice note" in t for to, t in kabar if to == Bp), "VN tanpa STT -> tugas staf + pembeli diberi tahu")
     cek(baris(Bp, "IN")[0]["text"] == "[voice note]", "VN tercatat di riwayat")
 
-    # 6 VN dengan STT: teks masuk ke mesin yang sama dengan teks ketikan
+    #  6 VN dengan STT: teks masuk ke mesin yang sama dengan teks ketikan
     os.environ.update(STT_URL="https://stt.example/v1/audio/transcriptions", STT_KEY="k")
     dapat = []
 
@@ -166,7 +166,7 @@ async def utama() -> None:
         r = baris(Cp, "IN")[0]
         cek(r["kind"] == "vn" and r["text"] == "[VN] harga kain A berapa", "CRM menyimpan transkripsi")
 
-        # 7 admin tidak bisa menjalankan perintah lewat VN
+        #  7 admin tidak bisa menjalankan perintah lewat VN
         panggil_admin = []
 
         async def admin_palsu(*a):
@@ -186,7 +186,7 @@ async def utama() -> None:
         v.admin_cmd = a0
         cek(not panggil_admin, "perintah admin tidak berjalan dari transkripsi suara")
 
-        # 8 STT gagal: tugas staf, tidak ada teks palsu
+        #  8 STT gagal: tugas staf, tidak ada teks palsu
         async def stt_rusak(data, mime):
             raise ValueError("STT ditolak 500")
 
@@ -200,7 +200,7 @@ async def utama() -> None:
         os.environ.pop("STT_URL"), os.environ.pop("STT_KEY")
     cek(SUARA.bersihkan("a\x00b\x1f  c") == "a b c" and not SUARA.aktif(), "pembersih transkripsi dan STT mati tanpa env")
 
-    # 9 surat mati: handle yang gagal menjadi tugas
+    #  9 surat mati: handle yang gagal menjadi tugas
     async def rusak(*a):
         raise RuntimeError("db terkunci")
 
@@ -212,7 +212,7 @@ async def utama() -> None:
         v.handle = h0
     cek(len(tugas("6015" + U, "gagal_proses")) == 1, "pesan gagal diproses = tugas staf")
 
-    # 10 aksi web
+    #  10 aksi web
     erp.user_set("bos" + U, "kata-sandi-bos-1", "owner")
     erp.user_set("hr" + U, "kata-sandi-hr-01", "hr")
     tok = lambda n, p: erp.dispatch("login", {"name": n, "password": p}, "")[1]["token"]  # noqa: E731

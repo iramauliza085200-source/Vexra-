@@ -18,7 +18,7 @@ import vexra_v31_portal as portal
 from vexra_v31_rahasia import buka, kunci_aktif, sandi
 from vexra_v31_setelan import RAHASIA
 
-# (tabel, kolom identitas, kolom tersandi). Kolom sandi baru WAJIB didaftarkan di sini.
+#  (tabel, kolom identitas, kolom tersandi). Kolom sandi baru WAJIB didaftarkan di sini.
 KOLOM = [
     ("pii_kunci", ("tenant_id", "subjek"), "kunci"),
     ("ent_bank_accounts", ("id",), "nomor"),

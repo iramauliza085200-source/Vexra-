@@ -41,7 +41,7 @@ P.daftarkan_sumber(
     ],
 )
 IND = {"impor": "NE.IMP.GNFS.CD", "inflasi": "FP.CPI.TOTL.ZG", "tumbuh": "NY.GDP.MKTP.KD.ZG"}
-# hari, DP, biaya
+#  hari, DP, biaya
 TERMIN = {
     "TT_DIMUKA": (0, 1.0, 0),
     "LC": (45, 0, 0.015),
@@ -149,7 +149,7 @@ def peringkat_pasar(daftar, http=None):
     return sorted(hasil, key=lambda x: -x[1]), gagal
 
 
-# tersambung ke modul kompas_profit dipanggil langsung oleh modul itu: kirim {"deal": {...}} lewat API yang sama
+#  tersambung ke modul kompas_profit dipanggil langsung oleh modul itu: kirim {"deal": {...}} lewat API yang sama
 def kompas_deal(lanjut, c, p):
     if "deal" not in p:
         return lanjut(c, p)

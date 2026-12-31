@@ -37,7 +37,7 @@ assert urut in ([1, 1, 2, 2], [2, 2, 1, 1])
 assert [core.allow("rahasia") for _ in range(5)] == [True, True, True, False, False]
 print("LULUS state")
 
-# ujung ke ujung: dua pesan beruntun digabung dan diproses satu kali
+#  ujung ke ujung: dua pesan beruntun digabung dan diproses satu kali
 dapat = []
 
 

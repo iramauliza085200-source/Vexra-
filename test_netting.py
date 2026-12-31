@@ -19,7 +19,7 @@ def cek(c, m) -> None:
     print("PASS", m)
 
 
-# ---------- parser ----------
+#  ---------- parser ----------
 cek(N.baca_utang("A>B 100; B>C RM80.50") == [("A", "B", 10000), ("B", "C", 8050)], "parser membaca jumlah seperti /kas")
 for salah in ("", "A>A 10", "A>B", "A>B 0", "A>B 12.505", "A B 10", "A>B abc", ";".join(["A>B 1"] * 101)):
     try:
@@ -29,7 +29,7 @@ for salah in ("", "A>A 10", "A>B", "A>B 0", "A>B 12.505", "A B 10", "A>B abc", "
         pass
 cek(True, "baris cacat/dirinya sendiri/terlalu banyak ditolak")
 
-# ---------- contoh klasik ----------
+#  ---------- contoh klasik ----------
 r = N.rencana(N.baca_utang("A>B 100; B>C 100; C>A 100"))
 cek(r["net"] == {} and r["transfer"] == [], "segitiga sempurna saling menghapus: 0 pembayaran")
 r = N.rencana(N.baca_utang("A>B 50; B>C 30; A>C 20"))
@@ -37,7 +37,7 @@ cek(sorted(r["transfer"]) == [("A", "C", 7000)] or len(r["transfer"]) <= 2, "ran
 cek(r["net"] == {"A": -7000, "B": 2000, "C": 5000}, "posisi bersih benar")
 
 
-# ---------- oracle brute-force independen ----------
+#  ---------- oracle brute-force independen ----------
 def minimum_oracle(vals):
     n = len(vals)
 
@@ -82,13 +82,13 @@ for ronde in range(400):
     assert len(r["transfer"]) == minimum_oracle(list(r["net"].values())) if r["net"] else not r["transfer"], ("tidak minimum", utang)
 cek(True, "400 skenario acak: posisi terjaga dan jumlah transfer = minimum brute-force")
 
-# ---------- kasus besar: serakah ----------
+#  ---------- kasus besar: serakah ----------
 besar = [(f"P{i}", f"P{(i * 7 + 3) % 23}", (i + 1) * 100) for i in range(23) if i != (i * 7 + 3) % 23]
 rb = N.rencana(besar)
 cek(len(rb["net"]) > N.MAKS_EXACT and not rb["minimum"] and terapkan(rb["net"], rb["transfer"]) == {}, "di atas batas: serakah tetap melunasi semua")
 cek(len(rb["transfer"]) <= len(rb["net"]) - 1, "serakah paling banyak n-1 transfer")
 
-# ---------- perintah admin ----------
+#  ---------- perintah admin ----------
 t = v.TENANT
 out = asyncio.run(v.admin_cmd(t, "/cuci A>B 100; B>C 100; C>A 100"))
 cek("0 pembayaran" in " ".join(out), "/cuci segitiga -> 0 pembayaran")

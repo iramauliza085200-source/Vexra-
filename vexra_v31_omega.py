@@ -19,7 +19,7 @@ def hawkes(ts, t, mu=0.05, a=0.5, b=0.3):  # 4 intensitas balasan, t dalam jam
     return mu + sum(a * math.exp(-b * (t - u)) for u in ts if u < t)
 
 
-# 6 sinyal optimal Kamenica-Gentzkow biner
+#  6 sinyal optimal Kamenica-Gentzkow biner
 def persuasi(prior, ambang):
     p = min(1.0, prior / ambang)
     return {
@@ -64,7 +64,7 @@ def regret(util, strategi, cum):  # 15 regret matching
     return ([x / sum(pos) for x in pos] if sum(pos) else [1 / len(cum)] * len(cum)), cum
 
 
-# 16 efek kausal diskon, cross-fit 2 lipat
+#  16 efek kausal diskon, cross-fit 2 lipat
 def double_ml(x, t, y):
     def fit(a, b):
         l = S.linear_regression(a, b)

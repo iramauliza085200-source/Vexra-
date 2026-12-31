@@ -69,7 +69,7 @@ def amount(root, *jalur):
     return e.text
 
 
-# --- MyInvois: lolos, angka tepat, karakter khusus aman ---------------------------------------
+#  --- MyInvois: lolos, angka tepat, karakter khusus aman ---------------------------------------
 h = E.bangun(dok_my(), "myinvois")
 r = ET.fromstring(h.xml.split("\n", 1)[1])
 assert r.tag == "{%s}Invoice" % E.NS_INV
@@ -83,7 +83,7 @@ assert ("TIN", "C00000000001") in ids and ("BRN", "201901000002") in ids
 assert "Vexra &amp; Sdn Bhd" in h.xml and "Pembeli &lt;A&gt;" in h.xml
 assert h.siap_kirim is False and h.catatan  # tanpa tanda tangan: tidak pernah "siap kirim"
 
-# --- Tanda tangan: disuntik pemanggil, hasilnya diperiksa ---------------------------------------
+#  --- Tanda tangan: disuntik pemanggil, hasilnya diperiksa ---------------------------------------
 ttd = lambda x: x.replace("</Invoice>", "<Signature/></Invoice>")  # noqa: E731
 ok = E.bangun(dok_my(), "myinvois", tanda_tangan=ttd)
 assert ok.siap_kirim and "Signature" in ok.xml
@@ -93,14 +93,14 @@ try:
 except E.KesalahanInvois:
     pass
 
-# --- Urutan elemen akar mengikuti xsd UBL --------------------------------------------------------
+#  --- Urutan elemen akar mengikuti xsd UBL --------------------------------------------------------
 for h2, p in ((h, "myinvois"), (E.bangun(dok_pp(), "peppol"), "peppol")):
     akar = ET.fromstring(h2.xml.split("\n", 1)[1])
     nama = [c.tag.split("}")[1] for c in akar]
     idx = [URUTAN_AKAR.index(n) for n in nama]
     assert idx == sorted(idx), (p, nama)
 
-# --- Pembulatan: MyInvois menjumlah pajak baris, Peppol (BR-CO-17) membulatkan per kategori ------
+#  --- Pembulatan: MyInvois menjumlah pajak baris, Peppol (BR-CO-17) membulatkan per kategori ------
 my3 = dok_my(baris=[{"uraian": f"x{i}", "qty": "1", "harga": "0.10", "klasifikasi": "022",
                      "pajak": {"kategori": "01", "tarif": "5"}} for i in range(3)])
 assert amount(ET.fromstring(E.bangun(my3, "myinvois").xml.split("\n", 1)[1]),
@@ -111,7 +111,7 @@ assert pp.find(CBC + "CustomizationID").text == E.PEPPOL_CUSTOM
 assert pp.find(CBC + "InvoiceTypeCode").text == "380"
 assert pp.find(CAC + "InvoiceLine").find(CAC + "TaxTotal") is None  # Peppol: tanpa pajak baris
 
-# --- Penolakan: tidak menebak bidang wajib -------------------------------------------------------
+#  --- Penolakan: tidak menebak bidang wajib -------------------------------------------------------
 tanpa_tin = dok_my()
 tanpa_tin["pembeli"] = {**tanpa_tin["pembeli"], "tin": ""}
 ditolak(tanpa_tin, "myinvois", "pembeli.tin wajib")
@@ -126,23 +126,23 @@ ditolak(dok_pp(baris=bebas),
         "peppol", "alasan pembebasan")
 ditolak(dok_pp(), "ubl", "profil")
 
-# mata uang asing dengan kurs: elemen TaxExchangeRate terbit
+#  mata uang asing dengan kurs: elemen TaxExchangeRate terbit
 xml_usd = E.bangun(dok_my(mata_uang="USD", kurs_ke_myr="4.4500"), "myinvois").xml
 usd = ET.fromstring(xml_usd.split("\n", 1)[1])
 assert amount(usd, CAC + "TaxExchangeRate", CBC + "CalculationRate") == "4.4500"
 assert usd.find(CBC + "TaxCurrencyCode").text == "MYR"
 
-# Pintu JSON (kanal/Titan) memakai mesin yang sama
+#  Pintu JSON (kanal/Titan) memakai mesin yang sama
 j = E.einvois(dok_my())
 assert j["siap_kirim"] is False and j["xml"] == h.xml
 
-# --- Satu sumber kebenaran: tidak ada pembangun UBL kedua di repo -------------------------------
+#  --- Satu sumber kebenaran: tidak ada pembangun UBL kedua di repo -------------------------------
 for f in glob.glob("*.py"):
     if f in ("vexra_v31_einvois.py", "test_einvois.py"):
         continue
     teks = open(f, encoding="utf-8").read()
     assert "Invoice-2" not in teks and "def ubl" not in teks, f"UBL ganda di {f}"
-# --- putaran 2026-12-20: validasi terhadap SDK resmi LHDN (kode pajak, format tanggal/jam, panjang nomor) ---
+#  --- putaran 2026-12-20: validasi terhadap SDK resmi LHDN (kode pajak, format tanggal/jam, panjang nomor) ---
 for salah, kata in (
     ({"tanggal": "N/A"}, "tanggal harus"), ({"tanggal": "2026-02-30"}, "tanggal harus"), ({"tanggal": "20-12-2026"}, "tanggal harus"),
     ({"jatuh_tempo": "besok"}, "jatuh_tempo harus"), ({"waktu": "08:30:00"}, "waktu harus"), ({"waktu": "24:00:00Z"}, "waktu harus"),

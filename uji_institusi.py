@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-# uji_institusi.py - satu perintah, satu rapor. Pakai database UJI (nama wajib mengandung "uji").
-#   createdb vexra_uji
-#   DATABASE_URL_UJI=postgresql://user:sandi@localhost:5432/vexra_uji python uji_institusi.py
-#   Peran aplikasi bukan superuser: isi juga URL_ADMIN_UJI (superuser, database sama) untuk uji backup/pulih.
-#   Opsional (server yang sedang jalan, TANPA VEXRA_DEV): URL_APP=http://127.0.0.1:8000
+#  uji_institusi.py - satu perintah, satu rapor. Pakai database UJI (nama wajib mengandung "uji").
+#    createdb vexra_uji
+#    DATABASE_URL_UJI=postgresql://user:sandi@localhost:5432/vexra_uji python uji_institusi.py
+#    Peran aplikasi bukan superuser: isi juga URL_ADMIN_UJI (superuser, database sama) untuk uji backup/pulih.
+#    Opsional (server yang sedang jalan, TANPA VEXRA_DEV): URL_APP=http://127.0.0.1:8000
 import glob
 import json
 import os
@@ -96,7 +96,7 @@ def tes_pulih(url, env) -> None:
         beda = [
             t
             for t in tabel
-            # t keluaran format('%I.%I') PostgreSQL: sudah dikutip oleh server
+            #  t keluaran format('%I.%I') PostgreSQL: sudah dikutip oleh server
             if psql(url, f"SELECT COUNT(*) FROM {t}") != psql(url2, f"SELECT COUNT(*) FROM {t}")  # nosec B608
         ]
         catat("backup lalu pulih", bool(tabel) and not beda, f"{len(tabel)} tabel, beda: {beda}")

@@ -51,14 +51,14 @@ except RuntimeError:
 W._terpasang.add(id(v))
 cek(True, "pendaftaran ganda ditolak, tidak menimpa")
 
-# ---------- peran ----------
+#  ---------- peran ----------
 p1 = po()
 code, r = c("klaim_radar", {}, "gudang")
 cek(code == 200 and f"PO#{p1}" in r["result"]["teks"], "gudang melihat radar klaim")
 cek(c("klaim_radar", {}, "hr")[0] == 403, "HR ditolak dari radar klaim")
 cek(c("klaim_buka", {"po": p1, "jenis": "KURANG", "qty": 3}, "finance")[0] == 403, "keuangan tidak membuka klaim (area gudang)")
 
-# ---------- alur klaim penuh ----------
+#  ---------- alur klaim penuh ----------
 code, r = c("klaim_buka", {"po": p1, "jenis": "KURANG", "qty": 3, "ket": "dus basah"}, "gudang")
 cek(code == 200 and "dibuka" in r["result"], "gudang membuka klaim")
 cid = v.sql("SELECT MAX(id) FROM klaim_pemasok").fetchone()[0]
@@ -72,7 +72,7 @@ cek(c("klaim_setuju", {"id": cid}, "finance")[0] == 200, "keuangan menyetujui kl
 cek(saldo("2000") - ap0 == 27000, "jurnal hutang berkurang RM270")
 cek(c("klaim_setuju", {"id": cid}, "finance")[0] == 400, "persetujuan ganda ditolak")
 
-# pemisahan tugas: admin_pusat membuka lalu menyetujui sendiri -> ditolak; owner boleh
+#  pemisahan tugas: admin_pusat membuka lalu menyetujui sendiri -> ditolak; owner boleh
 p2 = po()
 c("klaim_buka", {"po": p2, "jenis": "RUSAK", "qty": 1}, "admin_pusat")
 cid2 = v.sql("SELECT MAX(id) FROM klaim_pemasok").fetchone()[0]
@@ -85,7 +85,7 @@ cek(c("klaim_tolak", {"id": cid3, "alasan": "tidak sah"}, "finance")[0] == 200, 
 code, r = c("klaim_buka", {"po": p2, "jenis": "MUTU", "qty": 2, "potongan": "9999"}, "gudang")
 cek(code == 400 and "MUTU" in r["error"], "pesan galat modul sampai ke web (bukan 'input tidak sah')")
 
-# PO sudah dibayar: piutang lalu refund lewat web
+#  PO sudah dibayar: piutang lalu refund lewat web
 p3 = po(pay_now=True)
 c("klaim_buka", {"po": p3, "jenis": "RUSAK", "qty": 2}, "gudang")
 cid4 = v.sql("SELECT MAX(id) FROM klaim_pemasok").fetchone()[0]
@@ -94,7 +94,7 @@ cek(saldo("1400") == 18000, "piutang klaim RM180 setelah disetujui")
 cek(c("klaim_refund", {"id": cid4}, "finance")[0] == 200 and saldo("1400") == 0, "refund menutup piutang klaim")
 cek(c("klaim_periksa", {"po": po()}, "gudang")[0] == 200, "gudang menandai PO sudah diperiksa")
 
-# ---------- flash ----------
+#  ---------- flash ----------
 T, now = erp.TENANT, time.time()
 gs = list(v.GRADES)
 v.sql("INSERT INTO stock(tenant_id,grade,qty) VALUES(%s,%s,30) ON CONFLICT (tenant_id,grade) DO UPDATE SET qty=30", (T, gs[0]))
@@ -113,7 +113,7 @@ cek(code == 200 and "aktif" in r["result"] and v.sql("SELECT 1 FROM promos WHERE
 code, r = c("flash_buat", {"grade": gs[0], "pct": 99}, "owner")
 cek(code == 400 and "di luar ruang" in r["error"], "pct di atas lantai margin ditolak dengan alasan")
 
-# ---------- cuci ----------
+#  ---------- cuci ----------
 code, r = c("cuci", {"teks": "A>B 100; B>C 100; C>A 100"}, "finance")
 cek(code == 200 and r["result"]["transfer"] == [] and r["result"]["minimum"], "segitiga menghilang: 0 pembayaran")
 code, r = c("cuci", {"teks": "Ali>Budi 50; Budi>Cici 30; Ali>Cici 20"}, "finance")

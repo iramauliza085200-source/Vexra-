@@ -91,7 +91,7 @@ cek(t["price"] == 45 and t["stok_nyata"] == 5, "ubah harga tidak mengubah stok n
 cek(pos("stok_tambah", OWN, {"kode": "TOPI", "qty": 10}).json()["result"]["stok"] == 15, "tambah stok lewat jalur restock")
 cek(pos("stok_tambah", OWN, {"kode": "TOPI", "qty": 0}).status_code == 400 and pos("stok_tambah", OWN, {"kode": "NONE", "qty": 1}).status_code == 400, "stok tidak sah ditolak")
 
-# dijual di kedua kanal
+#  dijual di kedua kanal
 async def chat():
     async def wa(nomor, teks):
         out = []
@@ -132,7 +132,7 @@ cek("Topi" in s_wa or "TOPI" in s_wa or "Topi" in s_tg, "produk baru dijual tanp
 cek("TOPI" in s_tg.upper() and "135" in s_tg, "Telegram menghitung harga produk web (3 x 45)")
 cek("135" in s_wa, "WhatsApp menghitung harga yang sama")
 
-# nonaktif, hapus
+#  nonaktif, hapus
 cek(pos("produk_simpan", OWN, dict(baju, aktif=False)).status_code == 200 and "TOPI" not in v.GRADES, "nonaktif langsung berhenti dijual")
 cek(v.sql("SELECT 1 FROM invoices WHERE grade='TOPI' AND status IN ('OPEN','HELD')").fetchone() is not None, "ada invois terbuka dari pembeli Telegram")
 cek(pos("produk_hapus", OWN, {"kode": "TOPI"}).status_code == 400, "hapus ditolak selagi ada invois terbuka")

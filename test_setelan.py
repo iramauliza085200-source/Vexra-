@@ -36,7 +36,7 @@ assert v.ADMINS == {"60100", "60123456789", "60111222333", "tg_111"} and v.TIERS
 assert v.KURIR_ONGKIR == {"WALK_IN": 0.0, "LONG_HAUL_JNT": 15.5} and v.KURIR_NONAKTIF == {"SHORT_LALAMOVE"} and v.TG.OVERRIDE["rahasia"] == "r" * 20
 S.terapkan(v, {})  # hapus semua -> kembali ke nilai awal env
 assert v.COMPANY == "Toko Anda" and v.ADMINS == {"60100"} and v.TG.OVERRIDE == {} and v.WALKIN == ""
-# penulis asli: base memegang nilainya, dan setelan tidak menulis atribut modul lain
+#  penulis asli: base memegang nilainya, dan setelan tidak menulis atribut modul lain
 import vexra_v31_base as B
 B.pasang_setelan(company="X", agent="Y", walkin="W", bank_acct="1", bank_name="N", bank_holder="H", wa_phone="p", wa_token="t",
                  tiers=[(10, 0.03)], kurir_ongkir={"WALK_IN": 1.0}, kurir_nonaktif={"JNT"})

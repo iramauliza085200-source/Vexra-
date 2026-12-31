@@ -162,7 +162,7 @@ def reservasi(o, asal: str, oleh: str) -> None:
         if b["qty"] > bebas:
             raise erp.Bad(f"stok {b['grade']} bebas {bebas}, diminta {b['qty']}; lihat janji_kirim")
         v.sql("INSERT INTO so_reservasi VALUES(%s,%s,%s,%s)", (erp.TENANT, b["grade"], o["id"], b["qty"]))
-    # bin direncanakan untuk seluruh order sekaligus; bila gudang disebut, gudang itu harus sanggup memenuhi semuanya
+    #  bin direncanakan untuk seluruh order sekaligus; bila gudang disebut, gudang itu harus sanggup memenuhi semuanya
     kurang = pemenuhan.alokasikan_order(o, asal)
     if kurang and (asal or gudang.berbin(o["cabang"])):
         g, n = next(iter(kurang.items()))
@@ -218,7 +218,7 @@ def a_so_kirim(d, u):
         if ambil and ambil["status"] == "MENUNGGU":
             raise erp.Bad("order ambil di toko: serahkan lewat so_ambil_serahkan dengan kode pelanggan")
         asal = ambil["gudang"] if ambil else str(d.get("gudang") or "").strip().upper()[:30]
-        # reservasi dilepas dulu (dalam transaksi yang sama) supaya stok untuk order ini bisa keluar
+        #  reservasi dilepas dulu (dalam transaksi yang sama) supaya stok untuk order ini bisa keluar
         v.sql("UPDATE so_reservasi SET qty=qty-%s WHERE so_id=%s AND grade=%s", (q, o["id"], g))
         sj, inv = dok.nomor("SJ"), "" if cara == "gabung" else dok.nomor("INV")
         dari = gudang.ambil_untuk_kirim(o["id"], g, q, b["qty"] - b["terkirim"] - q, str(d.get("lokasi") or "").strip().upper()[:30],
@@ -268,7 +268,7 @@ def a_so_ambil_serahkan(d, u):
     a = pemenuhan.gudang_ambil(o["id"])
     if not a or a["status"] != "MENUNGGU":
         raise erp.Bad("order ini tidak sedang menunggu diambil")
-    # percobaan dicatat di luar transaksi penyerahan supaya tidak ikut dibatalkan
+    #  percobaan dicatat di luar transaksi penyerahan supaya tidak ikut dibatalkan
     if not v.sql("UPDATE dom_ambil SET coba=coba+1 WHERE tenant_id=%s AND so_id=%s AND coba<5 RETURNING coba",
                  (erp.TENANT, o["id"])).fetchone():
         raise erp.Bad("terlalu banyak kode salah: terbitkan kode baru (so_ambil_siapkan)")
@@ -314,7 +314,7 @@ def a_so_batal(d, u):
         v.sql("DELETE FROM so_reservasi WHERE so_id=%s", (o["id"],))
         gudang.lepas(o["id"])
         v.sql("DELETE FROM dom_ambil WHERE tenant_id=%s AND so_id=%s", (erp.TENANT, o["id"]))
-        # yang sudah terkirim tetap tertagih; hanya sisa yang dibatalkan
+        #  yang sudah terkirim tetap tertagih; hanya sisa yang dibatalkan
         v.sql("UPDATE so_order SET status='BATAL' WHERE id=%s", (o["id"],))
         dok.catat(o["nomor"], f"{o['status']} -> BATAL: {alasan}", u["name"])
     return "dibatalkan"
@@ -336,7 +336,7 @@ def laba_order(nomor: str, bunga_tahunan: Decimal) -> dict:
     for k in erp.all_("SELECT nomor_kirim,faktur FROM so_kirim WHERE tenant_id=%s AND so_id=%s", (erp.TENANT, o["id"])):
         s = v.sql("SELECT dasar,pajak,tanggal FROM ar_serah WHERE tenant_id=%s AND surat_jalan=%s", (erp.TENANT, k["nomor_kirim"])).fetchone()
         f = v.sql("SELECT id,sisa,asing,pajak,tanggal FROM ar_faktur WHERE tenant_id=%s AND nomor=%s", (erp.TENANT, k["faktur"])).fetchone()
-        # gabungan: nilai dan HPP milik penyerahan ini saja; biaya modal dihitung sejak barang diserahkan
+        #  gabungan: nilai dan HPP milik penyerahan ini saja; biaya modal dihitung sejak barang diserahkan
         src = f"serah:{erp.TENANT}:{k['nomor_kirim']}" if s else f"ar:{f['id']}"
         nilai, pajak, mulai = (s["dasar"] + s["pajak"], s["pajak"], s["tanggal"]) if s else (f["asing"], f["pajak"], f["tanggal"])
         h = v.sql("SELECT COALESCE(SUM(l.debit),0) FROM gl_lines l JOIN gl_entries e ON e.id=l.entry_id WHERE e.src=%s AND l.account='5000'",

@@ -1,7 +1,7 @@
-# vexra_v31_plus.py - lapisan uang (mutasi bank), pusat komando, kotak hitam, uji tekanan stok, penjaga invarian
-# ENV: BANK_WEBHOOK_SECRET, VEXRA_TENANT
-# ENV: BANK_WEBHOOK_SECRET (wajib untuk POST /bank/in), VEXRA_TENANT (default WA_PHONE_NUMBER_ID)
-# Admin WA: /mutasi <rm> <id_transaksi>   /komando   /replay <no>   /stress [hari]   /invarian
+#  vexra_v31_plus.py - lapisan uang (mutasi bank), pusat komando, kotak hitam, uji tekanan stok, penjaga invarian
+#  ENV: BANK_WEBHOOK_SECRET, VEXRA_TENANT
+#  ENV: BANK_WEBHOOK_SECRET (wajib untuk POST /bank/in), VEXRA_TENANT (default WA_PHONE_NUMBER_ID)
+#  Admin WA: /mutasi <rm> <id_transaksi>   /komando   /replay <no>   /stress [hari]   /invarian
 from __future__ import annotations
 import hashlib
 import asyncio
@@ -11,7 +11,7 @@ import sys
 import time
 from datetime import datetime, timedelta, timezone
 
-# dijalankan langsung: impor balik "vexra_v31_plus" harus memakai modul ini, bukan salinan kedua
+#  dijalankan langsung: impor balik "vexra_v31_plus" harus memakai modul ini, bukan salinan kedua
 if __name__ == "__main__":
     sys.modules.setdefault("vexra_v31_plus", sys.modules[__name__])
 
@@ -32,7 +32,7 @@ async def alert(text: str) -> None:
         await v.send_text(a, text)
 
 
-# 1) MESIN KEBENARAN UANG: lunas karena UANG MASUK BANK, bukan karena screenshot
+#  1) MESIN KEBENARAN UANG: lunas karena UANG MASUK BANK, bukan karena screenshot
 def id_mutasi(txid) -> str:
     """Id mutasi paling panjang 64 karakter. Id yang lebih panjang diringkas dengan hash, bukan dipotong,
     supaya dua transaksi yang hanya beda di ekor tidak saling menimpa."""
@@ -46,7 +46,7 @@ async def bank_mutation(tenant: str, amount: float, txid: str, note: str = "") -
         r = v.sql(
             "SELECT status FROM bank_mutations WHERE tenant_id=%s AND txid=%s", (tenant, txid)
         ).fetchone()
-        # proses lama terputus; pay_refs membuktikan sudah/belum tersimpan
+        #  proses lama terputus; pay_refs membuktikan sudah/belum tersimpan
         if r and r[0] == "NEW":
             if v.sql(
                 "SELECT 1 FROM pay_refs WHERE tenant_id=%s AND ref=%s", (tenant, f"BANK:{txid}")
@@ -58,7 +58,7 @@ async def bank_mutation(tenant: str, amount: float, txid: str, note: str = "") -
                 await alert(f"Mutasi {txid} sudah tercatat; cek apakah resit terkirim.")
                 return "DUPLICATE"
             v.sql("DELETE FROM bank_mutations WHERE tenant_id=%s AND txid=%s", (tenant, txid))
-        # uang sudah masuk tapi belum dipakai: boleh dicoba lagi
+        #  uang sudah masuk tapi belum dipakai: boleh dicoba lagi
         elif r and r[0] in ("UNMATCHED", "PANIC"):
             v.sql(
                 "DELETE FROM bank_mutations WHERE tenant_id=%s AND txid=%s AND status=%s",
@@ -91,7 +91,7 @@ async def _mutasi(tenant: str, amount: float, txid: str, note: str) -> str:
     terbuka = v.sql(
         "SELECT * FROM invoices WHERE tenant_id=%s AND status IN ('OPEN','HELD')", (tenant,)
     ).fetchall()
-    # 1) RUJUKAN invois (ISO 11649) pada berita transfer = bukti terkuat; nominal hanya diperiksa terhadap sisa invois
+    #  1) RUJUKAN invois (ISO 11649) pada berita transfer = bukti terkuat; nominal hanya diperiksa terhadap sisa invois
     peta = {r["pay_ref"]: r for r in terbuka if r["pay_ref"]}
     dari_ref = [peta[x] for x in v.rujukan.cari_rujukan(note, peta)]
     if len(dari_ref) > 1:
@@ -106,7 +106,7 @@ async def _mutasi(tenant: str, amount: float, txid: str, note: str) -> str:
             return mark("UNMATCHED", dari_ref[0]["order_id"])
         hits = dari_ref
     else:
-        # 2) tanpa rujukan: nominal HANYA bila tepat satu invois terbuka yang sisanya sama dan berita tidak menyebut pesanan lain
+        #  2) tanpa rujukan: nominal HANYA bila tepat satu invois terbuka yang sisanya sama dan berita tidak menyebut pesanan lain
         hits = [r for r in terbuka if v.sisa_invois(r) == v.sen(amount)]
         words = set(note.split())
         named = {r["order_id"] for r in terbuka} & words
@@ -134,7 +134,7 @@ async def _mutasi(tenant: str, amount: float, txid: str, note: str) -> str:
             s, f"bank:{txid}", dict(risk=0.0, claimed=amount, ref=f"BANK:{txid}", tpl=""), R, D
         )
         if not err and not s.paid_verified and v.sen(amount) < sisa_sebelum:
-            # bayaran sebagian dengan rujukan benar: dicatat sebagai uang masuk, invois tetap terbuka untuk sisanya
+            #  bayaran sebagian dengan rujukan benar: dicatat sebagai uang masuk, invois tetap terbuka untuk sisanya
             v.audit(s, "BANK_PARTIAL", {"txid": txid, "amount": amount, "sisa": sisa_sebelum - v.sen(amount)})
             v.save(s)
             mark("PARTIAL", inv["order_id"])
@@ -231,7 +231,7 @@ async def f_mutasi(t, p):
     return "Mutasi: " + await bank_mutation(t, v.money(p[1]), p[2], " ".join(p[3:]))
 
 
-# 2) PUSAT KOMANDO: tindakan hari ini, diurut menurut nilai uang
+#  2) PUSAT KOMANDO: tindakan hari ini, diurut menurut nilai uang
 def command_center(t: str) -> str:
     items = []
     for r in v.sql(
@@ -286,7 +286,7 @@ def f_komando(t, p):
     return command_center(t)
 
 
-# 3) KOTAK HITAM: putar ulang riwayat seorang pembeli dari rantai audit
+#  3) KOTAK HITAM: putar ulang riwayat seorang pembeli dari rantai audit
 @v.cmd("/replay")
 def f_replay(t, p):
     if len(p) < 2:
@@ -304,7 +304,7 @@ def f_replay(t, p):
     )
 
 
-# 4) UJI TEKANAN STOK: Monte Carlo (bootstrap penjualan harian 30 hari)
+#  4) UJI TEKANAN STOK: Monte Carlo (bootstrap penjualan harian 30 hari)
 def stockout_risk(daily: list, stock: int, days: int, runs: int = 3000, seed: int = 7) -> float:
     if not daily or not any(daily):
         return 0.0
@@ -324,7 +324,7 @@ def daily_sales(t: str, grade: str) -> list:
         if 0 <= age < 30:
             d[age] += r["qty"]
     oldest = max((i for i, q in enumerate(d) if q), default=-1)
-    # toko baru: jangan encerkan dengan hari sebelum ada penjualan
+    #  toko baru: jangan encerkan dengan hari sebelum ada penjualan
     return d[: oldest + 1]
 
 
@@ -341,7 +341,7 @@ def f_stress(t, p):
     return "\n".join(out)
 
 
-# 5) PENJAGA INVARIAN: uang dan stok harus selalu konsisten
+#  5) PENJAGA INVARIAN: uang dan stok harus selalu konsisten
 def invariants(t: str) -> list:
     bad = list(v.drift(t))
     for r in v.sql(
@@ -378,7 +378,7 @@ async def t_invarian() -> None:
             await alert(f"INVARIAN DILANGGAR ({t}): " + "; ".join(bad[:5]))
 
 
-# SELF-TEST
+#  SELF-TEST
 def _selftest_plus() -> None:
     from unittest.mock import patch
 
@@ -460,7 +460,7 @@ def _selftest_plus() -> None:
             "Monte Carlo batas atas/bawah",
         )
 
-        # regresi kotak keluar: gagal kirim HARUS masuk antrean
+        #  regresi kotak keluar: gagal kirim HARUS masuk antrean
         class Down:
             def __init__(s, *a, **k) -> None:
                 pass

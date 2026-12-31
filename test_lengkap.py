@@ -89,7 +89,7 @@ ok("bin_taruh", lokasi="R1", kode=g, qty=3)
 q = ok("quotation_buat", pelanggan="Toko A", baris=f"{g}:2:10")
 cek("Total MYR 20.00" in q["teks"], "alur cabang -> stok -> quotation")
 
-# MFA tersimpan terenkripsi dan tetap bisa dipakai
+#  MFA tersimpan terenkripsi dan tetap bisa dipakai
 sec = ok("mfa_enroll")["secret"]
 mentah = v.sql("SELECT secret FROM ent_mfa WHERE name='bos'").fetchone()[0]
 cek(mentah.startswith("enc1:") and sec not in mentah, "rahasia MFA terenkripsi")
@@ -97,14 +97,14 @@ ok("mfa_confirm", otp=ent.totp(sec, int(time.time() // 30)))
 r = c.post("/api/login", json={"name": "bos", "password": "sandi-uji-panjang-123", "otp": ent.totp(sec, int(time.time() // 30) + 1)})
 cek(r.status_code == 200, "masuk dengan OTP dari rahasia terenkripsi")
 
-# token bot di setelan terenkripsi
+#  token bot di setelan terenkripsi
 import vexra_v31_rahasia as R
 
 portal.toko()[1].put("setelan", "toko", {"tg_token": R.sandi("123456:ABCDEFGHIJKLMNOPQRSTUVWXYZ012345")})
 cek(portal.setelan()["tg_token"].startswith("123456:") and portal.toko()[1].get("setelan", "toko")["tg_token"].startswith("enc1:"),
     "token bot terenkripsi")
 
-# SAML
+#  SAML
 P, A = saml.P, saml.A
 
 
@@ -148,7 +148,7 @@ diubah = base64.b64encode(base64.b64decode(respons(saml.url_masuk()[1], email="x
 cek(acs(diubah).status_code == 401, "isi yang diubah setelah ditandatangani ditolak")
 
 
-# SAML EncryptedAssertion (W3C XML Encryption 1.1)
+#  SAML EncryptedAssertion (W3C XML Encryption 1.1)
 XE, XE11 = saml.XE, saml.XE11
 SP = x509.load_pem_x509_certificate(spc).public_key()
 LAIN = x509.load_pem_x509_certificate(sertifikat()[0]).public_key()
@@ -211,7 +211,7 @@ with open(os.path.join(d, "sp_baru.pem"), "wb") as f:
 os.environ["SAML_SP_KEY"] = os.path.join(d, "sp_baru.pem") + "," + os.path.join(d, "sp.pem")
 cek(coba() == 303, "rotasi: kunci lama masih diterima di samping yang baru")
 
-# RLS tabel inti
+#  RLS tabel inti
 t = core.Toko("HQ")
 t.put("uji", "a", 1)
 core.Toko("HQ/KL").put("uji", "b", 2)

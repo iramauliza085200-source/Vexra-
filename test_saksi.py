@@ -1,4 +1,4 @@
-# test_saksi.py - alur penuh #43. Jalan tanpa PostgreSQL (SQLite sebagai pengganti).
+#  test_saksi.py - alur penuh #43. Jalan tanpa PostgreSQL (SQLite sebagai pengganti).
 import os
 import sqlite3
 import types
@@ -61,7 +61,7 @@ for k in (3, 4, 9):
 harus_gagal(lambda: api("saksi_terima", {"baris": "\u2014 bank QUJDRA=="}), Bad)
 db.execute("UPDATE audit_logs SET hash=? WHERE id=2", ("00" * 32,))
 tambah(1)
-# server menolak menyegel log yang diubah
+#  server menolak menyegel log yang diubah
 harus_gagal(lambda: api("saksi_segel"), Bad)
 daun = [bytes.fromhex(r[0]) for r in db.execute("SELECT hash FROM audit_logs ORDER BY id")]
 palsu = "old 16\n%s\n%s" % (
@@ -73,7 +73,7 @@ palsu = "old 16\n%s\n%s" % (
         W.MK.akar(daun),
     ),
 )
-# saksi menolak
+#  saksi menolak
 harus_gagal(
     lambda: W.cosign(a, "bank", "vexra.local/audit", pub_log, palsu, keadaan["bank"]), ValueError
 )

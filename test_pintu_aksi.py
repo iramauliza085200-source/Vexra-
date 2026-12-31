@@ -46,11 +46,11 @@ ok("bos", "sod_aturan", aksi_a="po_new", aksi_b="po_pay")
 po = ok("fina", "po_new", grade="A", qty=10, unit_cost="50", supplier="PT Uji")["id"]
 ok("bos", "po_receive", id=po)
 
-# 1) pembuat PO mengajukan bayar di atas batas: SoD harus menolak SAAT DIAJUKAN
+#  1) pembuat PO mengajukan bayar di atas batas: SoD harus menolak SAAT DIAJUKAN
 status, isi = aksi("fina", "po_pay", id=po)
 cek(status == 400 and "pemisahan tugas" in isi["error"], f"pengajuan bayar oleh pembuat PO ditolak ({status} {isi})")
 
-# 2) aturan SoD dibuat SETELAH pengajuan antre: persetujuan harus tetap memeriksanya
+#  2) aturan SoD dibuat SETELAH pengajuan antre: persetujuan harus tetap memeriksanya
 ok("bos", "sod_aturan", aksi_a="po_new", aksi_b="po_pay", hapus="ya")
 antre = ok("fina", "po_pay", id=po)
 cek("menunggu persetujuan" in str(antre), "bayar di atas batas masuk antrean")
@@ -62,7 +62,7 @@ status, isi = aksi("bos", "approve", id=aid)
 cek(status == 400 and "pemisahan tugas" in isi["error"], f"persetujuan tidak melewati SoD ({status} {isi})")
 cek(v.sql("SELECT status FROM pos WHERE id=%s", (po,)).fetchone()[0] == "RECEIVED", "PO belum terbayar")
 
-# 3) cek kargo tetap berjalan pada penerimaan yang sekaligus membayar di atas batas
+#  3) cek kargo tetap berjalan pada penerimaan yang sekaligus membayar di atas batas
 po2 = ok("fina", "po_new", grade="A", qty=10, unit_cost="50", supplier="PT Uji")["id"]
 status, isi = aksi("fino", "po_receive", id=po2, pay_now="ya", kargo={"rusak": 1})
 cek(status == 400 and "kargo" in isi["error"], f"kargo tidak sah ditahan sebelum antre ({status} {isi})")

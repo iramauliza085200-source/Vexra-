@@ -32,7 +32,7 @@ def a_tutup_tahun(d, u):
             raise erp.Bad(f"periode {desember} sudah ditutup; jurnal penutup tidak bisa dibukukan")
         hasil = []
         for kode in [""] + [e["code"] for e in erp.all_("SELECT code FROM ent_entity ORDER BY code")]:
-            # kumulatif sampai akhir tahun, sehingga tahun lama yang belum pernah ditutup ikut tersapu
+            #  kumulatif sampai akhir tahun, sehingga tahun lama yang belum pernah ditutup ikut tersapu
             saldo = erp.balances(to=akhir, entity=kode)
             baris = [(a, max(-n, 0), max(n, 0)) for a, n in saldo.items() if n and erp.ACCOUNTS[a][1] in "RX"]
             if not baris:

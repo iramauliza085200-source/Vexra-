@@ -43,7 +43,7 @@ CREATE TABLE IF NOT EXISTS kanal_pembeli(tenant_id TEXT NOT NULL, akun TEXT NOT 
 JENIS = ("shopify", "woocommerce", *pasar.JENIS)
 MAKS_COBA = 5
 MAKS_BADAN = 1_000_000
-# potongan pencairan -> akun beban. IFRS 15 B34-B38: toko adalah principal, jadi penjualan bruto dan potongan platform beban
+#  potongan pencairan -> akun beban. IFRS 15 B34-B38: toko adalah principal, jadi penjualan bruto dan potongan platform beban
 POTONGAN = {"KOMISI": "5230", "TRANSAKSI": "5230", "AFILIASI": "5400", "IKLAN": "5400", "ONGKIR": "5100", "PENALTI": "5200"}
 
 
@@ -61,7 +61,7 @@ def _kode(x) -> str:
     return k
 
 
-# ---------- penerimaan ----------
+#  ---------- penerimaan ----------
 def tanda_sah(rahasia: str, badan: bytes, tanda: str) -> bool:
     harap = base64.b64encode(hmac.new(rahasia.encode(), badan, hashlib.sha256).digest())
     return bool(rahasia) and hmac.compare_digest(harap, str(tanda or "").encode())
@@ -85,7 +85,7 @@ def normal(jenis: str, topik: str, o: dict) -> dict:
         p = o.get("customer") or {}
         alamat = o.get("shipping_address") or {}
         id_pembeli, telp = p.get("id"), p.get("phone") or alamat.get("phone")
-        # dibulatkan 2 desimal (sekitar 1 km): cukup untuk memilih gudang, bukan alamat rumah
+        #  dibulatkan 2 desimal (sekitar 1 km): cukup untuk memilih gudang, bukan alamat rumah
         if alamat.get("latitude") is not None and alamat.get("longitude") is not None:
             lat, lon = round(float(alamat["latitude"]), 2), round(float(alamat["longitude"]), 2)
     else:
@@ -116,7 +116,7 @@ def terima(akun: str, kepala: dict, badan: bytes) -> tuple:
         isi = normal(a[0], topik, json.loads(badan))
     except (ValueError, KeyError, TypeError, ArithmeticError):
         return 400, None
-    # header ID tidak ikut ditandatangani, jadi kunci idempoten diambil dari isi yang ditandatangani
+    #  header ID tidak ikut ditandatangani, jadi kunci idempoten diambil dari isi yang ditandatangani
     kunci = hashlib.sha256(badan).hexdigest()
     return 200, _antre(akun, kunci, isi)
 
@@ -127,7 +127,7 @@ def _antre(akun: str, kunci: str, isi: dict):
     return r[0] if r else None
 
 
-# ---------- pemrosesan ----------
+#  ---------- pemrosesan ----------
 def _baris_so(a, isi: dict) -> tuple:
     """SKU kanal (termasuk paket) -> {grade: [qty, sen]}. Nilai paket dibagi menurut jumlah unit komponen."""
     hasil: dict = {}
@@ -233,7 +233,7 @@ def ulang(idx: str) -> bool:
         (int(idx), erp.TENANT)).rowcount)
 
 
-# ---------- aksi web ----------
+#  ---------- aksi web ----------
 def a_akun_simpan(d, u):
     jenis = str(d.get("jenis") or "").lower()
     if jenis not in JENIS:
@@ -241,7 +241,7 @@ def a_akun_simpan(d, u):
     akun, buffer = _kode(d.get("akun")), int(str(d.get("buffer") or 0))
     if buffer < 0:
         raise erp.Bad("buffer tidak boleh negatif")
-    # batas dana yang boleh tertahan di kanal; tanpa ini faktur ditolak saat kirim
+    #  batas dana yang boleh tertahan di kanal; tanpa ini faktur ditolak saat kirim
     batas = erp.sen(d.get("plafon"))
     v.sql("INSERT INTO kanal_akun VALUES(%s,%s,%s,%s,%s) ON CONFLICT(tenant_id,akun) DO UPDATE SET "
           "jenis=EXCLUDED.jenis, cabang=EXCLUDED.cabang, buffer=EXCLUDED.buffer",
@@ -300,7 +300,7 @@ def a_kirim(d, u):
     return {"so": o["so_nomor"], "kirim": kirim}
 
 
-# ---------- pencairan (settlement / COD) ----------
+#  ---------- pencairan (settlement / COD) ----------
 def _baca_cair(teks) -> list:
     """Baris "no_luar,jenis,jumlah" (pemisah baris: enter atau ;). no_luar boleh kosong untuk potongan umum."""
     hasil = []
@@ -346,7 +346,7 @@ def a_cair(d, u):
                 "SELECT DISTINCT f.nomor, f.sisa_asing FROM so_order s JOIN so_kirim k ON k.so_id=s.id "
                 "JOIN ar_faktur f ON f.tenant_id=k.tenant_id AND f.nomor=k.faktur WHERE s.tenant_id=%s AND s.nomor=%s",
                 (erp.TENANT, o["so_nomor"]))
-            # nota kredit (retur) sudah mengurangi sisa faktur
+            #  nota kredit (retur) sudah mengurangi sisa faktur
             harap = sum(x["sisa_asing"] for x in faktur) + o["lain_sen"] + o["selisih_sen"]
             if sen != harap:
                 salah.append(f"{no}: laporan {erp.rm(sen)}, buku {erp.rm(harap)}")
@@ -381,7 +381,7 @@ def a_belum_cair(d, u):
         "WHERE o.tenant_id=%s AND o.status='DIKIRIM' ORDER BY o.so_nomor LIMIT 500", (erp.TENANT,))]
 
 
-# ---------- marketplace ----------
+#  ---------- marketplace ----------
 def _pasar(d) -> tuple:
     a = _akun(_kode(d.get("akun")))
     if a["jenis"] not in pasar.JENIS:

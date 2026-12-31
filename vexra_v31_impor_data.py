@@ -25,7 +25,7 @@ KOLOM = {
     "stok": (("grade", "qty", "reason"), ("cabang", "lokasi")),
 }
 AKSI_BARIS = {"kontak": "contact_add", "karyawan": "emp_add", "stok": "adjust"}
-# akun yang punya buku pembantu: diisi lewat modulnya (PO, stok, faktur), bukan saldo awal manual
+#  akun yang punya buku pembantu: diisi lewat modulnya (PO, stok, faktur), bukan saldo awal manual
 TERKUNCI = {"1100", "1110", "1200", "1300", "1400", "2000", "2300"}
 MAKS = 2000
 

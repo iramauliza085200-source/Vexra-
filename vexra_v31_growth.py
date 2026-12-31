@@ -1,9 +1,9 @@
-# vexra_v31_growth.py - VEXRA v31 Mesin Pertumbuhan Global. INI TITIK MASUK UTAMA (memuat erp -> plus -> mesin).
-# Jalankan: uvicorn vexra_app:app --host 127.0.0.1 --port 8000   lalu buka /app          Tes: python vexra_v31_growth.py --selftest
-# Alur: cari peluang di API resmi -> nilai (aturan + jaringan saraf) -> tulis proposal -> kirim -> catat hasil -> belajar.
-# ENV: VEXRA_KEYWORDS, VEXRA_EXCLUDE, SAM_API_KEY, OPP_FEEDS (URL JSON, dipisah koma), SCOUT_HOURS
-#      SMTP_HOST, SMTP_PORT, SMTP_USER, SMTP_PASS, MAIL_FROM, SELLER_PHONE, SELLER_ADDRESS
-#      AUTOPILOT=off|draft|auto (default draft), AUTO_MIN_SCORE, OUTREACH_DAILY_CAP, AUTO_POST_CHANNEL, VEXRA_NN_HIDDEN
+#  vexra_v31_growth.py - VEXRA v31 Mesin Pertumbuhan Global. INI TITIK MASUK UTAMA (memuat erp -> plus -> mesin).
+#  Jalankan: uvicorn vexra_app:app --host 127.0.0.1 --port 8000   lalu buka /app          Tes: python vexra_v31_growth.py --selftest
+#  Alur: cari peluang di API resmi -> nilai (aturan + jaringan saraf) -> tulis proposal -> kirim -> catat hasil -> belajar.
+#  ENV: VEXRA_KEYWORDS, VEXRA_EXCLUDE, SAM_API_KEY, OPP_FEEDS (URL JSON, dipisah koma), SCOUT_HOURS
+#       SMTP_HOST, SMTP_PORT, SMTP_USER, SMTP_PASS, MAIL_FROM, SELLER_PHONE, SELLER_ADDRESS
+#       AUTOPILOT=off|draft|auto (default draft), AUTO_MIN_SCORE, OUTREACH_DAILY_CAP, AUTO_POST_CHANNEL, VEXRA_NN_HIDDEN
 from __future__ import annotations
 from vexra_v31_waktu import hari_ini
 import asyncio
@@ -29,7 +29,7 @@ import vexra_v31_lokal as lokal
 from vexra_v31_titik import Titik
 import vexra_v31_base as v
 
-# dijalankan sebagai skrip (--selftest): impor dari modul lain harus memakai salinan ini, bukan memuat ulang
+#  dijalankan sebagai skrip (--selftest): impor dari modul lain harus memakai salinan ini, bukan memuat ulang
 sys.modules.setdefault("vexra_v31_growth", sys.modules[__name__])
 import httpx
 
@@ -96,7 +96,7 @@ def _opp(
     )
 
 
-# 1) SUMBER RESMI (hanya API publik; tidak ada scraping)
+#  1) SUMBER RESMI (hanya API publik; tidak ada scraping)
 def parse_ted(j: dict) -> list:
     out = []
     for n in j.get("notices", []):
@@ -249,7 +249,7 @@ async def fetch_sources() -> list:
     return found
 
 
-# 2) OTAK PENILAI: aturan + jaringan saraf yang belajar dari hasil nyata
+#  2) OTAK PENILAI: aturan + jaringan saraf yang belajar dari hasil nyata
 def expired(deadline: str) -> bool:
     m = re.match(r"\d{4}-\d{2}-\d{2}", deadline or "")
     return bool(m) and m.group(0) < datetime.now(timezone.utc).date().isoformat()
@@ -395,7 +395,7 @@ def _score_inti(o: dict) -> float:
     NN.segar()
     if not base or np is None or not NN.n:
         return base
-    # data sedikit = jaringan saraf hampir tidak didengar
+    #  data sedikit = jaringan saraf hampir tidak didengar
     trust = min(0.6, NN.n / 200)
     return round(
         (1 - trust) * base
@@ -457,7 +457,7 @@ async def scout() -> dict:
         ][:5]:
             try:
                 mentah = await asyncio.to_thread(lambda: list(fn(kata)))
-                # World Bank memberi nama negara, bukan kode: dikosongkan agar tidak salah petakan
+                #  World Bank memberi nama negara, bukan kode: dikosongkan agar tidak salah petakan
                 rows = [
                     _opp(
                         sumber,
@@ -476,7 +476,7 @@ async def scout() -> dict:
     return hasil
 
 
-# 3) PENULIS PROPOSAL (fakta dari sistem; AI dilarang mengarang)
+#  3) PENULIS PROPOSAL (fakta dari sistem; AI dilarang mengarang)
 ARMS = ("formal", "ringkas", "nilai")
 OPEN = {
     "en": {
@@ -615,7 +615,7 @@ async def _draft_inti(oid: int) -> str:
     )
     if safe_rewrite(body, better):
         body = better
-    # tanpa email: ajukan sendiri lewat portal resmi
+    #  tanpa email: ajukan sendiri lewat portal resmi
     status = "DRAFTED" if o["email"] else "MANUAL"
     v.sql(
         "UPDATE g_opps SET arm=%s, lang=%s, subject=%s, body=%s, status=%s WHERE id=%s",
@@ -628,7 +628,7 @@ async def draft(oid: int) -> str:
     return await _NX.draft(_draft_inti, oid)
 
 
-# 4) PENGIRIMAN (batas harian, daftar berhenti, tidak pernah ganda)
+#  4) PENGIRIMAN (batas harian, daftar berhenti, tidak pernah ganda)
 def smtp_ready() -> bool:
     return bool(v.E("SMTP_HOST") and v.E("MAIL_FROM"))
 
@@ -688,7 +688,7 @@ async def _send_inti(oid: int, by: str) -> str:
     if sent_last_day() >= int(v.F("OUTREACH_DAILY_CAP", 10)):
         raise Bad("batas kirim harian tercapai")
     try:
-        # sebelum klaim: gagal gambar tidak boleh membuat draf tersangkut
+        #  sebelum klaim: gagal gambar tidak boleh membuat draf tersangkut
         media = make_images().get("post", "")
     except Exception as e:
         v.log.error("poster gagal (%s)", type(e).__name__)
@@ -757,7 +757,7 @@ def outcome(oid: int, result: str) -> str:
     return _NX.outcome(_outcome_inti, oid, result)
 
 
-# 5) STUDIO PROMOSI: poster, story, video (dari data stok nyata)
+#  5) STUDIO PROMOSI: poster, story, video (dari data stok nyata)
 def _font(size: int, bold: bool = False):
     for p in (
         f"/usr/share/fonts/truetype/dejavu/DejaVuSans{'-Bold' if bold else ''}.ttf",
@@ -875,7 +875,7 @@ def make_video(seconds: int = 3) -> str:
     return ""
 
 
-# 6) PELATIH PENJUALAN: angka nyata -> tindakan
+#  6) PELATIH PENJUALAN: angka nyata -> tindakan
 def coach() -> list:
     tips, since = [], (datetime.now(timezone.utc) - timedelta(days=30)).isoformat()
     top = v.sql(
@@ -907,7 +907,7 @@ def coach() -> list:
     ]
 
 
-# 7) AUTOPILOT
+#  7) AUTOPILOT
 def mode() -> str:
     m = v.kv_get("growth:mode", "") or v.E("AUTOPILOT", "draft")
     return m if m in ("off", "draft", "auto") else "draft"
@@ -964,7 +964,7 @@ async def t_autopilot() -> None:
     await autopilot()
 
 
-# 8) API WEB (izin per peran, lewat pintu yang sama dengan ERP)
+#  8) API WEB (izin per peran, lewat pintu yang sama dengan ERP)
 def a_growth(d, u):
     return dict(
         mode=mode(),
@@ -1025,10 +1025,10 @@ erp.daftarkan_aksi(
     baca={"growth", "opp", "media"},
 )
 
-# integrasi yang sudah tersambung ("nexus", "enterprise")
+#  integrasi yang sudah tersambung ("nexus", "enterprise")
 TERPASANG: set[str] = set()
 
-# Aksi yang butuh jaringan: async, supaya server tidak membeku.
+#  Aksi yang butuh jaringan: async, supaya server tidak membeku.
 async def a_balas(d, u):
     """Staf membalas dari web. Mengambil alih percakapan supaya AI tidak menimpa; WhatsApp hanya di dalam jendela 24 jam."""
     b = erp.text(d.get("buyer"), 40)
@@ -1045,7 +1045,7 @@ async def a_balas(d, u):
         antre = "SELECT COUNT(*) FROM outbox WHERE status='Q' AND body::jsonb->>'to'=%s"
         sebelum = v.sql(antre, (b,)).fetchone()[0]
         terkirim = await v.send_text(b, teks)
-        # AI dijeda bila pesan terkirim atau masuk antrean kirim ulang; gagal permanen tidak menjeda
+        #  AI dijeda bila pesan terkirim atau masuk antrean kirim ulang; gagal permanen tidak menjeda
         if terkirim or v.sql(antre, (b,)).fetchone()[0] > sebelum:
             s = await asyncio.to_thread(v.load, TENANT, b)
             s.human_takeover = True
@@ -1081,7 +1081,7 @@ def daftarkan_aksi_async(nama: str, area: str, penangan) -> None:
 
 async def dispatch_async(action: str, data: dict, token: str) -> tuple:
     if action not in ASYNC_API:
-        # PBKDF2 200 ribu putaran + query DB sinkron: jangan di event loop
+        #  PBKDF2 200 ribu putaran + query DB sinkron: jangan di event loop
         return await asyncio.to_thread(erp.dispatch, action, data, token)
     u, tolak = await asyncio.to_thread(erp.gerbang, action, ASYNC_API[action], token)
     if tolak:
@@ -1260,8 +1260,8 @@ def _selftest_growth() -> None:
     print("\nVEXRA GROWTH LULUS")
 
 
-# NEXUS + ENTERPRISE: tersambung otomatis
-# Sengaja tanpa try/except: bila gerbang kepatuhan gagal dipasang, server TIDAK boleh menyala (fail-closed).
+#  NEXUS + ENTERPRISE: tersambung otomatis
+#  Sengaja tanpa try/except: bila gerbang kepatuhan gagal dipasang, server TIDAK boleh menyala (fail-closed).
 import vexra_v31_nexus
 import vexra_v31_enterprise
 

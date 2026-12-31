@@ -51,9 +51,9 @@ from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
 
 E = os.getenv
-# Server produksi tidak boleh masuk mode uji
+#  Server produksi tidak boleh masuk mode uji
 UJI = "--selftest" in sys.argv and os.path.basename(sys.argv[0]).startswith(("vexra_v31_", "titan"))
-# Mode uji: basis data di memori, tanpa akses jaringan atau LLM
+#  Mode uji: basis data di memori, tanpa akses jaringan atau LLM
 if UJI:
     os.environ.update(
         VEXRA_DEV="1",
@@ -69,7 +69,7 @@ if UJI:
 
 import httpx
 
-# Kanal Telegram: modul murni; pembeli Telegram berid tg_<chat_id> dan memakai jalur logika yang sama dengan WA
+#  Kanal Telegram: modul murni; pembeli Telegram berid tg_<chat_id> dan memakai jalur logika yang sama dengan WA
 import vexra_v31_bersama as bersama
 import vexra_v31_telegram as TG
 import vexra_v31_suara as SUARA
@@ -97,7 +97,7 @@ def F(k: str, d: float) -> float:
 VERSION = "31.0.0"
 
 DB_PATH, DOCS = E("VEXRA_DB") or "vexra_v31_base.db", Path(E("VEXRA_DOCS", "docs"))
-# Nilai awal netral: nama, alamat, bank, WhatsApp, Telegram, kurir dan diskon diisi dari web (vexra_v31_setelan); env hanya cadangan.
+#  Nilai awal netral: nama, alamat, bank, WhatsApp, Telegram, kurir dan diskon diisi dari web (vexra_v31_setelan); env hanya cadangan.
 COMPANY, AGENT = E("COMPANY_NAME", "Toko Anda"), E("AGENT_NAME", "Asisten")
 WALKIN = E("WALKIN_FULL_ADDRESS", "")
 STAMP, SIGN = (
@@ -107,14 +107,14 @@ STAMP, SIGN = (
 WA_TOKEN, WA_PHONE = E("WA_ACCESS_TOKEN", ""), E("WA_PHONE_NUMBER_ID", "")
 WA_VERIFY, WA_SECRET = E("WA_VERIFY_TOKEN", ""), E("WHATSAPP_APP_SECRET", "")
 ADMIN_KEY, HMAC_KEY = E("ADMIN_API_KEY", ""), E("RECEIPT_HMAC_KEY", "")
-# Satu sumber acuan, dipakai bersama oleh ERP, panel, bank, omega, dan admin
+#  Satu sumber acuan, dipakai bersama oleh ERP, panel, bank, omega, dan admin
 TENANT = E("VEXRA_TENANT") or E("WA_PHONE_NUMBER_ID") or "default"
 for _k in ("BANK_TENANT", "TENANT"):
     if E(_k) and E(_k) != TENANT:
         raise SystemExit(
             f"{_k} sudah diganti VEXRA_TENANT dan nilainya beda dari '{TENANT}': set VEXRA_TENANT, hapus {_k}"
         )
-# Kunci API admin per tenant, format: tenant=kunci
+#  Kunci API admin per tenant, format: tenant=kunci
 ADMIN_TENANT_KEYS = [
     tuple(x.strip().split("=", 1)) for x in E("ADMIN_TENANT_KEYS", "").split(",") if "=" in x
 ]
@@ -128,18 +128,18 @@ import vexra_v31_llm as _G  # gerbang LLM tunggal
 
 LLM_KEY, LLM_MODEL, LLM_URL = _G.kunci(), _G.MODEL, _G.URL
 GRAPH = E("GRAPH_URL", "https://graph.facebook.com/v26.0")
-# Gabungkan pesan beruntun agar balasan terbaca utuh dan terpertimbangkan
+#  Gabungkan pesan beruntun agar balasan terbaca utuh dan terpertimbangkan
 DEBOUNCE = F("DEBOUNCE_SEC", 2.5)
-# Nilai bawaan 0 menahan setiap gambar bukti bayar; pelunasan otomatis berjalan lewat pencocokan mutasi bank (vexra_v31_plus)
+#  Nilai bawaan 0 menahan setiap gambar bukti bayar; pelunasan otomatis berjalan lewat pencocokan mutasi bank (vexra_v31_plus)
 AUTO_VERIFY_MAX = F("AUTO_VERIFY_MAX", 0.0)
 LEAD_DAYS, SAFETY_DAYS, TARGET_DAYS = F("LEAD_DAYS", 7), F("SAFETY_DAYS", 3), F("TARGET_DAYS", 30)
-# Jam tenang (MYT) untuk pesan proaktif (21.00-08.00)
+#  Jam tenang (MYT) untuk pesan proaktif (21.00-08.00)
 REF_DISC, QUIET = F("REF_DISCOUNT", 5.0), (21, 8)
 HOLD_HOURS, MIN_MARGIN = F("HOLD_HOURS", 12), F("MIN_MARGIN", 0.20)
 REVIEW_HOURS = F(
     "REVIEW_HOURS", 24
 )  # Lama stok tetap dicadangkan (jam) selama bukti bayar diperiksa
-# Detik: pengambilalihan staf berakhir setelah pembeli diam selama ini (ubah dengan /setttl <menit>)
+#  Detik: pengambilalihan staf berakhir setelah pembeli diam selama ini (ubah dengan /setttl <menit>)
 TTL = F("TAKEOVER_TTL_MIN", 120) * 60
 if not DEV and not (WA_SECRET and WA_VERIFY and ADMIN_KEY and HMAC_KEY):
     raise SystemExit(
@@ -160,7 +160,7 @@ except Exception:
 
 
 def now() -> str:
-    # Presisi mikrodetik tetap menjaga perbandingan teks created_at tetap benar di batas detik
+    #  Presisi mikrodetik tetap menjaga perbandingan teks created_at tetap benar di batas detik
     """Mengembalikan waktu UTC saat ini dalam format ISO-8601 dengan presisi mikrodetik tetap."""
     return datetime.now(timezone.utc).isoformat(timespec="microseconds")
 
@@ -187,11 +187,11 @@ def period() -> str:
 import functools
 from vexra_v31_titik import Kait, Titik
 
-# Satu implementasi pembulatan uang untuk seluruh mesin
+#  Satu implementasi pembulatan uang untuk seluruh mesin
 from vexra_v31_uang import r2, sen
 import vexra_v31_rujukan as rujukan
 
-# Satu implementasi pohon Merkle RFC 6962 untuk seluruh mesin
+#  Satu implementasi pohon Merkle RFC 6962 untuk seluruh mesin
 import vexra_v31_merkle as MK
 
 
@@ -200,7 +200,7 @@ def eq(a: str, b: str) -> bool:
     return hmac.compare_digest(a.encode(), b.encode())  # aman untuk masukan non-ASCII
 
 
-# ---- Basis data ----
+#  ---- Basis data ----
 _lock = threading.RLock()
 _db = pg.connect(DB_PATH, check_same_thread=False, isolation_level=None)
 _db.row_factory = pg.Row
@@ -242,7 +242,7 @@ migrasi.naik(_db, "001_ledger_qty_diskon")
 
 
 def sql(q: str, a: tuple = ()):
-    # Setiap utas memiliki koneksi sendiri (db.Kolam); pembacaan tidak mengantre pada _lock
+    #  Setiap utas memiliki koneksi sendiri (db.Kolam); pembacaan tidak mengantre pada _lock
     """Menjalankan pernyataan berparameter pada koneksi utas pemanggil dan mengembalikan kursor."""
     return _db.execute(q, a)
 
@@ -273,7 +273,7 @@ class OutOfStock(Exception):
     pass
 
 
-# ---- Katalog, sesi, CRM ----
+#  ---- Katalog, sesi, CRM ----
 _DEMO: Dict[str, Dict[str, Any]] = {
     "A": dict(
         price=150.0,
@@ -297,7 +297,7 @@ _DEMO: Dict[str, Dict[str, Any]] = {
         pitch="Berbaloi untuk modal awal atau uji pasaran, ikut keadaan sebenar.",
     ),
 }
-# Produksi: katalog awalnya kosong dan diisi melalui menu Inventory di /app. Mutu contoh A/B/C hanya untuk pengembangan dan pengujian.
+#  Produksi: katalog awalnya kosong dan diisi melalui menu Inventory di /app. Mutu contoh A/B/C hanya untuk pengembangan dan pengujian.
 GRADES: Dict[str, Dict[str, Any]] = dict(_DEMO) if os.getenv("VEXRA_DEV") == "1" else {}
 def label(kode: str) -> str:
     """Nama produk untuk ditampilkan; kode tanpa nama (katalog contoh DEV) tetap berbunyi "Gred X"."""
@@ -407,7 +407,7 @@ class Sess:
 _FIELDS = {f.name for f in fields(Sess)}
 
 
-# Tutup baru 72 jam setelah pelunasan agar perubahan rute dan keluhan tetap tertaut ke pesanan
+#  Tutup baru 72 jam setelah pelunasan agar perubahan rute dan keluhan tetap tertaut ke pesanan
 def order_closed(s: Sess) -> bool:
     """Mengembalikan True apabila pesanan telah lunas dan masa perubahan 72 jam telah berakhir."""
     return s.paid_verified and bool(s.paid_at) and time.time() - s.paid_at > 72 * 3600
@@ -423,11 +423,11 @@ def load(tenant: str, buyer: str) -> Sess:
     if not r:
         return Sess(buyer_id=buyer, tenant_id=tenant)
     try:
-        # Toleransi terhadap perbedaan skema
+        #  Toleransi terhadap perbedaan skema
         return Sess(**{k: v for k, v in json.loads(r["data"]).items() if k in _FIELDS})
     except Exception as e:
-        # Jangan mengulang dari seq=1 (akan bertabrakan dengan ORD-<buyer>-1) dan jangan membuang status pembayaran atau pengambilalihan tanpa jejak:
-        # lanjutkan nomor pesanan dari invois yang ada dan serahkan sesi kepada staf untuk ditinjau.
+        #  Jangan mengulang dari seq=1 (akan bertabrakan dengan ORD-<buyer>-1) dan jangan membuang status pembayaran atau pengambilalihan tanpa jejak:
+        #  lanjutkan nomor pesanan dari invois yang ada dan serahkan sesi kepada staf untuk ditinjau.
         log.error("sesi rusak %s:%s (%s) -> takeover manual", tenant, buyer, type(e).__name__)
         n = 0
         try:
@@ -457,8 +457,8 @@ def save(s: Sess) -> None:
 
 
 def cust(tenant: str, buyer: str, name: str = "") -> pg.Row:
-    # Kode heksadesimal 8 karakter (REF_RE mensyaratkan 8 karakter) dapat bertabrakan antarpembeli (UNIQUE tenant+ref_code);
-    # bila bertabrakan, kode dihitung ulang dengan salt.
+    #  Kode heksadesimal 8 karakter (REF_RE mensyaratkan 8 karakter) dapat bertabrakan antarpembeli (UNIQUE tenant+ref_code);
+    #  bila bertabrakan, kode dihitung ulang dengan salt.
     """Mengembalikan data pelanggan; dibuat beserta kode rujukan unik apabila belum ada."""
     for i in range(20):
         code = (
@@ -552,7 +552,7 @@ def tier_pct(q: int) -> float:
     return next((p for n, p in TIERS if q >= n), 0.0)
 
 
-# Batas bawah persentase margin per pesanan
+#  Batas bawah persentase margin per pesanan
 FLOOR_PCT = F("ORDER_FLOOR_PCT", 0.05)
 
 
@@ -601,7 +601,7 @@ def room(
 
 
 def quote(s: Sess) -> Dict[str, float]:
-    # Pembeli belum memilih mutu: panel dan pusat komando tetap dapat menampilkan penawaran
+    #  Pembeli belum memilih mutu: panel dan pusat komando tetap dapat menampilkan penawaran
     """Menghitung harga pesanan dan mengembalikan rinciannya (gross, discount, revenue, cogs, total, net, ...).
 
     Diskon diterapkan menurut urutan prioritas tetap (manual, promo, tingkatan, rujukan, negosiasi, kredit),
@@ -663,8 +663,8 @@ def quote(s: Sess) -> Dict[str, float]:
     )
 
 
-# ---- Deteksi maksud, bahasa, dan suasana ----
-# Leksikon terkompilasi: pola sengaja mencakup bahasa Melayu, Indonesia, dan Inggris.
+#  ---- Deteksi maksud, bahasa, dan suasana ----
+#  Leksikon terkompilasi: pola sengaja mencakup bahasa Melayu, Indonesia, dan Inggris.
 CONFIRM = re.compile(r"\b(ya|iya|yes|ok|oke|okey|confirm|sahkan|betul|setuju|gas|fix|boleh)\b")
 NEG = re.compile(r"\b(tak|tidak|nggak|gak|ga|batal|cancel|jangan|belum)\b")
 WALKIN_RE = re.compile(r"\b(walk[ -]?in|datang sendiri|ke lokasi|ambil sendiri)\b")
@@ -820,11 +820,11 @@ def looks_like_address(low: str) -> bool:
     """Heuristik: teks lebih menyerupai alamat pengiriman daripada pesanan, nominal, atau pertanyaan pembayaran."""
     if GRADE_RE.search(low) or QTY_RE.search(low) or amounts(low) or PAY_HOW.search(low):
         return False
-    # Kalimat tiga kata atau lebih yang memuat petunjuk alamat diperlakukan sebagai alamat
+    #  Kalimat tiga kata atau lebih yang memuat petunjuk alamat diperlakukan sebagai alamat
     return len(low.split()) >= 3 and bool(ADDR_HINT.search(low))
 
 
-# ---- Perute semantik (transformer opsional) ----
+#  ---- Perute semantik (transformer opsional) ----
 SEM_BANK = {
     "nego": [
         "mahal sangat",
@@ -902,7 +902,7 @@ class Sem:
         """Membangun indeks frasa dan memuat transformer lokal apabila ``SEM_MODEL`` diisi."""
         self.labels = [(k, x) for k, v in self.bank.items() for x in v]
         self.ngr = [self._ng(x) for _, x in self.labels]
-        # transformer lokal (MiniLM multibahasa dan sejenisnya)
+        #  transformer lokal (MiniLM multibahasa dan sejenisnya)
         if E("SEM_MODEL"):
             try:
                 from sentence_transformers import SentenceTransformer
@@ -934,7 +934,7 @@ class Sem:
 
 SEM = Sem(SEM_BANK)
 
-# ---- Bandit A/B untuk pembuka percakapan ----
+#  ---- Bandit A/B untuk pembuka percakapan ----
 OPENERS = {
     "direct": "Hai, saya {a} dari {c}. Nak tengok gred apa dan berapa unit?",
     "consult": "Hai, saya {a} dari {c}. Boleh kongsi untuk apa stok ini digunakan? Saya cadangkan gred yang paling sesuai.",
@@ -950,7 +950,7 @@ def ab_pick(tenant: str) -> str:
         r = sql(
             "SELECT shown,won FROM ab WHERE tenant_id=%s AND variant=%s", (tenant, v)
         ).fetchone()
-        # Pengambilan sampel Thompson
+        #  Pengambilan sampel Thompson
         x = random.betavariate(1 + r["won"], 1 + max(0, r["shown"] - r["won"]))
         if x > bs:
             best, bs = v, x
@@ -969,7 +969,7 @@ def ab_win(s: Sess) -> None:
     nego.ab_win27(_ab_win_inti, s)
 
 
-# ---- Negosiasi dan persediaan ----
+#  ---- Negosiasi dan persediaan ----
 NEGO_SHARE = (0.0, 0.25, 0.45, 0.60)
 
 
@@ -989,7 +989,7 @@ def _negotiate_inti(s: Sess, ask: Optional[float]) -> List[str]:
     inv = get_invoice(s)
     if inv and (inv["status"] == "HELD" or paid_so_far(s) > 0):
         return ["Harga invois ini sudah dikunci kerana ada bayaran atau semakan."]
-    # perubahan harga membatalkan invois lama; diterbitkan kembali saat pembeli siap membayar
+    #  perubahan harga membatalkan invois lama; diterbitkan kembali saat pembeli siap membayar
     cancel_invoice(s)
     s.bargain_round += 1
     s.nego_discount = 0.0
@@ -1106,7 +1106,7 @@ def stock_alerts(tenant: str) -> List[str]:
     return out
 
 
-# ---- Dokumen ----
+#  ---- Dokumen ----
 def make_doc(
     title: str, no: str, rows: List[tuple], total: Optional[float] = None, tenant: str = "default"
 ) -> str:
@@ -1156,7 +1156,7 @@ def make_doc(
         return str(p)
 
 
-# ---- Forensik pembayaran ----
+#  ---- Forensik pembayaran ----
 def after_payment(s: Sess, R: List[str], D: List[str], L: List[str]) -> str:
     """Melanjutkan pesanan setelah invois terbit (rute pengiriman dan pemesanan kurir).
 
@@ -1198,7 +1198,7 @@ def after_payment(s: Sess, R: List[str], D: List[str], L: List[str]) -> str:
         )
         s.bill_done = True
     if s.track == "SHORT_LALAMOVE" and s.courier_owner == "AI_SYSTEM" and not s.llm_requested:
-        # sistem membuat ID "LLM-..." palsu dan memberi tahu pembeli bahwa pemesanan selesai
+        #  sistem membuat ID "LLM-..." palsu dan memberi tahu pembeli bahwa pemesanan selesai
         s.llm_requested = True
         audit(s, "LALAMOVE_REQUEST", {"dest": s.dest})
         alert = f"TEMPAH LALAMOVE MANUAL {s.buyer_id} {s.order_id} ke: {s.dest}. Setelah siap: /booked {s.buyer_id} <rujukan>"
@@ -1208,7 +1208,7 @@ def after_payment(s: Sess, R: List[str], D: List[str], L: List[str]) -> str:
     return alert
 
 
-# ---- Mesin keputusan deterministik ----
+#  ---- Mesin keputusan deterministik ----
 TRUST = {
     True: "Alur transaksi kami jelas: (1) semak gred, (2) invois, (3) bayaran ke akaun rasmi, (4) resit & bil hantar dijana.",
     False: "Alurnya jelas ya: cek gred dulu, invois keluar, bayar ke akaun resmi, lalu resit & bil kirim terbit.",
@@ -1343,7 +1343,7 @@ def brain_inti(s: Sess, text: str, bill_text: Optional[str], bill_sha: Optional[
     import vexra_v31_lokal as lk
 
     if not lk.bot_boleh(s.tenant_id):
-        # mata uang pusat belum dikunci: tanpa harga, tanpa bayaran; otomatis pulih setelah dikunci
+        #  mata uang pusat belum dikunci: tanpa harga, tanpa bayaran; otomatis pulih setelah dikunci
         audit(s, "LOKAL_BELUM_SIAP")
         netral = {"Bahasa Indonesia": "Terima kasih. Staf kami akan membalas Anda.", "Bahasa Melayu": "Terima kasih. Staf kami akan balas anda."}
         return res([netral.get(lk.bahasa_bot(s.tenant_id), "Thank you. Our staff will reply to you.")], alert="Bot ditahan: kunci negara dan mata uang pusat di menu Settings pada /app.")
@@ -1458,7 +1458,7 @@ def brain_inti(s: Sess, text: str, bill_text: Optional[str], bill_sha: Optional[
             R.append(f"Stok {label(s.grade)} tinggal {left} unit.")
             s.qty = left
     if (s.grade, s.qty, s.sku) != before and not s.paid_verified:
-        # Menyebut mutu yang sama sekali lagi tidak membatalkan invois.
+        #  Menyebut mutu yang sama sekali lagi tidak membatalkan invois.
         if (s.grade, s.qty) != before[:2]:
             s.nego_discount, s.bargain_round = 0.0, 0
         cancel_invoice(s)
@@ -1519,7 +1519,7 @@ def brain_inti(s: Sess, text: str, bill_text: Optional[str], bill_sha: Optional[
                 f"Tambah {nt[0] - s.qty} unit lagi ke {nt[0]} unit, anda dapat diskaun volume {nt[1] * 100:.0f}%."
             )
         if 0 < stock_left(s) <= 5:
-            # pesan kelangkaan hanya bila memang benar
+            #  pesan kelangkaan hanya bila memang benar
             R.append(f"Stok {label(s.grade)} tinggal {stock_left(s)} unit sahaja.")
 
     if s.awaiting_addr and bill_text is None and looks_like_address(low):
@@ -1724,7 +1724,7 @@ def digest(tenant: str) -> str:
     )
 
 
-# ---- Skema tambahan ----
+#  ---- Skema tambahan ----
 migrasi.naik(_db, "002_bill_dan_audit")
 _db.executescript("""
 CREATE TABLE IF NOT EXISTS ent_varian(tenant_id TEXT NOT NULL, sku TEXT NOT NULL, induk TEXT NOT NULL, kode TEXT NOT NULL,
@@ -1762,7 +1762,7 @@ def kv_set(k: str, v: str) -> None:
     sql("INSERT INTO kv VALUES(%s,%s) ON CONFLICT (k) DO UPDATE SET v=excluded.v", (k, v))
 
 
-# Kotak hitam berantai (hanya tambah + rantai hash)
+#  Kotak hitam berantai (hanya tambah + rantai hash)
 def _chain(prev: str, row: tuple) -> str:
     """Menghitung tautan rantai audit berikutnya: HMAC atas hash sebelumnya dan baris data."""
     return hmac.new(
@@ -1790,7 +1790,7 @@ def audit(s: "Sess", event: str, d: Optional[dict] = None) -> None:
         own = not _db.in_transaction
         if own:
             _db.execute("BEGIN")
-            # pembacaan dan penulisan kepala rantai juga atomik antarproses (tanpa ini, uvicorn --workers N akan mencabangkan rantai)
+            #  pembacaan dan penulisan kepala rantai juga atomik antarproses (tanpa ini, uvicorn --workers N akan mencabangkan rantai)
             _db.execute("SELECT pg_advisory_xact_lock(hashtext(current_schema()))")
         try:
             prev = audit_head()
@@ -1824,7 +1824,7 @@ def audit_verify() -> bool:
     return True
 
 
-# Normalisasi bahasa gaul Melayu / Indonesia / Inggris
+#  Normalisasi bahasa gaul Melayu / Indonesia / Inggris
 SLANG = {
     "sy": "saya",
     "sya": "saya",
@@ -1860,7 +1860,7 @@ def norm(t: str) -> str:
     return re.sub(r"\b(gred|grade)([abc])\b", r"\1 \2", low)
 
 
-# Tombol darurat dan sakelar otomatis saat operator tidak aktif
+#  Tombol darurat dan sakelar otomatis saat operator tidak aktif
 def panic(tenant: str) -> bool:
     """Bernilai True apabila tombol darurat tenant aktif."""
     return kv_get(f"panic:{tenant}") == "1"
@@ -1889,7 +1889,7 @@ def dead_man(tenant: str) -> List[str]:
     return bad
 
 
-# Skor kredit dan peningkatan kepercayaan bertahap
+#  Skor kredit dan peningkatan kepercayaan bertahap
 def buyer_risk(tenant: str, buyer: str) -> int:
     """Skor risiko pembeli berdasarkan riwayat invois dan pembayarannya."""
 
@@ -1923,18 +1923,18 @@ def auto_limit(tenant: str, buyer: str) -> float:
     r = sql(
         "SELECT orders FROM customers WHERE tenant_id=%s AND buyer_id=%s", (tenant, buyer)
     ).fetchone()
-    # naik perlahan hingga 2x untuk rekam jejak bersih
+    #  naik perlahan hingga 2x untuk rekam jejak bersih
     return AUTO_VERIFY_MAX * min(2.0, 1.0 + 0.1 * (r["orders"] if r else 0))
 
 
-# Penyewaan stok (kunci lunak), invois terkunci, rujukan pembayaran unik
+#  Penyewaan stok (kunci lunak), invois terkunci, rujukan pembayaran unik
 def expire_invoices() -> List[pg.Row]:
     """Menandai invois OPEN yang lewat tenggat sebagai kedaluwarsa (kecuali uang sudah terverifikasi) dan
     mengembalikan baris yang terdampak. Satu pernyataan: invois yang baru saja lunas/ditahan pekerja lain tidak tertimpa.
     """
     return sql(
         "UPDATE invoices i SET status='EXPIRED' WHERE status='OPEN' AND expires<%s AND NOT EXISTS (SELECT 1 FROM bill_checks b WHERE "
-        # uang sudah diterima
+        #  uang sudah diterima
         "b.tenant_id=i.tenant_id AND b.order_id=i.order_id AND b.status='VERIFIED') RETURNING *",
         (time.time(),),
     ).fetchall()
@@ -2050,7 +2050,7 @@ def baris_cabang(tenant: str) -> list:
 
 
 def issue_invoice(s: "Sess") -> Optional[pg.Row]:
-    # pemeriksaan stok dan penulisan invois harus atomik ANTARPROSES; kunci memori saja akan menjual stok yang sama berulang kali
+    #  pemeriksaan stok dan penulisan invois harus atomik ANTARPROSES; kunci memori saja akan menjual stok yang sama berulang kali
     """Menerbitkan invois pesanan atau mengembalikan invois yang sudah ada.
 
     Pemeriksaan ketersediaan dan penulisan invois berlangsung dalam satu transaksi. Total invois = total penawaran
@@ -2096,7 +2096,7 @@ def issue_invoice(s: "Sess") -> Optional[pg.Row]:
         return get_invoice(s)
 
 
-# Promosi dijaga pemutus sirkuit
+#  Promosi dijaga pemutus sirkuit
 def best_promo(s: "Sess") -> Optional[pg.Row]:
     """Promosi aktif terbaik untuk sesi; tidak diberikan saat darurat atau ketika rata-rata margin terkini
     terlalu tipis.
@@ -2117,7 +2117,7 @@ def best_promo(s: "Sess") -> Optional[pg.Row]:
     ).fetchone()
 
 
-# Stok yang lambat terjual boleh dinegosiasikan lebih jauh (tetap di atas batas bawah)
+#  Stok yang lambat terjual boleh dinegosiasikan lebih jauh (tetap di atas batas bawah)
 def _nego_boost_inti(s: "Sess") -> float:
     """Ruang negosiasi tambahan untuk mutu yang lambat terjual (tetap di atas batas bawah)."""
     since = (datetime.now(timezone.utc) - timedelta(days=30)).isoformat()
@@ -2146,7 +2146,7 @@ def upsell_for(s: "Sess", ask_total: float) -> str:
     return ""
 
 
-# Persona pembeli, emosi, dan keluhan mutu
+#  Persona pembeli, emosi, dan keluhan mutu
 def persona_type(s: "Sess", low: str) -> str:
     """Menggolongkan pembeli (penawar, peragu, ...) dari pesan dan riwayat negosiasi."""
     if DISC_ASK.search(low) or s.bargain_round >= 2:
@@ -2169,7 +2169,7 @@ GRADE_CLAIM = re.compile(
     r"(isi (?:bal|unit).{0,30}(?:tak sama|lain|campur|teruk)|tak sama (?:dengan )?(?:gred|grade)|bukan (?:gred|grade) [abc]|barang (?:rosak|koyak|teruk))"
 )
 
-# Forensik tambahan
+#  Forensik tambahan
 EDITORS = (b"photoshop", b"canva", b"gimp", b"picsart", b"snapseed", b"pixelmator", b"ilovepdf")
 
 
@@ -2223,7 +2223,7 @@ BOBOT_RISIKO = {
     "akaun": 60,
     "tanpa_mutasi_bank": 50,
     "nominal": 40,
-    # asumsi awal
+    #  asumsi awal
     "terlalu_banyak_percubaan": 40,
     "tarikh": 25,
     "tanpa_ref": 15,
@@ -2264,7 +2264,7 @@ def bukti_bank(tenant: str, nominal: float, order: str = "") -> str:
         hit = [x[0] for x in rows_ if rujukan.cari_rujukan(x[1], [punya])]
         if len(hit) == 1:
             return hit[0]
-    # rujukan invois lain APA PUN statusnya: uang yang menyebut invois kedaluwarsa/batal/lunas milik orang lain
+    #  rujukan invois lain APA PUN statusnya: uang yang menyebut invois kedaluwarsa/batal/lunas milik orang lain
     bebas = [x[0] for x in rows_ if not sql(
         "SELECT 1 FROM invoices WHERE tenant_id=%s AND pay_ref IS NOT NULL AND pay_ref<>%s AND strpos(%s, pay_ref)>0 LIMIT 1",
         (tenant, punya, rujukan.padat(x[1])),
@@ -2475,7 +2475,7 @@ def pakai_mutasi(s, f) -> None:
         raise pg.IntegrityError("mutasi sudah terpakai")
 
 
-# ---- Buku besar tunggal (universal journal): satu tabel, satu penulis (jurnal_post) ----
+#  ---- Buku besar tunggal (universal journal): satu tabel, satu penulis (jurnal_post) ----
 for _q in (
     "CREATE TABLE IF NOT EXISTS gl_entries(id BIGSERIAL PRIMARY KEY, day TEXT, memo TEXT, src TEXT UNIQUE, by_user TEXT)",
     "CREATE TABLE IF NOT EXISTS gl_lines(entry_id BIGINT, account TEXT, debit BIGINT, credit BIGINT)",
@@ -2487,14 +2487,14 @@ for _q in (
     sql(_q)
 migrasi.naik(_db, "004_jurnal_dimensi")
 migrasi.naik(_db, "017_jurnal_cabang")
-# Jurnal terposting tidak diubah atau dihapus; koreksi lewat jurnal balik. Kolom dimensi dan cabang boleh dilengkapi.
+#  Jurnal terposting tidak diubah atau dihapus; koreksi lewat jurnal balik. Kolom dimensi dan cabang boleh dilengkapi.
 for _nama, _kapan, _tabel in (
     ("gl_kepala_tetap", "UPDATE OF id, day, memo, src, by_user OR DELETE", "gl_entries"),
     ("gl_baris_tetap", "UPDATE OF entry_id, account, debit, credit OR DELETE", "gl_lines"),
 ):
     _db.execute(f"CREATE OR REPLACE TRIGGER {_nama} BEFORE {_kapan} ON {_tabel} FOR EACH ROW EXECUTE FUNCTION tolak_ubah()")
 AKUN_KAS_SETARA = ("1000", "1050", "1060", "1070")
-# dimensi controlling: pusat biaya/laba dan aturan penurunannya (dikelola vexra_v31_dimensi)
+#  dimensi controlling: pusat biaya/laba dan aturan penurunannya (dikelola vexra_v31_dimensi)
 sql("CREATE TABLE IF NOT EXISTS co_pusat(kode TEXT PRIMARY KEY, jenis TEXT NOT NULL CHECK(jenis IN ('CC','PC')), "
     "nama TEXT NOT NULL, segment TEXT NOT NULL DEFAULT '', induk TEXT NOT NULL DEFAULT '', aktif SMALLINT NOT NULL DEFAULT 1)")
 sql("CREATE TABLE IF NOT EXISTS co_aturan(id BIGSERIAL PRIMARY KEY, akun TEXT NOT NULL DEFAULT '', sumber TEXT NOT NULL "
@@ -2536,13 +2536,13 @@ ACCOUNTS = {
     "2450": ("Provisi kontrak merugi", "L"),
     "5650": ("Beban provisi kontrak merugi", "X"),
     "2400": ("Pendapatan diterima di muka", "L"),
-    # satu kode satu arti: semua akun didaftarkan di sini, modul tidak boleh menimpa
+    #  satu kode satu arti: semua akun didaftarkan di sini, modul tidak boleh menimpa
     "1150": ("Piutang usaha proyek", "A"),
     "1590": ("Akumulasi penyusutan", "A"),
     "1600": ("Aset tetap", "A"),
     "2150": ("Hutang reimburse karyawan", "L"),
     "2650": ("Rebate terutang", "L"),
-    # vexra_v31_loyalti
+    #  vexra_v31_loyalti
     "1020": ("Kliring pembayaran non-tunai", "A"),
     "2420": ("Pendapatan ditangguhkan poin loyalti", "L"),
     "2430": ("Voucher belum dipakai", "L"),
@@ -2573,7 +2573,7 @@ ACCOUNTS = {
     "2190": ("Komisi terutang modul", "L"),
     "2210": ("Pajak terutang modul", "L"),
     "5220": ("Kemasan", "X"),
-    # kepemilikan grup (vexra_v31_grup): 1710, 3300, 3310 hanya muncul di neraca konsolidasi
+    #  kepemilikan grup (vexra_v31_grup): 1710, 3300, 3310 hanya muncul di neraca konsolidasi
     "1700": ("Investasi pada entitas anak", "A"),
     "1710": ("Goodwill", "A"),
     "1720": ("Investasi ekuitas (sisa kepentingan)", "A"),
@@ -2581,7 +2581,7 @@ ACCOUNTS = {
     "3310": ("Laba teratribusi ke non-pengendali", "E"),
     "4950": ("Laba pelepasan entitas anak", "R"),
     "5970": ("Rugi pelepasan entitas anak", "X"),
-    # IAS 29 (vexra_v31_ias29): hanya muncul di neraca konsolidasi
+    #  IAS 29 (vexra_v31_ias29): hanya muncul di neraca konsolidasi
     "5020": ("Selisih biaya standar produksi", "X"),
     "4960": ("Laba posisi moneter neto", "R"),
     "5975": ("Rugi posisi moneter neto", "X"),
@@ -2622,7 +2622,7 @@ def jurnal_post(day: str, memo: str, lines: list, src: str, by: str = "system", 
     db/skema: koneksi komponen lain pada basis data yang sama, supaya jurnal ikut transaksinya.
     Elemen ke-5 baris = dimensi yang disalin apa adanya (jurnal balik dan alokasi)."""
     ex, p = db or _db, skema + "." if skema else ""
-    # kepala dan baris jurnal harus tersimpan bersama
+    #  kepala dan baris jurnal harus tersimpan bersama
     if not ex.in_transaction:
         with tx() if db is None else db.tx():
             return jurnal_post(day, memo, lines, src, by, entity, db=db, skema=skema,
@@ -2650,7 +2650,7 @@ def jurnal_post(day: str, memo: str, lines: list, src: str, by: str = "system", 
     return True
 
 
-# dipasang lapisan ERP: jurnal berpasangan dalam transaksi yang sama dengan pembayaran
+#  dipasang lapisan ERP: jurnal berpasangan dalam transaksi yang sama dengan pembayaran
 jurnal_hook = Kait("jurnal_hook")
 
 
@@ -2689,7 +2689,7 @@ def finalize_payment(
             if f["ref"]:
                 sql("INSERT INTO pay_refs VALUES(%s,%s,%s)", (s.tenant_id, f["ref"], s.order_id))
             pakai_mutasi(s, f)
-            # ongkir yang dibukukan = yang ditagih di invois; /set sesudah invois terbit tidak mengubahnya
+            #  ongkir yang dibukukan = yang ditagih di invois; /set sesudah invois terbit tidak mengubahnya
             ongkir = r2(q["total"] - q["revenue"])
             biaya_kirim = s.ship_cost if s.ship_cost is not None else ongkir
             sql(
@@ -2781,7 +2781,7 @@ def finalize_payment(
     return True
 
 
-# Laporan: kebocoran, pergeseran, radar, prakiraan, simulasi bayangan, studi kasus
+#  Laporan: kebocoran, pergeseran, radar, prakiraan, simulasi bayangan, studi kasus
 def monthly_report(tenant: str, per: str) -> str:
     """Ringkasan laba rugi untuk satu tenant dan periode akuntansi."""
     r = sql(
@@ -2923,17 +2923,17 @@ async def admin_extra(tenant: str, p: List[str]) -> Optional[List[str]]:
                 (period(), tenant, p[1], p[2][:30], money(p[3])),
             )
             return ["OK"]
-        # /promo KOD A pct min_qty kuota hari
+        #  /promo KOD A pct min_qty kuota hari
         if c == "/promo" and len(p) == 7 and p[2].upper() in GRADES:
             try:
                 promo_simpan(tenant, p[1], p[2], money(p[3]) / 100, int(p[4]), int(p[5]), money(p[6]))
             except ValueError as e:
                 return [str(e)]
             return ["Promo aktif."]
-        # jumlah yang BENAR-BENAR diterima bank
+        #  jumlah yang BENAR-BENAR diterima bank
         if c == "/bank" and len(p) == 2:
             amt = money(p[1])
-            # satu rumus dengan pencocokan mutasi otomatis: sisa terutang dalam sen, bukan total float
+            #  satu rumus dengan pencocokan mutasi otomatis: sisa terutang dalam sen, bukan total float
             terbuka = sql(
                 "SELECT * FROM invoices WHERE tenant_id=%s AND status IN ('OPEN','HELD')", (tenant,)
             ).fetchall()
@@ -2964,10 +2964,10 @@ def money(v: str) -> float:
     return x
 
 
-# ---- LLM: penghalusan bahasa, jawaban bebas, OCR ----
-# penghitung proses: pesan masuk, galat LLM, status token WhatsApp
+#  ---- LLM: penghalusan bahasa, jawaban bebas, OCR ----
+#  penghitung proses: pesan masuk, galat LLM, status token WhatsApp
 ST: Dict[str, Any] = {"n_in": 0, "llm_fail": 0, "token": "?", "tg": "?"}
-# pemutus sirkuit LLM: 3 kegagalan beruntun -> nonaktif selama 60 detik di semua worker
+#  pemutus sirkuit LLM: 3 kegagalan beruntun -> nonaktif selama 60 detik di semua worker
 BR_GAGAL, BR_JEDA = 3, 60.0
 
 
@@ -3114,16 +3114,16 @@ async def ocr(data: bytes, mime: str) -> str:
     )
 
 
-# ---- WhatsApp Cloud API ----
+#  ---- WhatsApp Cloud API ----
 def H() -> dict:
     """Header otorisasi untuk panggilan WhatsApp Cloud API."""
     return {"Authorization": f"Bearer {WA_TOKEN}"}
 
 
 _WA = {"perm": False}
-# ID pesan WhatsApp yang sedang diproses (kunci idempotensi untuk efek samping)
+#  ID pesan WhatsApp yang sedang diproses (kunci idempotensi untuk efek samping)
 EVENT = contextvars.ContextVar("wa_event", default="")
-# kampanye memiliki percobaan ulang sendiri -> jangan digandakan
+#  kampanye memiliki percobaan ulang sendiri -> jangan digandakan
 NO_OUTBOX = contextvars.ContextVar("no_outbox", default=False)
 
 
@@ -3166,7 +3166,7 @@ async def wa_post(body: dict, _ob: bool = False) -> bool:
             log.error("WA error (%s)", type(e).__name__)
         await asyncio.sleep(1.5 * (i + 1))
     if not _ob:
-        # Kegagalan kirim masuk ke kotak keluar persisten dengan jeda bertahap.
+        #  Kegagalan kirim masuk ke kotak keluar persisten dengan jeda bertahap.
         ob_add(body)
         jejak_keluar(body, "ANTRE_ULANG", _ob)
     return False
@@ -3304,7 +3304,7 @@ async def wa_media(mid: str) -> tuple:
             raise ValueError("berkas terlalu besar atau URL tidak tersedia")
         r = await c.get(m["url"], headers=H())
     if r.status_code >= 300 or len(r.content) > 10_000_000:
-        # file_size dari metadata bisa kosong atau keliru; ukur isi sebenarnya
+        #  file_size dari metadata bisa kosong atau keliru; ukur isi sebenarnya
         raise ValueError("berkas ditolak")
     return r.content, m.get("mime_type", "image/jpeg")
 
@@ -3334,7 +3334,7 @@ async def deliver(
     for i, b in enumerate(bubbles):
         if tg:
             await TG.mengetik(to)  # indikator Telegram padam setelah 5 dtk
-        # ritme pengetikan yang wajar
+        #  ritme pengetikan yang wajar
         await asyncio.sleep(min(5.0, 0.5 + len(b) * 0.03) * random.uniform(0.8, 1.25))
         if quick and i == len(bubbles) - 1:
             await send_buttons(to, b, quick)
@@ -3342,7 +3342,7 @@ async def deliver(
             await send_text(to, b)
 
 
-# ---- Tindak lanjut dan penjadwal (mematuhi persetujuan, jam tenang, jendela 24 jam) ----
+#  ---- Tindak lanjut dan penjadwal (mematuhi persetujuan, jam tenang, jendela 24 jam) ----
 MARKETING = {"reorder"}
 
 
@@ -3387,7 +3387,7 @@ def plan_followups(s: Sess) -> None:
 def fu_facts(s: Sess, kind: str) -> List[str]:
     """Baris fakta untuk pesan tindak lanjut jenis tertentu."""
     q = quote(s)
-    # baki dan rujukan WAJIB diambil dari invois yang sudah diterbitkan, bukan dari penawaran baru
+    #  baki dan rujukan WAJIB diambil dari invois yang sudah diterbitkan, bukan dari penawaran baru
     if kind == "pay_reminder":
         inv = get_invoice(s)
         if not inv:
@@ -3411,7 +3411,7 @@ async def run_followups() -> None:
     """Mengirim tindak lanjut yang jatuh tempo dengan mematuhi persetujuan, jam tenang, dan jendela 24 jam."""
     lt = local()
     if lt.hour >= QUIET[0] or lt.hour < QUIET[1]:
-        # jam tenang: tanpa pesan proaktif
+        #  jam tenang: tanpa pesan proaktif
         return
     for r in sql(
         "SELECT * FROM followups WHERE status='PENDING' AND due<=%s ORDER BY due LIMIT 20",
@@ -3437,7 +3437,7 @@ async def run_followups() -> None:
                 if not facts:
                     st = "CANCELLED"
                 elif TG.untuk_tg(r["buyer_id"]) or time.time() - (c["last_inbound"] or 0) < 23 * 3600:
-                    # Telegram tidak punya jendela 24 jam maupun templat: teks bebas sah selama pembeli tidak opt-out
+                    #  Telegram tidak punya jendela 24 jam maupun templat: teks bebas sah selama pembeli tidak opt-out
                     await deliver(r["buyer_id"], await humanize(s, "", facts))
                     s.hist = (s.hist + [["B", " | ".join(facts)[:300]]])[-8:]
                     save(s)
@@ -3450,9 +3450,9 @@ async def run_followups() -> None:
             sql("UPDATE followups SET status=%s WHERE id=%s", (st, r["id"]))
 
 
-# Jadwal: SATU daftar tugas berurutan. Setiap tugas terisolasi; satu kegagalan tidak membatalkan tugas lain.
+#  Jadwal: SATU daftar tugas berurutan. Setiap tugas terisolasi; satu kegagalan tidak membatalkan tugas lain.
 TUGAS: Dict[str, Any] = {}
-# tugas yang WAJIB berjalan di setiap worker (hanya menyentuh memori proses)
+#  tugas yang WAJIB berjalan di setiap worker (hanya menyentuh memori proses)
 LOKAL: set = set()
 GAGAL: set = set()  # tugas yang gagal pada putaran terakhir
 
@@ -3493,7 +3493,7 @@ async def tick() -> None:
             continue
         try:
             await fn()
-        # CancelledError (turunan BaseException) sengaja tidak ditangkap
+        #  CancelledError (turunan BaseException) sengaja tidak ditangkap
         except Exception as e:
             GAGAL.add(nama)
             log.error("tick %s gagal (%s: %s)", nama, type(e).__name__, e)
@@ -3551,7 +3551,7 @@ async def scheduler() -> None:
         await asyncio.sleep(45)
 
 
-# ---- Administrasi melalui WhatsApp ----
+#  ---- Administrasi melalui WhatsApp ----
 SETTABLE = {
     "discount": "discount",
     "shipping": "shipping_fee",
@@ -3662,7 +3662,7 @@ def buang_pesan(ids: list) -> None:
     sql("DELETE FROM pesan_tunggu WHERE id=ANY(%s)", (ids,))
 
 
-# lapisan ERP menimpa fungsi ini agar perubahan dibukukan
+#  lapisan ERP menimpa fungsi ini agar perubahan dibukukan
 def _restock_inti(tenant: str, grade: str, qty: int) -> None:
     """Menambah stok suatu mutu (lapisan ERP membukukan perubahannya)."""
     stock_of(tenant, grade)
@@ -3698,7 +3698,7 @@ async def admin_cmd(tenant: str, text: str) -> List[str]:
             f"{p[1]} {r['name']}: pesanan {r['orders']}, LTV {r['ltv']:.2f}, kredit {r['credit']:.2f}, kitaran {r['avg_gap']:.0f} hari, optin={r['optin']}, kod {r['ref_code']}"
         ]
     if len(p) > 1 and c in ("/takeover", "/resume", "/set", "/approve", "/reject", "/booked"):
-        # perintah admin kini berbagi kunci dengan pembeli (sesi tidak saling menimpa)
+        #  perintah admin kini berbagi kunci dengan pembeli (sesi tidak saling menimpa)
         async with lock_for(f"{tenant}:{p[1]}"):
             s = load(tenant, p[1])
             R: List[str] = []
@@ -3721,7 +3721,7 @@ async def admin_cmd(tenant: str, text: str) -> List[str]:
                 save(s)
                 audit(s, "ADMIN_SET", {"args": p[2:]})
                 return ["OK"]
-            # /approve <nomor> [jumlah diterima]
+            #  /approve <nomor> [jumlah diterima]
             if c == "/approve":
                 h = sql(
                     "SELECT * FROM bill_checks WHERE tenant_id=%s AND order_id=%s AND status='HELD' ORDER BY id DESC LIMIT 1",
@@ -3744,7 +3744,7 @@ async def admin_cmd(tenant: str, text: str) -> List[str]:
                 )
                 ok = not err
                 if ok:
-                    # bukti baru ditutup SETELAH pelunasan tersimpan; bila gagal, bukti tetap HELD
+                    #  bukti baru ditutup SETELAH pelunasan tersimpan; bila gagal, bukti tetap HELD
                     sql("UPDATE bill_checks SET status='SUPERSEDED' WHERE id=%s AND status='HELD'", (h["id"],))
                 al = after_payment(s, R, D, L) if s.paid_verified else ""
                 audit(s, "ADMIN_APPROVE", {"ok": ok, "amount": amt})
@@ -3792,7 +3792,7 @@ async def admin_cmd(tenant: str, text: str) -> List[str]:
     ]
 
 
-# ---- Webhook dan debounce ----
+#  ---- Webhook dan debounce ----
 @asynccontextmanager
 async def lifespan(a: FastAPI):
     """Kait lifespan FastAPI: menjalankan layanan latar; menolak berjalan di luar ``vexra_app`` kecuali dalam
@@ -3810,7 +3810,7 @@ async def lifespan(a: FastAPI):
     t.cancel()
 
 
-# peta seluruh endpoint tidak dibuka ke publik di produksi
+#  peta seluruh endpoint tidak dibuka ke publik di produksi
 app = FastAPI(
     title="VEXRA v31",
     lifespan=lifespan,
@@ -3902,7 +3902,7 @@ async def health() -> Dict[str, Any]:
 async def catalog(x_admin_key: Optional[str] = Header(default=None)) -> Dict[str, Any]:
     """Daftar fitur terdaftar, khusus administrator."""
     admin_tenant(x_admin_key)
-    # daftar fitur internal: bukan untuk publik
+    #  daftar fitur internal: bukan untuk publik
     return {"total_count": len(CATALOG_132), "items": CATALOG_132}
 
 
@@ -3978,7 +3978,7 @@ async def terima(tenant: str, m: dict, nama: str = "") -> None:
 
     Dipakai oleh webhook WhatsApp dan webhook Telegram agar logika penerimaan tidak pernah bercabang.
     """
-    # riwayat CRM: tercatat SEBELUM pemrosesan, jadi pesan tetap terlihat di web walau handle() gagal
+    #  riwayat CRM: tercatat SEBELUM pemrosesan, jadi pesan tetap terlihat di web walau handle() gagal
     await asyncio.to_thread(
         catat_pesan,
         tenant,
@@ -3988,7 +3988,7 @@ async def terima(tenant: str, m: dict, nama: str = "") -> None:
         teks_masuk(m),
         str(m.get("id") or "") or None,
     )
-    # tahan henti mendadak: simpan SEBELUM menjawab 200; dihapus setelah handle() selesai
+    #  tahan henti mendadak: simpan SEBELUM menjawab 200; dihapus setelah handle() selesai
     if m.get("id"):
         await asyncio.to_thread(
             sql,
@@ -4076,7 +4076,7 @@ sql(
 )
 
 
-# CRM: riwayat percakapan dan tugas staf. Satu penulis (jalur terima/kirim), dibaca web lewat aksi ERP.
+#  CRM: riwayat percakapan dan tugas staf. Satu penulis (jalur terima/kirim), dibaca web lewat aksi ERP.
 for _q in (
     "CREATE TABLE IF NOT EXISTS crm_msgs(id BIGSERIAL PRIMARY KEY, tenant_id TEXT, channel TEXT, buyer_id TEXT, dir TEXT, kind TEXT, text TEXT, ext_id TEXT, ref TEXT, status TEXT, ts DOUBLE PRECISION)",
     "CREATE UNIQUE INDEX IF NOT EXISTS ux_crm_ext ON crm_msgs(tenant_id, dir, ext_id) WHERE ext_id IS NOT NULL",
@@ -4291,7 +4291,7 @@ async def suara_ke_teks(tenant: str, sender: str, body: dict, eid) -> str:
         "UPDATE crm_msgs SET kind='vn', text=%s WHERE tenant_id=%s AND dir='IN' AND ext_id=%s",
         ("[VN] " + teks, tenant, str(eid)),
     )
-    # gema: pembeli melihat apa yang sistem dengar sebelum angka/harga diproses
+    #  gema: pembeli melihat apa yang sistem dengar sebelum angka/harga diproses
     await send_text(sender, f'Saya dengar: "{teks[:300]}". Jika salah, taip semula ya.')
     return teks
 
@@ -4328,7 +4328,7 @@ async def t_pulih_wa() -> None:
             buat_tugas(r[1], frm, "menyerah_wa", "pesan menyerah setelah 3 percobaan pemulihan")
             continue
         sql("UPDATE wa_pending SET tries=tries+1 WHERE event_id=%s", (r[0],))
-        # lepaskan klaim idempotensi agar handle() memproses ulang
+        #  lepaskan klaim idempotensi agar handle() memproses ulang
         sql("DELETE FROM seen_events WHERE event_id=%s", (r[0],))
         t = asyncio.create_task(safe_handle(r[1], json.loads(r[2]), r[3]))
         BG.add(t)
@@ -4341,7 +4341,7 @@ async def safe_handle(tenant: str, m: dict, name: str = "") -> None:
     """
     k, saya = f"wa:{m.get('id')}", os.urandom(8).hex()
     if not ambil_sewa(k, saya, 180):
-        # pengiriman ganda (mungkin di worker lain): biarkan catatan pemulihan diurus pemroses pertama
+        #  pengiriman ganda (mungkin di worker lain): biarkan catatan pemulihan diurus pemroses pertama
         return
 
     async def jaga() -> None:
@@ -4367,7 +4367,7 @@ async def _safe_handle(tenant: str, m: dict, name: str = "") -> None:
     """
     try:
         await handle(tenant, m, name)
-    # Meta tidak akan mengulang (sudah dijawab 200) -> beri tahu admin dan pelanggan alih-alih menghapus seen_events
+    #  Meta tidak akan mengulang (sudah dijawab 200) -> beri tahu admin dan pelanggan alih-alih menghapus seen_events
     except Exception as e:
         log.error("handle gagal (%s)", type(e).__name__)
         await asyncio.to_thread(
@@ -4455,7 +4455,7 @@ async def handle(tenant: str, m: dict, name: str = "") -> None:
                 )
         elif not looks_like_bill(bill_text) and s0.stage not in ("PAY_PENDING", "HELD"):
             bill_text, text = None, text or "saya hantar gambar"
-    # perintah admin TIDAK boleh datang dari transkripsi suara (salah dengar = tindakan salah)
+    #  perintah admin TIDAK boleh datang dari transkripsi suara (salah dengar = tindakan salah)
     if sender in ADMINS and text.startswith("/") and typ != "audio":
         return await deliver(sender, await admin_cmd(tenant, text), eid)
     if sender in ADMINS:
@@ -4520,7 +4520,7 @@ async def flush(tenant: str, sender: str, k: str) -> None:
                             f"MENYERAH memproses pesan dari {sender} ({type(e).__name__}), balas manual. Isi: {' | '.join(texts)[:600]}{' [+bukti bayar]' if bills[0][0] is not None else ''}",
                         )
                     buang_pesan(ids)
-                # belum menyerah: baris dipertahankan dan diambil oleh pulih_pesan
+                #  belum menyerah: baris dipertahankan dan diambil oleh pulih_pesan
                 return
             buang_pesan(ids)
     except Exception as e:
@@ -4546,7 +4546,7 @@ async def process(
     eid: str,
     name: str = "",
 ) -> None:
-    # P016 kunci per pembeli
+    #  P016 kunci per pembeli
     """Menjalankan satu giliran percakapan penuh di bawah kunci pembeli: memuat sesi, menjalankan mesin, mengirim
     balasan, dan menyimpan.
     """
@@ -4584,7 +4584,7 @@ async def process(
         if s.human_takeover:
             note = ""
             inv = get_invoice(s) if bill_text is not None else None
-            # Bukti bayar tetap dicatat selama pengambilalihan.
+            #  Bukti bayar tetap dicatat selama pengambilalihan.
             if inv:
                 f = forensics(s, bill_text, sha or "", json.loads(inv["quote"]))
                 record_proof(s, sha or "", "HELD", f)
@@ -4602,7 +4602,7 @@ async def process(
             out = await free_flow(s, text, out)
         bubbles = out["replies"] if out.get("final") else await humanize(s, text, out["replies"])
         if out["locked"]:
-            # data penting tidak pernah ditulis ulang oleh LLM
+            #  data penting tidak pernah ditulis ulang oleh LLM
             bubbles = bubbles + out["locked"]
         alerts = [out["alert"]] if out["alert"] else []
         if s.paid_verified and out["docs"]:
@@ -4629,8 +4629,8 @@ async def process(
             await send_text(adm, a)
 
 
-# ---- Uji mandiri dan laboratorium gangguan ----
-# matriks cakupan: nama -> PASS/FAIL
+#  ---- Uji mandiri dan laboratorium gangguan ----
+#  matriks cakupan: nama -> PASS/FAIL
 FEATURES = {}
 
 
@@ -4884,13 +4884,13 @@ def _selftest(chaos_runs: int = 1500) -> None:
     asyncio.run(run())
 
 
-# alias: kode di bawah memakai v.<nama> untuk menimpa fungsi (penambalan dalam satu modul)
+#  alias: kode di bawah memakai v.<nama> untuk menimpa fungsi (penambalan dalam satu modul)
 v = sys.modules[__name__]
 
-# ---- AI Arena (numpy opsional) ----
+#  ---- AI Arena (numpy opsional) ----
 try:
-    # Catatan rancangan: setiap enkoder adalah arsitektur nyata (gating/SSM/retensi/konvolusi panjang) berbobot acak tetap,
-    # dengan lapisan baca ridge yang dilatih secara bentuk tertutup. Cocok untuk data usaha kecil; arena memilih model dengan galat walk-forward terendah.
+    #  Catatan rancangan: setiap enkoder adalah arsitektur nyata (gating/SSM/retensi/konvolusi panjang) berbobot acak tetap,
+    #  dengan lapisan baca ridge yang dilatih secara bentuk tertutup. Cocok untuk data usaha kecil; arena memilih model dengan galat walk-forward terendah.
     import math
     import os
     import sys
@@ -5006,7 +5006,7 @@ try:
             """Mengodekan satu jendela nilai menjadi vektor fitur berukuran tetap."""
             S = np.zeros((s.d, s.d))
             for x in w:
-                # retensi meluruh multiskala
+                #  retensi meluruh multiskala
                 S = s.gam[:, None] * S + np.outer(s.k * x, s.vv * x)
             return (s.q * w[-1]) @ S
 
@@ -5026,7 +5026,7 @@ try:
         def encode(s, w):
             """Mengodekan satu jendela nilai menjadi vektor fitur berukuran tetap."""
             h = np.zeros((s.d, s.n))
-            # SSM selektif: dt dan B bergantung pada masukan
+            #  SSM selektif: dt dan B bergantung pada masukan
             for x in w:
                 dt = softplus(s.wdt * x + s.bdt)[:, None]
                 h = np.exp(dt * s.A) * h + dt * (s.wB * x)[None, :] * x
@@ -5047,7 +5047,7 @@ try:
             t = np.arange(L)
             filt = np.sin(s.fr[:, None] * t) * np.exp(-s.dc[:, None] * t)  # filter implisit
             vv = s.wv[:, None] * w[None, :]
-            # konvolusi panjang (titik akhir)
+            #  konvolusi panjang (titik akhir)
             y = (filt * vv[:, ::-1]).sum(1)
             return y * sig(s.wg * w[-1])
 
@@ -5109,7 +5109,7 @@ try:
             """Memprediksi nilai berikutnya (tidak pernah negatif) dari jendela terbaru."""
             return float(max(0.0, s._x(np.asarray(y, float)[-s.w :]) @ s.beta * s.sc))
 
-    # gradient boosting rugi kuadrat (stump), tanpa dependensi
+    #  gradient boosting rugi kuadrat (stump), tanpa dependensi
     class Boost:
         """Gradient boosting rugi kuadrat dengan decision stump, tanpa dependensi."""
 
@@ -5177,7 +5177,7 @@ try:
                 max(0.0, np.atleast_1d(s.m.predict(np.r_[y[-s.w :], y[-14:].mean()][None, :]))[0])
             )
 
-    # XGBoost / LightGBM asli bila tersedia
+    #  XGBoost / LightGBM asli bila tersedia
     def external_makers() -> dict:
         """Pabrik regresor XGBoost dan LightGBM apabila paketnya terpasang."""
         out = {}
@@ -5332,13 +5332,13 @@ try:
 except Exception as _ai_err:
     ai = None
 
-# ---- Modul inti ----
+#  ---- Modul inti ----
 import re
 import sys
 from decimal import Decimal, ROUND_HALF_UP
 
 
-# ---- Registri perintah dan alat diagnostik ----
+#  ---- Registri perintah dan alat diagnostik ----
 CMDS: Dict[str, Any] = {}  # perintah fase (F1-F118), didaftarkan dengan @cmd("/nama")
 CMDS_CORE: Dict[str, Any] = {}  # kelompok core / ops / risk: penangan (tenant, args) -> teks
 CMDS_OPS: Dict[str, Any] = {}
@@ -5387,7 +5387,7 @@ def flag(t: str, nama: str) -> bool:
 
 
 def _audit_full() -> bool:
-    # dipanggil lewat v. agar versi yang lebih ketat (bertitik periksa) di bawah yang dipakai
+    #  dipanggil lewat v. agar versi yang lebih ketat (bertitik periksa) di bawah yang dipakai
     """Bernilai True apabila seluruh rantai audit terverifikasi (dipanggil melalui ``v`` agar versi bertitik
     periksa yang dipakai).
     """
@@ -5648,7 +5648,7 @@ def f_honeypot(t, p):
 
 def i_export(t, p):
     """Mengekspor rantai audit ke TSV (prev<TAB>hash<TAB>baris-json) untuk verifikator C++ vexra_v31_chain."""
-    # selalu di dalam folder kerja, tanpa penelusuran jalur
+    #  selalu di dalam folder kerja, tanpa penelusuran jalur
     fn = "chain_" + os.path.basename(
         (p[1] if len(p) > 1 else "audit.tsv").replace("\\", "/")
     ).lstrip(".")
@@ -5751,7 +5751,7 @@ async def f_resumeall(t, p):
     return f"{n} pembeli dikembalikan ke bot."
 
 
-# ---- Pengaman transaksi ----
+#  ---- Pengaman transaksi ----
 def neraca_saldo(tenant):
     """Neraca saldo: "kode nama" -> saldo (RM) dari buku besar tunggal. Buku milik satu instalasi (TENANT)."""
     if tenant != TENANT:
@@ -5823,7 +5823,7 @@ ATT = [
 ]
 
 
-# serangan terjadwal terhadap mesin bot pada tenant terpisah (_rt)
+#  serangan terjadwal terhadap mesin bot pada tenant terpisah (_rt)
 @cmd("/redteam")
 def f_red(t, p):
     """Perintah administrator ``/redteam``: menjalankan serangan terskrip terhadap mesin bot pada tenant
@@ -5864,7 +5864,7 @@ WORDS = [
 ]
 
 
-# kembaran digital: pembeli sintetis pada tenant _tw; mengukur diam (MENU), pengambilalihan, pelanggaran batas bawah, dan galat
+#  kembaran digital: pembeli sintetis pada tenant _tw; mengukur diam (MENU), pengambilalihan, pelanggaran batas bawah, dan galat
 @cmd("/twin")
 def f_twin(t, p):
     """Perintah administrator ``/twin``: kembaran digital dengan pembeli sintetis untuk mengukur diam,
@@ -5959,7 +5959,7 @@ def f_ab(t, p):
     )
 
 
-# pencari pembuang waktu: invois berulang kali kedaluwarsa tanpa pembelian
+#  pencari pembuang waktu: invois berulang kali kedaluwarsa tanpa pembelian
 @cmd("/ghost")
 def f_ghost(t, p):
     """Perintah administrator ``/ghost``: pembeli yang invoisnya berulang kali kedaluwarsa tanpa pembelian."""
@@ -5994,7 +5994,7 @@ def f_age(t, p):
     )
 
 
-# prakiraan kas = invois terbuka x konversi historis
+#  prakiraan kas = invois terbuka x konversi historis
 @cmd("/cashflow")
 def f_cf(t, p):
     """Perintah administrator ``/cashflow``: prakiraan kas dari invois terbuka dikalikan konversi historis."""
@@ -6061,7 +6061,7 @@ async def f_bk(t, p):
     if v.DB_PATH == ":memory:":
         return "DB memori: tidak ada yang dibackup."
     nm = str(Path(os.getenv("BACKUP_DIR") or ".") / f"vexra_backup_{v.local():%Y%m%d_%H%M}.sql")
-    # pg_dump membuka koneksi sendiri (cuplikan konsisten): tidak perlu memegang v._lock, dan harus berjalan di utas agar event loop tidak membeku
+    #  pg_dump membuka koneksi sendiri (cuplikan konsisten): tidak perlu memegang v._lock, dan harus berjalan di utas agar event loop tidak membeku
     await asyncio.to_thread(v._db.backup, nm)
     return f"Backup konsisten -> {nm} ({os.path.getsize(nm) // 1024} KB)"
 
@@ -6092,7 +6092,7 @@ async def t_detak():
     """Tugas detak penjadwal; hanya maju selama tugas inti sehat dan membersihkan pengambilalihan kedaluwarsa."""
     if "inti" not in v.GAGAL:
         HB["t"] = time.time()  # detak hanya maju selama tugas inti sehat
-    # bersihkan pengambilalihan kedaluwarsa paling sering sekali per menit
+    #  bersihkan pengambilalihan kedaluwarsa paling sering sekali per menit
     if time.time() - _RE["t"] >= 60:
         _RE["t"] = time.time()
         await _resume_expired()
@@ -6163,7 +6163,7 @@ def _selftest_fase() -> None:
     asyncio.run(run())
 
 
-# ---- Laporan dan alat ----
+#  ---- Laporan dan alat ----
 def _dt(s: str) -> datetime:
     """Mengurai cap waktu ISO; dianggap UTC apabila tanpa zona waktu."""
     d = datetime.fromisoformat(s)
@@ -6218,7 +6218,7 @@ def f_wk(t, p):
     )
 
 
-# corong: ditagih -> dibayar (pembeli unik, 30 hari)
+#  corong: ditagih -> dibayar (pembeli unik, 30 hari)
 @cmd("/funnel")
 def f_fun(t, p):
     """Perintah administrator ``/funnel``: corong dari ditagih hingga dibayar (pembeli unik, 30 hari)."""
@@ -6313,7 +6313,7 @@ def f_db(t, p):
     return "\n".join(L)
 
 
-# konfigurasi (nilai rahasia tidak pernah ditampilkan)
+#  konfigurasi (nilai rahasia tidak pernah ditampilkan)
 @cmd("/envcheck")
 def f_env(t, p):
     """Perintah administrator ``/envcheck``: pemeriksaan keberadaan konfigurasi (nilai rahasia tidak pernah
@@ -6442,10 +6442,10 @@ def _selftest_tambahan() -> None:
     asyncio.run(run())
 
 
-# ---- Keuangan dan perencanaan ----
+#  ---- Keuangan dan perencanaan ----
 
 
-# Prakiraan berjalan di utas agar event loop tidak terblokir.
+#  Prakiraan berjalan di utas agar event loop tidak terblokir.
 @cmd("/forecast")
 async def f9_forecast(t, p):
     """Perintah administrator ``/forecast``: prakiraan permintaan suatu mutu (dijalankan di utas)."""
@@ -6546,7 +6546,7 @@ def f_nb(t, p):
     return f"Pembeli baru 7 hari (pembelian pertama): {n}"
 
 
-# nilai pesanan rata-rata, 30 hari terakhir dibandingkan 30 hari sebelumnya
+#  nilai pesanan rata-rata, 30 hari terakhir dibandingkan 30 hari sebelumnya
 @cmd("/aov")
 def f_aov(t, p):
     """Perintah administrator ``/aov``: nilai pesanan rata-rata, 30 hari terakhir dibandingkan 30 hari
@@ -6573,7 +6573,7 @@ def f_sm(t, p):
     )
 
 
-# laba bersih riil 30 hari (modal + kurir + pengeluaran)
+#  laba bersih riil 30 hari (modal + kurir + pengeluaran)
 @cmd("/margin30")
 def f_m30(t, p):
     """Perintah administrator ``/margin30``: laba bersih riil selama 30 hari."""
@@ -6613,7 +6613,7 @@ def f_hq(t, p):
     )
 
 
-# 10 peristiwa terakhir seorang pembeli
+#  10 peristiwa terakhir seorang pembeli
 @cmd("/buyerhist")
 def f_bh(t, p):
     """Perintah administrator ``/buyerhist``: 10 peristiwa terakhir seorang pembeli."""
@@ -6626,7 +6626,7 @@ def f_bh(t, p):
     return "\n".join(f"{x['created_at'][:16]} {x['event']}" for x in r) or "Tiada riwayat."
 
 
-# tampilan status sesi (langsung menunjukkan penyebab bot tidak menjawab)
+#  tampilan status sesi (langsung menunjukkan penyebab bot tidak menjawab)
 @cmd("/sessiondump")
 def f_sd(t, p):
     """Perintah administrator ``/sessiondump``: menampilkan status sesi pembeli."""
@@ -6740,7 +6740,7 @@ def _selftest_upgrade() -> None:
     asyncio.run(run())
 
 
-# ---- Analitik ----
+#  ---- Analitik ----
 _N9 = set(CMDS)  # penanda: 50 perintah di bawah adalah F69-F118
 
 
@@ -6819,7 +6819,7 @@ def g_churn(t, p):
     return "\n".join(s for _, s in sorted(out, reverse=True)[:8]) or "Tiada pembeli berisiko churn."
 
 
-# audit: dibatasi 300 pembeli terbaru (buyer_risk menjalankan banyak kueri per pembeli)
+#  audit: dibatasi 300 pembeli terbaru (buyer_risk menjalankan banyak kueri per pembeli)
 @cmd("/toprisk")
 def g_toprisk(t, p):
     """Perintah administrator ``/toprisk``: pembeli berisiko tertinggi di antara 300 terbaru."""
@@ -7065,7 +7065,7 @@ def g_riskhist(t, p):
     )
 
 
-# banyak percobaan unggah bukti pada satu pesanan
+#  banyak percobaan unggah bukti pada satu pesanan
 @cmd("/dupattempts")
 def g_dup(t, p):
     """Perintah administrator ``/dupattempts``: pesanan dengan banyak percobaan unggah bukti."""
@@ -7316,7 +7316,7 @@ def g_setttl(t, p):
     return f"Takeover otomatis kedaluwarsa setelah {m:.0f} menit."
 
 
-# mesin bot diuji dengan teks acak (unicode, simbol, masukan panjang)
+#  mesin bot diuji dengan teks acak (unicode, simbol, masukan panjang)
 @cmd("/chaos")
 def g_chaos(t, p):
     """Perintah administrator ``/chaos``: menguji mesin bot dengan teks acak (unicode, simbol, masukan panjang)."""
@@ -7521,7 +7521,7 @@ def g_nextbest(t, p):
     )
 
 
-# draf pesan penarik kembali pelanggan (teks saja, TIDAK dikirim)
+#  draf pesan penarik kembali pelanggan (teks saja, TIDAK dikirim)
 @cmd("/reactivate")
 def g_react(t, p):
     """Perintah administrator ``/reactivate``: draf pesan untuk menarik kembali pembeli (teks saja, tidak
@@ -7560,7 +7560,7 @@ async def g_oracle(t, p):
     return f"Ramalan omzet besok: {res['forecast']:.0f} (model {res['best']})"
 
 
-# perintah dengan argumen salah -> pesan yang ramah (bukan "failed: ValueError")
+#  perintah dengan argumen salah -> pesan yang ramah (bukan "failed: ValueError")
 def _safe(f):
     """Membungkus penangan perintah agar argumen yang salah menghasilkan pesan ramah, bukan galat."""
     msg = lambda p, e: (
@@ -7684,7 +7684,7 @@ def _selftest_audit() -> None:
             "/reactivate": "605",
             "/oracle": None,
         }
-        # hanya perintah milik modul ini: modul lain yang ikut ter-impor tidak dihitung
+        #  hanya perintah milik modul ini: modul lain yang ikut ter-impor tidak dihitung
         new = {k for k, f in CMDS.items() if f.__module__ == __name__} - _N9 - {"/semua"} - CMDS_EXTRA
         assert len(new) == 50, (len(new), sorted(new))
         assert {c.split()[0] for c in E} == new, new ^ {c.split()[0] for c in E}
@@ -7697,7 +7697,7 @@ def _selftest_audit() -> None:
                 and (want is None or want in o)
             ), (c, o)
             print("PASS", c, "->", o[:56].replace("\n", " "))
-        # audit: masukan salah -> pesan ramah, bukan galat
+        #  audit: masukan salah -> pesan ramah, bukan galat
         for bad in (
             "/dormant abc",
             "/floorpct abc",
@@ -7752,8 +7752,8 @@ def f_semua(t, p):
     return "\n".join(f"{a}: {b_}" for a, b_ in g)
 
 
-# ---- Integritas dan kotak keluar ----
-# Merkle + titik periksa bertanda tangan atas rantai audit | kotak keluar WhatsApp persisten | deteksi anomali median/MAD | perintah admin baru
+#  ---- Integritas dan kotak keluar ----
+#  Merkle + titik periksa bertanda tangan atas rantai audit | kotak keluar WhatsApp persisten | deteksi anomali median/MAD | perintah admin baru
 def _cp_sig(prev_sig: str, first: int, last: int, n: int, root: str) -> str:
     """Tanda tangan HMAC berantai suatu titik periksa atas tanda tangan sebelumnya dan ringkasan blok."""
     return hmac.new(
@@ -7837,7 +7837,7 @@ def checkpoint_prove(audit_id: int) -> str:
     )
 
 
-# Kotak keluar persisten untuk pesan WhatsApp yang gagal terkirim
+#  Kotak keluar persisten untuk pesan WhatsApp yang gagal terkirim
 def ob_add(body: dict) -> None:
     """Memasukkan pesan WhatsApp keluar ke kotak keluar persisten."""
     k = hashlib.sha256(
@@ -7879,7 +7879,7 @@ async def ob_flush(limit: int = 20) -> int:
     return sent
 
 
-# Anomali: skor-z tangguh (median/MAD, Iglewicz-Hoaglin)
+#  Anomali: skor-z tangguh (median/MAD, Iglewicz-Hoaglin)
 def mad_score(hist: List[float], x: float) -> float:
     """Skor-z tangguh ``x`` terhadap riwayat (median/MAD); 0.0 apabila riwayat terlalu pendek."""
     if len(hist) < 5:
@@ -7911,11 +7911,11 @@ async def t_outbox() -> None:
         checkpoint_make()
 
 
-# dikecualikan dari patokan "tepat 50 perintah" pada rangkaian uji
+#  dikecualikan dari patokan "tepat 50 perintah" pada rangkaian uji
 CMDS_EXTRA = {"/checkpoint", "/proof", "/outbox", "/churn", "/toprisk"}
 
 
-# segel blok audit baru dan tampilkan akar Merkle (simpan akar ini di mesin LAIN)
+#  segel blok audit baru dan tampilkan akar Merkle (simpan akar ini di mesin LAIN)
 @cmd("/checkpoint")
 def f_cp(t, p):
     """Perintah administrator ``/checkpoint``: menyegel blok audit baru dan memverifikasi rantai titik periksa."""
@@ -7928,7 +7928,7 @@ def f_cp(t, p):
     ) + f"\nRantai titik periksa: {why}"
 
 
-# /proof <audit_id> -> bukti inklusi Merkle yang dapat diverifikasi tanpa server
+#  /proof <audit_id> -> bukti inklusi Merkle yang dapat diverifikasi tanpa server
 @cmd("/proof")
 def f_proof(t, p):
     """Perintah administrator ``/proof``: bukti inklusi Merkle untuk satu baris audit."""
@@ -7998,9 +7998,9 @@ def _selftest_growth() -> None:
     print("PASS kotak keluar: gagal 2x lalu terkirim, antrean kosong")
 
 
-# ---- Mesin pertumbuhan dan penghubung platform ----
-# Aturan mutlak: HANYA kontak yang memberi persetujuan, patuhi STOP, jam tenang, maksimum 1 promosi per 7 hari, templat Meta di luar jendela 23 jam, batas kredit per kampanye.
-# Kenaikan diukur terhadap kelompok KONTROL (~10% tidak menerima apa pun), bukan klaim atribusi.
+#  ---- Mesin pertumbuhan dan penghubung platform ----
+#  Aturan mutlak: HANYA kontak yang memberi persetujuan, patuhi STOP, jam tenang, maksimum 1 promosi per 7 hari, templat Meta di luar jendela 23 jam, batas kredit per kampanye.
+#  Kenaikan diukur terhadap kelompok KONTROL (~10% tidak menerima apa pun), bukan klaim atribusi.
 _db.executescript("""
 CREATE TABLE IF NOT EXISTS campaigns(id BIGSERIAL PRIMARY KEY, tenant_id TEXT, name TEXT, seg TEXT, created DOUBLE PRECISION);
 CREATE TABLE IF NOT EXISTS camp_sends(id BIGSERIAL PRIMARY KEY, camp_id BIGINT, tenant_id TEXT, buyer_id TEXT, seg TEXT, grp TEXT,
@@ -8009,7 +8009,7 @@ CREATE INDEX IF NOT EXISTS ix_cs ON camp_sends(tenant_id, buyer_id, status);
 CREATE TABLE IF NOT EXISTS hub_pending(code TEXT PRIMARY KEY, name TEXT, action TEXT, payload TEXT, created DOUBLE PRECISION);
 """)
 try:
-    # {"ig": {"url": "https://hook...", "secret": "..."}}  -> n8n/Make/Zapier/server sendiri
+    #  {"ig": {"url": "https://hook...", "secret": "..."}}  -> n8n/Make/Zapier/server sendiri
     HUB = json.loads(E("HUB_CONNECTORS", "{}"))
 except ValueError:
     HUB = {}
@@ -8071,7 +8071,7 @@ def ladder_update(t: str, seg: str, arm: float, won: bool) -> None:
     kv_set(f"ladder:{t}:{seg}", json.dumps({str(k): x for k, x in a.items()}))
 
 
-# Pengambilan sampel Thompson: maksimalkan LABA = p(menang) x (margin - insentif); insentif tidak pernah melampaui margin
+#  Pengambilan sampel Thompson: maksimalkan LABA = p(menang) x (margin - insentif); insentif tidak pernah melampaui margin
 def ladder_pick(arms: Dict[float, list], margin: float) -> float:
     """Memilih insentif dengan pengambilan sampel Thompson yang memaksimalkan laba harapan tanpa melampaui
     margin.
@@ -8174,7 +8174,7 @@ async def campaign_dispatch(force: bool = False, limit: int = 15) -> int:
     return n
 
 
-# dipanggil saat pembayaran lunas sepenuhnya
+#  dipanggil saat pembayaran lunas sepenuhnya
 def campaign_attribute(s: "Sess", revenue: float) -> None:
     """Mengatribusikan pesanan lunas pada kiriman kampanye dalam jendela atribusi."""
     for r in sql(
@@ -8189,7 +8189,7 @@ def campaign_attribute(s: "Sess", revenue: float) -> None:
             ladder_update(s.tenant_id, r["seg"], r["arm"], True)
 
 
-# 7 hari tanpa pesanan: bandit mencatat "kalah" dan kredit yang tidak terpakai ditarik
+#  7 hari tanpa pesanan: bandit mencatat "kalah" dan kredit yang tidak terpakai ditarik
 def campaign_settle() -> int:
     """Menutup kiriman kampanye yang berakhir: bandit mencatat kegagalan dan kredit yang tidak terpakai ditarik."""
     n = 0
@@ -8237,7 +8237,7 @@ def campaign_report(cid: int) -> str:
     )
 
 
-# Penghubung platform lain: dikendalikan dari WhatsApp melalui konektor bertanda tangan (n8n/Make/Zapier/server sendiri). Aksi keluar WAJIB dikonfirmasi dua langkah.
+#  Penghubung platform lain: dikendalikan dari WhatsApp melalui konektor bertanda tangan (n8n/Make/Zapier/server sendiri). Aksi keluar WAJIB dikonfirmasi dua langkah.
 def hub_sig(secret: str, ts: str, body: bytes) -> str:
     """Tanda tangan HMAC permintaan hub atas cap waktu dan isi."""
     return hmac.new(secret.encode(), ts.encode() + b"." + body, hashlib.sha256).hexdigest()
@@ -8326,7 +8326,7 @@ async def hub_inbound(name: str, body: bytes, ts: str, sig: str) -> int:
     ):
         return 200
     for a in ADMINS:
-        # data eksternal hanya berupa PEMBERITAHUAN dan tidak pernah dijalankan
+        #  data eksternal hanya berupa PEMBERITAHUAN dan tidak pernah dijalankan
         await send_text(
             a, f"[{name}] {str(d.get('title', 'event'))[:80]}: {str(d.get('text', ''))[:300]}"
         )
@@ -8362,7 +8362,7 @@ def tugas_tindak_lanjut(t: str, maks: int = 10, jeda_hari: int = 30) -> int:
         ).fetchall()
     }
     calon = [r for r in rfm(t) if r["seg"] in ("at_risk", "dormant") and r["buyer"] not in lewati]
-    # batas jumlah tugas terbuka agar antrean staf tidak membanjir
+    #  batas jumlah tugas terbuka agar antrean staf tidak membanjir
     buka = sql(
         "SELECT COUNT(*) FROM crm_tasks WHERE tenant_id=%s AND kind='tindak_rfm' AND status='OPEN'", (t,)
     ).fetchone()[0]
@@ -8413,7 +8413,7 @@ def f_rfm(t, p):
     )
 
 
-# /campaign <champion|loyal|at_risk|dormant|new> [nama]  - hanya yang setuju, kontrol ~10%, batas kredit
+#  /campaign <champion|loyal|at_risk|dormant|new> [nama]  - hanya yang setuju, kontrol ~10%, batas kredit
 @cmd("/campaign")
 def f_camp(t, p):
     """Perintah administrator ``/campaign``: membuat kampanye untuk suatu segmen (hanya kontak yang setuju)."""
@@ -8429,7 +8429,7 @@ def f_creport(t, p):
     return campaign_report(int(p[1])) if len(p) > 1 else "Pakai: /creport <id>"
 
 
-# /hub <konektor> <aksi> <teks>  -> kode konfirmasi; platform lain TIDAK disentuh sebelum /ok
+#  /hub <konektor> <aksi> <teks>  -> kode konfirmasi; platform lain TIDAK disentuh sebelum /ok
 @cmd("/hub")
 def f_hub(t, p):
     """Perintah administrator ``/hub``: meminta aksi pada konektor hub; mengembalikan kode konfirmasi."""
@@ -8447,7 +8447,7 @@ async def f_ok(t, p):
     return await hub_confirm(t, p[1]) if len(p) > 1 else "Pakai: /ok <kode>"
 
 
-# /copy <ringkasan fakta>  -> 3 variasi keterangan; hanya fakta dari ringkasan, tanpa harga atau klaim karangan
+#  /copy <ringkasan fakta>  -> 3 variasi keterangan; hanya fakta dari ringkasan, tanpa harga atau klaim karangan
 @cmd("/copy")
 async def f_copy(t, p):
     """Perintah administrator ``/copy``: tiga variasi keterangan pemasaran dari ringkasan fakta (tanpa harga atau
@@ -8491,11 +8491,11 @@ def _selftest_hub() -> None:
     assert sum(r["seg"] == "champion" for r in rfm("t")) == 14
     print("PASS rfm: segmentasi champion benar")
     cid, nt, nh, sp = campaign_create("t", "uji", "champion")
-    # x1 (STOP) dan n1 (tanpa persetujuan) TIDAK disertakan
+    #  x1 (STOP) dan n1 (tanpa persetujuan) TIDAK disertakan
     assert nt + nh == 12 and nh >= 0 and sp <= CAMP_CAP, (nt, nh)
     assert campaign_create("t", "dua", "champion")[1:3] == (0, 0)
     print(f"PASS kampanye: hanya opt-in ({nt}+{nh}), batas frekuensi 7 hari bekerja")
-    # c11 di luar jendela 23 jam dan tidak memiliki templat -> HARUS dilewati
+    #  c11 di luar jendela 23 jam dan tidak memiliki templat -> HARUS dilewati
     sql("UPDATE customers SET last_inbound=%s WHERE tenant_id='t' AND buyer_id!='c11'", (ts,))
     n = asyncio.run(campaign_dispatch(force=True))
     assert (
@@ -8669,7 +8669,7 @@ def _selftest_ops() -> None:
     audit(s, "E2", {"k": "\u00e9\t\n x"})
     o = i_export("t", ["/exportchain", "uji_rantai.tsv"])
     fn = "chain_uji_rantai.tsv"
-    # i_export yang dipakai server adalah versi aman (selalu chain_<nama> di folder kerja)
+    #  i_export yang dipakai server adalah versi aman (selalu chain_<nama> di folder kerja)
     assert "baris" in o and fn in o, o
     prev, n = "", 0
     for ln in open(fn, encoding="utf-8").read().split("\n"):
@@ -8752,7 +8752,7 @@ def _selftest_risk() -> None:
     print("PASS risk: breaker LLM, cek token WA gagal-tertutup, preflight menahan rilis")
 
 
-# rangkaian uji dasar menguji negosiasi ASLI; sistem sengaja membiarkan invois terbuka pada tawaran yang tidak jelas
+#  rangkaian uji dasar menguji negosiasi ASLI; sistem sengaja membiarkan invois terbuka pada tawaran yang tidak jelas
 SUITES = {
     "ai": lambda: _test() if ai else print("AI mati (numpy tidak terpasang): suite dilewati"),
     "core": _selftest_core,

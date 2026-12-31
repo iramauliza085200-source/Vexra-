@@ -77,7 +77,7 @@ cek(api("hukum_lepas", id=hid)[0] == 400, "pemasang tidak bisa melepas sendiri")
 ok("hukum_lepas", "bos2", id=hid)
 ok("pii_musnahkan", subjek="PT Maju", konfirmasi="PT Maju")
 
-# keluar dari karantina dicatat per unit: retur ke pemasok lalu musnah
+#  keluar dari karantina dicatat per unit: retur ke pemasok lalu musnah
 g3 = sorted(v.GRADES)[2]
 po = erp.po_create(g3, 4, 90, "Ali")
 erp.po_receive(po, False, "uji")
@@ -106,7 +106,7 @@ j = ok("jalur_kritis", proyek=pid)
 cek(j["durasi_proyek"] == 9 and j["kritis"] == ["A", "B", "D"], "jalur kritis benar")
 cek([t for t in j["tugas"] if t["kode"] == "C"][0]["longgar"] == 3, "kelonggaran benar")
 cek(api("tugas_simpan", proyek=pid, kode="A", nama="A", durasi=3, pendahulu="D")[0] == 400, "siklus ditolak")
-# retur berseri: ajukan -> terima (karantina) -> QC
+#  retur berseri: ajukan -> terima (karantina) -> QC
 g2 = sorted(v.GRADES)[1]
 ok("seri_daftarkan", grade=g2, lot="R1", serial="B1,B2,B3")
 ok("harga_set", grade=g2, harga=100, min_qty=1)
@@ -133,7 +133,7 @@ iid = v.sql("SELECT MAX(id) FROM qm_inspections").fetchone()[0]
 ok("mutu_putus", id=iid, keputusan="LULUS")
 cek(status("B1") == "DI_GUDANG" and v.stock_of(erp.TENANT, g2) == awal + 1, "lulus QC kembali ke stok")
 cek(len(ok("seri_riwayat", grade=g2, serial="B1")) == 4, "riwayat: daftar, kirim, terima, inspeksi")
-# unit recall yang dikembalikan tidak boleh diluluskan
+#  unit recall yang dikembalikan tidak boleh diluluskan
 ok("seri_tarik", grade=g2, lot="R1", alasan="cacat")
 rm = ok("rma_ajukan", tiket=tk, kode=g2, qty=1, serial="B2")["id"]
 ok("rma_putus", "bos2", id=rm, keputusan="DITERIMA")

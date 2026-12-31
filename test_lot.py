@@ -43,7 +43,7 @@ harga = v.sql("SELECT biaya FROM stok_lot WHERE id=%s", (baru["id"],)).fetchone(
 cek(harga == 700, "lapisan memakai harga beli, bukan rata-rata")
 s, r = api("lot_label", id=baru["id"], lot="B-1", kedaluwarsa=erp.today())
 cek(s == 200, f"label {r}")
-# mutasi langsung pada tabel stock (seperti jalur bot) tetap tertangkap
+#  mutasi langsung pada tabel stock (seperti jalur bot) tetap tertangkap
 v.sql("UPDATE stock SET qty=qty-2 WHERE tenant_id=%s AND grade=%s", (erp.TENANT, g))
 sisa = v.sql("SELECT sisa FROM stok_lot WHERE id=%s", (baru["id"],)).fetchone()[0]
 cek(sisa == 3, "FEFO: lot berkedaluwarsa diambil lebih dulu")
@@ -64,7 +64,7 @@ except Exception as e:
 cek(not tembus, "unit kedaluwarsa tidak bisa dijual")
 stok = v.stock_of(erp.TENANT, g)
 cek(api("lot_sapu")[1]["result"]["dimusnahkan"] == 2 and v.stock_of(erp.TENANT, g) == stok - 2, "sapu menghapus buku")
-# kembali ke lot asal
+#  kembali ke lot asal
 asal = v.sql("SELECT id,sisa FROM stok_lot WHERE tenant_id=%s AND grade=%s AND sisa>0 ORDER BY kedaluwarsa NULLS LAST,id LIMIT 1", (erp.TENANT, g)).fetchone()
 for q in (-1, 1):
     with v.tx():

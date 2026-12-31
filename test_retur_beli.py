@@ -43,7 +43,7 @@ def po(bayar=False):
     return pid
 
 
-# belum dibayar: hutang berkurang dan po_pay membayar nilai bersih
+#  belum dibayar: hutang berkurang dan po_pay membayar nilai bersih
 p = po()
 s0, h0 = stok(), saldo("2000")
 r = aksi("retur_beli_ajukan", {"po": p, "qty": 3, "alasan": "salah ukuran"})
@@ -61,7 +61,7 @@ k0 = saldo("1000")
 erp.po_pay(p, "uji")
 cek(saldo("1000") - k0 == -63000 and saldo("2000") == 0, "bayar bersih 630, hutang nol")
 
-# sudah dibayar: piutang lalu refund
+#  sudah dibayar: piutang lalu refund
 p = po(bayar=True)
 r = aksi("retur_beli_ajukan", {"po": p, "qty": 2, "alasan": "rusak di rak"})
 aksi("retur_beli_putus", {"id": r["id"], "keputusan": "DISETUJUI"}, B)
@@ -71,7 +71,7 @@ aksi("retur_beli_dana", {"id": r["id"]})
 cek(saldo("1400") == 0 and saldo("1000") - k0 == 18000, "refund diterima")
 tolak(lambda: aksi("retur_beli_dana", {"id": r["id"]}), "tidak ada pengembalian")
 
-# dengan tagihan ber-PPN
+#  dengan tagihan ber-PPN
 p = po()
 tagihan.catat(p, "INV-PPN-1", 10, 9000, "uji", ppn="99")
 r = aksi("retur_beli_ajukan", {"po": p, "qty": 5, "alasan": "x"})
@@ -81,12 +81,12 @@ erp.po_pay(p, "uji")
 cek(saldo("2000") == 0, "hutang nol setelah bayar tagihan ber-PPN")
 cek(k0 - saldo("1000") == 45000 + saldo("1500"), "PPN masukan sebanding dengan yang dibayar")
 
-# ditolak: membebaskan kuota
+#  ditolak: membebaskan kuota
 p = po()
 r = aksi("retur_beli_ajukan", {"po": p, "qty": 10, "alasan": "x"})
 aksi("retur_beli_putus", {"id": r["id"], "keputusan": "DITOLAK"}, B)
 cek(aksi("retur_beli_ajukan", {"po": p, "qty": 10, "alasan": "y"})["status"] == "DIAJUKAN", "kuota kembali setelah ditolak")
-# retur dari karantina recall: stok tidak dipotong dua kali, 1210 habis, selisih harga ke 5900
+#  retur dari karantina recall: stok tidak dipotong dua kali, 1210 habis, selisih harga ke 5900
 def recall(lot, seri_unit):
     aksi("seri_daftarkan", {"grade": "A", "lot": lot, "serial": seri_unit})
     aksi("seri_tarik", {"grade": "A", "lot": lot, "alasan": "cacat"})
@@ -111,7 +111,7 @@ x = next(y for y in aksi("karantina_daftar", {}) if y["id"] == k["id"])
 cek(x["status"] == "DIRETUR" and x["qty"] == 0 and x["nilai"] == 0 and a0 - saldo("1210") == k["nilai"], "karantina habis tanpa sisa sen")
 tolak(lambda: aksi("karantina_musnahkan", {"id": k["id"], "bukti": "x"}), "sudah diputus")
 
-# retur sebagian lalu sisanya dimusnahkan
+#  retur sebagian lalu sisanya dimusnahkan
 p = po(True)
 k = recall("KR2", "R4,R5")
 a0, h0 = saldo("1210"), saldo("1400")
@@ -121,7 +121,7 @@ cek(saldo("1400") - h0 == 9000, "PO lunas: menjadi piutang pemasok")
 cek(aksi("karantina_musnahkan", {"id": k["id"], "bukti": "ba"})["dimusnahkan"] == 1 and a0 - saldo("1210") == k["nilai"],
     "sisa dimusnahkan")
 
-# recall lama tanpa jurnal
+#  recall lama tanpa jurnal
 erp.move("A", -2, "Recall lot LAMA", "uji")
 a0, s0 = saldo("1210"), stok()
 lihat = aksi("karantina_susulan", {})

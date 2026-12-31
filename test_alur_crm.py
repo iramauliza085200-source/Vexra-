@@ -40,7 +40,7 @@ ditolak(p.a_tambah, {"id": pid, "jenis": "barang", "produk": "B", "qty": "1", "h
 ar.bayar(nomor, "TRX-1", 30100, erp.today(), "uji")
 assert v.sql("SELECT sisa_asing FROM ar_faktur WHERE tenant_id=%s", (erp.TENANT,)).fetchone()[0] == 0
 
-# barang ber-SKU: stok terpotong, HPP dibukukan; stok kurang membatalkan seluruh tagihan
+#  barang ber-SKU: stok terpotong, HPP dibukukan; stok kurang membatalkan seluruh tagihan
 sku = sorted(v.GRADES)[0]
 awal = v.stock_left(v.Sess(buyer_id="UJI", tenant_id=erp.TENANT, grade=sku))
 assert awal >= 2, awal

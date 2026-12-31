@@ -48,7 +48,7 @@ batal = M.turun(v._db, semua[0])
 cek(batal == semua[::-1] and terpasang() == [], "turun penuh di database kosong, urutan terbalik")
 cek("jawab" not in kolom("web_sekali") and "urut" in kolom("skema_migrasi"), "kolom hasil migrasi hilang")
 
-# database lama: kolom sudah ada sebagian, riwayat belum ada
+#  database lama: kolom sudah ada sebagian, riwayat belum ada
 v.sql("ALTER TABLE web_sekali ADD COLUMN jawab TEXT")
 hasil = []
 urut = list(M.DAFTAR)

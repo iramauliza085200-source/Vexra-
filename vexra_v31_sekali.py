@@ -27,7 +27,7 @@ v.sql(
     " selesai INTEGER NOT NULL DEFAULT 0, dibuat TIMESTAMPTZ NOT NULL DEFAULT now(), PRIMARY KEY(tenant_id,pemakai,kunci))"
 )
 migrasi.naik(v._db, "007_sekali_jawaban")
-# aksi yang jawabannya memuat rahasia sekali tampil: jangan pernah disimpan
+#  aksi yang jawabannya memuat rahasia sekali tampil: jangan pernah disimpan
 TANPA_SIMPAN = frozenset({"mfa_enroll", "hook_simpan", "kunci_buat", "voucher_terbit", "agen_daftarkan"})
 BATAS_SIMPAN = 256 * 1024
 ULANG = "Sudah diproses sebelumnya, tidak dijalankan lagi. Periksa daftarnya."

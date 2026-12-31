@@ -8,7 +8,7 @@ import numpy as np
 from scipy.optimize import linprog
 
 
-# 6. BAYESIAN PERSUASION
+#  6. BAYESIAN PERSUASION
 def persuasi_optimal(prior, U_pengirim, U_penerima, tol=1e-9):
     """Skema sinyal optimal untuk pengirim. prior[s]; U_*[s,a]. Sinyal = aksi yang direkomendasikan (prinsip pewahyuan).
     Variabel x[s,a]=P(s, rekomendasi a). Kendala: sum_a x[s,a]=prior[s]; kepatuhan: penerima tidak ingin menyimpang."""
@@ -48,10 +48,10 @@ def persuasi_optimal(prior, U_pengirim, U_penerima, tol=1e-9):
         raise RuntimeError("LP gagal: " + r.message)
     x = r.x.reshape(S, A)
     x[x < tol] = 0
-    # P(rekomendasi a | s)
+    #  P(rekomendasi a | s)
     skema = np.divide(x, p[:, None], out=np.zeros_like(x), where=p[:, None] > 0)
     pa = x.sum(0)
-    # posterior P(s | rekomendasi a)
+    #  posterior P(s | rekomendasi a)
     post = np.divide(x, pa[None, :], out=np.zeros_like(x), where=pa[None, :] > 0)
     eu = p @ Ur
     opt = np.flatnonzero(eu >= eu.max() - 1e-9)
@@ -68,7 +68,7 @@ def persuasi_optimal(prior, U_pengirim, U_penerima, tol=1e-9):
     }
 
 
-# 7. MAUT
+#  7. MAUT
 def bobot_roc(n):
     """Rank Order Centroid: w_i = (1/n) sum_{k=i..n} 1/k."""
     if n < 1:
@@ -145,7 +145,7 @@ def maut_smaa(X, arah=None, risiko=None, urutan=None, n=20000, seed=0):
     }
 
 
-# 8. KL CONTROL / LMDP
+#  8. KL CONTROL / LMDP
 def _cek_P(P):
     P = np.asarray(P, float)
     if P.ndim != 2 or P.shape[0] != P.shape[1] or (P < 0).any() or not np.allclose(P.sum(1), 1.0):

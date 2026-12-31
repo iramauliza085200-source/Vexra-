@@ -1,5 +1,5 @@
-# vexra_v31_connectors.py - konektor API global (stdlib). Isi token di ENV; konektor tanpa token otomatis nonaktif.
-# Tes: python vexra_v31_connectors.py --list
+#  vexra_v31_connectors.py - konektor API global (stdlib). Isi token di ENV; konektor tanpa token otomatis nonaktif.
+#  Tes: python vexra_v31_connectors.py --list
 import os
 import json
 import sys
@@ -32,8 +32,8 @@ def _http(method, url, body=None, headers=None, timeout=20, tries=3):
 
 
 E = os.getenv
-# LLM: router multi-penyedia, jatuh ke penyedia berikutnya bila gagal
-# (nama, env token, url OpenAI-compatible, model bawaan). Ganti model lewat ENV <NAMA>_MODEL.
+#  LLM: router multi-penyedia, jatuh ke penyedia berikutnya bila gagal
+#  (nama, env token, url OpenAI-compatible, model bawaan). Ganti model lewat ENV <NAMA>_MODEL.
 LLM = [
     (
         "openrouter",
@@ -102,7 +102,7 @@ def _pilih(sudah):
             batas = int(E(nama.upper() + "_RPD") or BATAS_HARIAN.get(nama, 10**9))
             if nama in sudah or bersama.sisa(f"istirahat:llm:{nama}"):
                 continue
-            # jatah harian dihitung bersama, bukan per worker
+            #  jatah harian dihitung bersama, bukan per worker
             if bersama.hitung(f"pakai:{nama}:{hari}", 172800) > batas:
                 continue
             _giliran[0] = (_giliran[0] + i + 1) % len(aktif)
@@ -136,7 +136,7 @@ def ask(prompt, system="", json_mode=False):
                 0
             ]["message"]["content"]
             if json_mode:
-                # jawaban rusak: coba penyedia lain
+                #  jawaban rusak: coba penyedia lain
                 json.loads(teks[teks.find("{") : teks.rfind("}") + 1])
             return name, teks
         except Exception as e:
@@ -145,7 +145,7 @@ def ask(prompt, system="", json_mode=False):
     raise RuntimeError("Semua LLM gagal, habis jatah, atau belum dikonfigurasi: " + "; ".join(err))
 
 
-# Pesan & media sosial (resmi)
+#  Pesan & media sosial (resmi)
 def whatsapp(to, text):
     return _http(
         "POST",
@@ -211,7 +211,7 @@ def linkedin_post(text):
 
 
 def x_post(text):
-    # berbayar per panggilan
+    #  berbayar per panggilan
     return _http(
         "POST",
         "https://api.x.com/2/tweets",
@@ -283,7 +283,7 @@ def email(to, subject, body) -> None:
         s.send_message(m)
 
 
-# Data global (sebagian besar tanpa kunci)
+#  Data global (sebagian besar tanpa kunci)
 def worldbank(ind, cc="all", year="2023"):
     return _http(
         "GET",

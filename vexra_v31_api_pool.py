@@ -87,7 +87,7 @@ def ambil(jenis, http=None, ttl=3600, **arg):
         return lama[1]
     galat = []
     for nama, url, urai, jeda in SUMBER[jenis]:
-        # istirahat dan jarak minimum antarpanggilan (mis. Nominatim 1/detik) berlaku untuk semua worker
+        #  istirahat dan jarak minimum antarpanggilan (mis. Nominatim 1/detik) berlaku untuk semua worker
         if bersama.sisa(f"istirahat:sumber:{nama}") or not bersama.jatah(f"jeda:sumber:{nama}", jeda):
             continue
         try:

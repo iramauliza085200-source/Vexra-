@@ -37,7 +37,7 @@ def P(tabel: str, lama: str, baru: str) -> tuple:
 
 _TEKS_KOSONG = "TEXT NOT NULL DEFAULT ''"
 
-# Urutan tetap. Migrasi yang sudah dirilis TIDAK boleh diubah (checksum); tambah entri baru.
+#  Urutan tetap. Migrasi yang sudah dirilis TIDAK boleh diubah (checksum); tambah entri baru.
 DAFTAR = {
     "001_ledger_qty_diskon": [K("ledger", "qty", "BIGINT DEFAULT 0"), K("ledger", "discount", "DOUBLE PRECISION DEFAULT 0")],
     "002_bill_dan_audit": [K("bill_checks", "amount", "DOUBLE PRECISION DEFAULT 0"), K("bill_checks", "ref", "TEXT DEFAULT ''"),

@@ -9,7 +9,7 @@ os.environ["LLM_FALLBACK_MODEL"] = "cadangan/model"
 import vexra_v31_llm as G  # noqa: E402
 import vexra_v31_manusia as M  # noqa: E402
 
-# --- ide ---
+#  --- ide ---
 assert M.bahasa("Nak cari bale knitwear Ade la") == "ms" and M.bahasa("gak bisa kirim banget") == "id"
 assert M.bahasa("how much is the price") == "en" and M.bahasa("Qr?", "id") == "id" and M.bahasa("Qr?") == "ms"
 assert M.emosi("mahal la") == "ragu" and M.emosi("scam ni") == "marah" and M.emosi("ok") == "netral"
@@ -29,7 +29,7 @@ assert M.rapikan("**Karena** Anda", "gak bisa deh", h) == "Karena Anda"
 assert M.jeda(["x" * 400]) == 2.5 and M.jeda([]) == 0.0
 assert M.petunjuk(N(grade="A", qty=0, lang="ms"), "Qr?", h, 0)["permintaan_khusus"]
 
-# --- gerbang LLM: model dicabut (410) -> cadangan; balasan kosong -> ulang; 400 -> tanpa saklar penalaran ---
+#  --- gerbang LLM: model dicabut (410) -> cadangan; balasan kosong -> ulang; 400 -> tanpa saklar penalaran ---
 log = []
 
 

@@ -1,5 +1,5 @@
-# vexra_v31_erp.py - VEXRA v31: HR + Akuntansi + Inventory + Marketing global + Otak Usulan, dikendalikan lewat web
-# Tes: python vexra_v31_erp.py --selftest      ENV: ERP_OWNER_PASSWORD (min 10 huruf; membuat user "owner" saat pertama jalan)
+#  vexra_v31_erp.py - VEXRA v31: HR + Akuntansi + Inventory + Marketing global + Otak Usulan, dikendalikan lewat web
+#  Tes: python vexra_v31_erp.py --selftest      ENV: ERP_OWNER_PASSWORD (min 10 huruf; membuat user "owner" saat pertama jalan)
 from __future__ import annotations
 import importlib
 import asyncio
@@ -81,23 +81,23 @@ ROLES = {
     "agen": set(),  # agen AI: hanya agen_ajukan dan saya; mandat diperiksa vexra_v31_kendali
 }
 
-# Aksi yang datanya disaring basis data per cabang (lanjutan.rls_cabang). Akun yang diikat ke cabang hanya
-# boleh memakai ini dan SELF_CABANG; aksi lain ditolak sampai tabelnya membawa cabang (tolak secara bawaan).
-# so_konfirmasi dan so_tagih_gabung sengaja tidak masuk: plafon kredit dihitung atas seluruh perusahaan.
+#  Aksi yang datanya disaring basis data per cabang (lanjutan.rls_cabang). Akun yang diikat ke cabang hanya
+#  boleh memakai ini dan SELF_CABANG; aksi lain ditolak sampai tabelnya membawa cabang (tolak secara bawaan).
+#  so_konfirmasi dan so_tagih_gabung sengaja tidak masuk: plafon kredit dihitung atas seluruh perusahaan.
 SARING_CABANG = frozenset({"scan_gudang", "baca_foto", "hitung_palet", "terima_palet", "so_buat", "so_kirim", "so_batal", "so_daftar", "so_rencana", "so_ambil_siapkan", "so_ambil_serahkan", "so_laba", "so_belum_faktur",
                            "harga_daftar", "piutang_daftar", "piutang_bayar", "laba_dimensi",
                            "po_new", "po_receive", "stok_gudang",
                            "pos_katalog", "pos_hitung", "pos_jual", "pos_daftar", "pos_batal", "pos_tutup", "pos_modal", "opname_hitung", "opname_putus",
                            "opname_daftar", "mutu_daftar", "mutu_catat", "mutu_putus",
-                           # sub_tagih tetap pusat: plafon kredit dihitung atas seluruh perusahaan
+                           #  sub_tagih tetap pusat: plafon kredit dihitung atas seluruh perusahaan
                            "sub_tambah", "sub_berhenti", "sub_daftar", "sub_mrr", "ltv",
-                           # peluang_tagih tetap pusat, alasannya sama dengan sub_tagih
+                           #  peluang_tagih tetap pusat, alasannya sama dengan sub_tagih
                            "peluang_daftar", "peluang_get", "peluang_ramal", "peluang_radar", "peluang_simpan",
                            "peluang_tambah", "peluang_maju", "peluang_selesai"})
 TABEL_CABANG = ("so_order", "so_baris", "ar_faktur", "ar_serah", "ar_bayar", "gl_entries", "gl_lines",
                 "pos", "wms_locations", "wms_bins",
                 "opn_sesi", "opn_baris", "qm_inspections", "pos_nota", "sub_pelanggan", "peluang")
-# Satu-satunya aksi "self" tanpa data perusahaan yang boleh dipakai akun terikat cabang.
+#  Satu-satunya aksi "self" tanpa data perusahaan yang boleh dipakai akun terikat cabang.
 SELF_CABANG = {"saya", "mfa_enroll", "mfa_confirm", "passkey_options", "passkey_register"}
 
 
@@ -150,13 +150,13 @@ def all_(q, a=()):
     return [dict(r) for r in v.sql(q, a).fetchall()]
 
 
-# AUTH
+#  AUTH
 def _pbkdf2(p: str, salt: str) -> str:  # format lama, hanya untuk verifikasi
     return hashlib.pbkdf2_hmac("sha256", p.encode(), bytes.fromhex(salt), 200_000).hex()
 
 
 def _pw(p: str, salt: str) -> str:
-    # scrypt memory-hard (setelan OWASP N=2^15, r=8, p=3): tebakan massal dengan GPU jadi mahal
+    #  scrypt memory-hard (setelan OWASP N=2^15, r=8, p=3): tebakan massal dengan GPU jadi mahal
     h = hashlib.scrypt(p.encode(), salt=bytes.fromhex(salt), n=2**15, r=8, p=3, maxmem=2**26, dklen=32)
     return "s1$" + h.hex()
 
@@ -190,8 +190,8 @@ def user_set(name: str, password: str, role: str, cabang: str = "") -> None:
 
 def login(name: str, password: str, otp: str = "") -> str:
     name = str(name).strip().lower()[:40]
-    # batas per akun lintas IP; batas ketat per pasangan IP+akun ada di rute
-    # supaya penyerang tidak bisa mengunci akun pemilik dari luar
+    #  batas per akun lintas IP; batas ketat per pasangan IP+akun ada di rute
+    #  supaya penyerang tidak bisa mengunci akun pemilik dari luar
     if v.limited(f"login:{name}", 30, 900):
         raise Bad("terlalu banyak percobaan; tunggu 15 menit")
     u = v.sql("SELECT * FROM erp_users WHERE name=%s", (name,)).fetchone()
@@ -215,7 +215,7 @@ mfa_hook = Kait("mfa_hook")  # dipasang vexra_v31_enterprise
 mfa_wajib = Kait("mfa_wajib")  # dipasang vexra_v31_enterprise
 
 
-# BATAS KUMULATIF: batas per transaksi saja bisa diakali dengan memecah transaksi
+#  BATAS KUMULATIF: batas per transaksi saja bisa diakali dengan memecah transaksi
 def batas_harian_sen() -> int:
     satuan = v.E("ERP_APPROVAL_LIMIT", "10000")
     return int(Decimal(v.E("ERP_DAILY_LIMIT") or Decimal(satuan) * 3) * 100)
@@ -271,13 +271,13 @@ if v.E("ERP_OWNER_PASSWORD") and not v.sql("SELECT 1 FROM erp_users").fetchone()
     user_set("owner", v.E("ERP_OWNER_PASSWORD"), "owner")
 
 
-# AKUNTANSI (double entry, dalam sen, tidak bisa diedit: koreksi lewat jurnal balik)
+#  AKUNTANSI (double entry, dalam sen, tidak bisa diedit: koreksi lewat jurnal balik)
 closed, post = v.periode_ditutup, v.jurnal_post
 
 
-# HPP rata-rata tertimbang bergerak (IAS 2 par. 25 dan 27). Satuan: sen per unit.
-# Area valuasi (SAP: valuation area setingkat plant): cabang berbin punya rata-rata sendiri; "" = stok bersama.
-# Cabang tanpa baris mewarisi rata-rata bersama; barisnya dibekukan sebelum rata-rata bersama berubah.
+#  HPP rata-rata tertimbang bergerak (IAS 2 par. 25 dan 27). Satuan: sen per unit.
+#  Area valuasi (SAP: valuation area setingkat plant): cabang berbin punya rata-rata sendiri; "" = stok bersama.
+#  Cabang tanpa baris mewarisi rata-rata bersama; barisnya dibekukan sebelum rata-rata bersama berubah.
 def area(cabang: str = "", lokasi: str = "") -> str:
     """Area valuasi: cabang pemilik bin bila ada lokasi, selain itu cabang dokumen; tanpa bin = stok bersama."""
     import vexra_v31_gudang as gudang  # gudang mengimpor modul ini
@@ -347,7 +347,7 @@ def terima_hpp(grade: str, qty: int, biaya: int, cabang: str = "", lokasi: str =
     """Panggil di dalam transaksi, SEBELUM stok ditambah."""
     _kunci_stok(grade)
     a = area(cabang, lokasi)
-    # biaya beli untuk lapisan lot (dibaca trigger stok_lot_ikut pada mutasi stok berikutnya)
+    #  biaya beli untuk lapisan lot (dibaca trigger stok_lot_ikut pada mutasi stok berikutnya)
     v.sql("SELECT set_config('vexra.biaya', %s, true)", (str(biaya),))
     ada = stok_area(grade, a)
     _tulis(grade, a, (ada * hpp(grade, a) + qty * biaya) / (ada + qty))
@@ -411,7 +411,7 @@ def jurnal_jual(r) -> bool:
     rev, ship, cogs, sc, ex = (
         sen(max(0, r[k] or 0)) for k in ("revenue", "ship_income", "cogs", "ship_cost", "expense")
     )
-    # setelah ada penerimaan PO, HPP mengikuti harga beli nyata, bukan angka konfigurasi
+    #  setelah ada penerimaan PO, HPP mengikuti harga beli nyata, bukan angka konfigurasi
     qty = r["qty"] or 0
     dari_po = qty > 0 and _baris(r["grade"], "") is not None
     if dari_po:
@@ -465,13 +465,13 @@ def sync_sales() -> int:  # susulan untuk penjualan lama
 
 def balances(frm: str = "0000", to: str = "9999", entity: str = "") -> dict:
     out = {a: 0 for a in ACCOUNTS}
-    # rentang bertanggal awal = pergerakan (laba rugi): jurnal penutup tahunan tidak boleh menghapusnya
+    #  rentang bertanggal awal = pergerakan (laba rugi): jurnal penutup tahunan tidak boleh menghapusnya
     tanpa_penutup = " AND COALESCE(e.src,'') NOT LIKE 'tutup_tahun:%%'" if frm > "0000" else ""
     for r in all_(
         "SELECT l.account a, SUM(l.debit-l.credit) n FROM gl_lines l JOIN gl_entries e ON e.id=l.entry_id LEFT JOIN gl_entity t ON t.entry_id=e.id WHERE e.day>=%s AND e.day<=%s AND COALESCE(t.entity,'')=%s" + tanpa_penutup + " GROUP BY l.account",
         (frm, to, entity),
     ):
-        # SUM(bigint) = numeric; uang (sen) harus tetap bilangan bulat
+        #  SUM(bigint) = numeric; uang (sen) harus tetap bilangan bulat
         out[r["a"]] = int(r["n"])
     return out
 
@@ -529,7 +529,7 @@ def opening_stock() -> bool:
     )
 
 
-# INVENTORY
+#  INVENTORY
 def move(grade: str, qty: int, reason: str, by: str, cabang: str = "", lokasi: str = "", semua: bool = False, sku: str = "") -> None:
     """Satu-satunya perubahan stok ERP. cabang: pemilik stok; lokasi: bin penerima barang masuk;
     semua: koreksi perusahaan (recall, kedaluwarsa) yang boleh memotong bin cabang mana pun."""
@@ -593,7 +593,7 @@ def po_create(grade, qty, unit_cost, supplier, cabang: str = "") -> int:
         raise Bad("biaya per unit harus lebih besar dari 0")
     nilai, p = cost * whole(qty), today()[:7]
     with v.tx():
-        # FOR UPDATE: dua PO bersamaan tidak bisa sama-sama melewati anggaran
+        #  FOR UPDATE: dua PO bersamaan tidak bisa sama-sama melewati anggaran
         b = v.sql("SELECT sen FROM epm_budgets WHERE tenant_id=%s AND period=%s FOR UPDATE", (TENANT, p)).fetchone()
         if b and anggaran_terpakai(p) + nilai > b[0]:
             raise Bad(f"melebihi anggaran pembelian {p}: sisa {rm(b[0] - anggaran_terpakai(p)):.2f}")
@@ -652,7 +652,7 @@ def po_pay(pid: int, by: str, wht=0) -> None:
         import vexra_v31_tagihan
 
         vexra_v31_tagihan.izin_bayar(pid)  # three-way matching
-        # klaim yang disetujui saat utang masih terbuka sudah mengurangi akun 2000: bayar nilai bersih
+        #  klaim yang disetujui saat utang masih terbuka sudah mengurangi akun 2000: bayar nilai bersih
         net = p["qty"] * p["unit_cost"] - v.sql(
             "SELECT COALESCE(SUM(nilai),0) FROM klaim_pemasok WHERE po_id=%s AND status='DISETUJUI' AND piutang=0", (pid,)
         ).fetchone()[0] - v.sql(
@@ -677,7 +677,7 @@ def restock_booked(lanjut, tenant: str, grade: str, qty: int) -> None:
     if tenant != TENANT or qty <= 0:
         return lanjut(tenant, grade, qty)
     opening_stock()  # stok awal dibukukan SEBELUM stok berubah
-    # kunci per pesan WA: retry/putar ulang pesan yang sama tidak menggandakan jurnal & stok
+    #  kunci per pesan WA: retry/putar ulang pesan yang sama tidak menggandakan jurnal & stok
     ev = v.EVENT.get()
     with v.tx():
         nilai = round(qty * hpp(grade))  # tanpa harga beli: dinilai pada rata-rata berjalan
@@ -695,7 +695,7 @@ def restock_booked(lanjut, tenant: str, grade: str, qty: int) -> None:
         move(grade, qty, "restock WhatsApp", "wa-admin")
 
 
-# HR (potongan wajib diisi per pekerja: kadar KWSP/PERKESO/BPJS/pajak berbeda per negara dan berubah)
+#  HR (potongan wajib diisi per pekerja: kadar KWSP/PERKESO/BPJS/pajak berbeda per negara dan berubah)
 def payroll(period: str, by: str) -> dict:
     if not re.fullmatch(r"\d{4}-(0[1-9]|1[0-2])", period):
         raise Bad("format periode harus YYYY-MM")
@@ -715,13 +715,13 @@ def payroll(period: str, by: str) -> dict:
                 "SELECT COUNT(*) FROM attendance WHERE emp=%s AND status='UNPAID' AND day LIKE %s",
                 (e["id"], period + "-%"),
             ).fetchone()[0]
-            # 26 hari kerja; sesuaikan dengan kontrak
+            #  26 hari kerja; sesuaikan dengan kontrak
             cut = min(e["salary"], round(e["salary"] * absent / 26))
             extra = {}
             for t in gaji.baca("hr_gaji_tambahan", "WHERE emp=%s AND period=%s", (e["id"], period)):
                 extra[t["jenis"]] = extra.get(t["jenis"], 0) + t["sen"]
             g = e["salary"] - cut + sum(map(int, extra.values()))
-            # profil pajak ada -> KWSP/PERKESO/PCB dihitung; potongan manual karyawan = potongan LAIN
+            #  profil pajak ada -> KWSP/PERKESO/PCB dihitung; potongan manual karyawan = potongan LAIN
             wajib = statutori.potong(
                 e["id"], period, e["salary"] - cut + int(extra.get("TUNJANGAN", 0)),
                 int(extra.get("LEMBUR", 0)), int(extra.get("BONUS", 0)),
@@ -750,10 +750,10 @@ def payroll(period: str, by: str) -> dict:
     return dict(kasar=rm(gross), bersih=rm(net), potongan_dan_majikan=rm(ded + emp_cost))
 
 
-# MARKETING GLOBAL (hanya yang setuju, jam siang LOKAL penerima, draft -> setuju -> kirim)
+#  MARKETING GLOBAL (hanya yang setuju, jam siang LOKAL penerima, draft -> setuju -> kirim)
 def contact_add(d: dict) -> None:
     mentah = str(d.get("phone", "")).strip()
-    # pembeli Telegram dikenali dari id tg_<angka>; JANGAN diperas menjadi angka (akan menjadi nomor WA orang lain)
+    #  pembeli Telegram dikenali dari id tg_<angka>; JANGAN diperas menjadi angka (akan menjadi nomor WA orang lain)
     phone = mentah if v.TG.untuk_tg(mentah) else re.sub(r"\D", "", mentah)
     if not (v.TG.untuk_tg(phone) or 8 <= len(phone) <= 15):
         raise Bad("nomor harus menggunakan format internasional atau id Telegram tg_<angka>")
@@ -860,7 +860,7 @@ async def camp_dispatch(limit: int = 10) -> int:
             body = texts.get(p["lang"], texts["en"]).replace("{name}", p["name"] or "")
             try:
                 if c["channel"] == "whatsapp" and v.TG.untuk_tg(p["phone"]):
-                    # kanal 'whatsapp' = kanal chat bot (kedua platform); Telegram tanpa jendela 24 jam dan tanpa templat
+                    #  kanal 'whatsapp' = kanal chat bot (kedua platform); Telegram tanpa jendela 24 jam dan tanpa templat
                     ok = await v.send_text(p["phone"], body + "\nSTOP = berhenti")
                 elif c["channel"] == "whatsapp":
                     last = v.sql(
@@ -878,7 +878,7 @@ async def camp_dispatch(limit: int = 10) -> int:
                     ok = await v.hub_send(
                         c["channel"], "send", {"to": p["phone"], "text": body, "lang": p["lang"]}
                     )
-            # tanpa ini baris tertinggal 'SENDING' selamanya dan seluruh siklus berhenti
+            #  tanpa ini baris tertinggal 'SENDING' selamanya dan seluruh siklus berhenti
             except Exception as e:
                 v.log.warning(
                     "kampanye %s ke %s gagal: %s: %s", c["id"], p["phone"], type(e).__name__, e
@@ -895,7 +895,7 @@ async def camp_dispatch(limit: int = 10) -> int:
     return n
 
 
-# OTAK USULAN: sistem mengusulkan, manusia memutuskan
+#  OTAK USULAN: sistem mengusulkan, manusia memutuskan
 def runway() -> dict:
     since = (v.local().date() - timedelta(days=30)).isoformat()
     flow = v.sql(
@@ -1004,7 +1004,7 @@ def _decide(pid: int, approve: bool, by: str) -> str:
                 "whatsapp",
             )
             for ph in d["phones"]:
-                # hanya pelanggan senyap itu, bukan semua kenalan
+                #  hanya pelanggan senyap itu, bukan semua kenalan
                 v.sql("INSERT INTO gcamp_targets VALUES(%s,%s) ON CONFLICT DO NOTHING", (cid, ph))
             msg = f"Kempen #{cid} dibuat sebagai DRAF; semak dan luluskan di tab Marketing"
     v.sql(
@@ -1036,7 +1036,7 @@ def simulate(price_pct: float, demand_pct: float, extra_salary: float) -> dict:
     )
 
 
-# API: satu pintu, izin per peran
+#  API: satu pintu, izin per peran
 def a_dash(d, u):
     r = v.sql(
         "SELECT COUNT(*) n, COALESCE(SUM(revenue),0) r FROM ledger WHERE tenant_id=%s AND period=%s",
@@ -1068,7 +1068,7 @@ def a_stock(d, u):
 
 
 def a_po_new(d, u):
-    # cabang sudah diperiksa dan diisi oleh kait "lengkapi" fondasi (aplikasi penuh)
+    #  cabang sudah diperiksa dan diisi oleh kait "lengkapi" fondasi (aplikasi penuh)
     return {"id": po_create(d.get("grade"), d.get("qty"), d.get("unit_cost"), d.get("supplier"), str(d.get("cabang") or ""))}
 
 
@@ -1254,7 +1254,7 @@ def a_sim(d, u):
 
 
 def a_user(d, u):
-    # admin pusat tidak boleh membuat/mengubah akun bos
+    #  admin pusat tidak boleh membuat/mengubah akun bos
     if u["role"] != "owner":
         nama = text(d.get("name"), 40).lower()
         if (
@@ -1399,7 +1399,7 @@ AUDIT_TANPA = {
 
 def catat_aksi(action: str, data: dict, u) -> None:
     safe = {k: x for k, x in data.items() if k not in ("password", "otp", "data", "csv", "xlsx", "gambar", "wa_token", "tg_token", "tg_secret")}
-    # angka gaji dan profil pajak tidak boleh bocor lewat jejak audit
+    #  angka gaji dan profil pajak tidak boleh bocor lewat jejak audit
     safe = {k: x for k, x in safe.items() if k not in AUDIT_TANPA.get(action, ())}
     v.audit(v.Sess(buyer_id=u["name"], tenant_id=TENANT), "ERP_" + action.upper(), {"data": safe})
 
@@ -1482,7 +1482,7 @@ HEAD = {
 }
 
 
-# Halaman utama (peluang penjualan); aksinya didaftarkan vexra_v31_peluang
+#  Halaman utama (peluang penjualan); aksinya didaftarkan vexra_v31_peluang
 HALAMAN = Path(__file__).with_name("vexra_v31_baru.html")
 HEAD_HALAMAN = {**HEAD, "Content-Security-Policy": _csp(HALAMAN)}
 
@@ -1512,12 +1512,12 @@ def daftarkan_aksi(aksi: dict, baca: set | frozenset = frozenset()) -> None:
     READS.update(baca)
 
 
-# Satu pintu eksekusi aksi. Modul TIDAK mengganti penangan; ia mendaftarkan kait bernama pada tahap tetap
-# (padanan "explicit enhancement spot / BAdI" SAP). Urutan ditentukan di sini, bukan oleh urutan pemasangan.
-#   tahan    : boleh menahan aksi sebelum apa pun dijalankan (persetujuan bertingkat)
-#   lengkapi : mengembalikan data yang dilengkapi/dinormalkan
-#   periksa  : menolak (Bad), menahan, atau meminta pencatatan setelah aksi berhasil
-#   sesudah  : pemberitahuan setelah transaksi selesai
+#  Satu pintu eksekusi aksi. Modul TIDAK mengganti penangan; ia mendaftarkan kait bernama pada tahap tetap
+#  (padanan "explicit enhancement spot / BAdI" SAP). Urutan ditentukan di sini, bukan oleh urutan pemasangan.
+#    tahan    : boleh menahan aksi sebelum apa pun dijalankan (persetujuan bertingkat)
+#    lengkapi : mengembalikan data yang dilengkapi/dinormalkan
+#    periksa  : menolak (Bad), menahan, atau meminta pencatatan setelah aksi berhasil
+#    sesudah  : pemberitahuan setelah transaksi selesai
 TAHAP = {
     "tahan": ("alur",),
     "lengkapi": ("satuan", "cabang"),
@@ -1689,10 +1689,10 @@ async def web_api(action: str, request: Request):
         nama = str(data.get("name", "")).strip().lower()[:40]
         if v.limited("loginip:" + ip, 20, 300) or v.limited(f"loginpasangan:{ip}:{nama}", 5, 300):
             raise HTTPException(status_code=429, detail="terlalu banyak percobaan")
-    # skema auth tidak peka huruf besar/kecil (RFC 7235)
+    #  skema auth tidak peka huruf besar/kecil (RFC 7235)
     tok = token_bearer(request)
     kunci = request.headers.get("idempotency-key", "")
-    # putar ulang hanya untuk pemakai yang SAAT INI masih berhak atas aksinya
+    #  putar ulang hanya untuk pemakai yang SAAT INI masih berhak atas aksinya
     import vexra_v31_growth as growth
 
     entri = API.get(action) or growth.ASYNC_API.get(action)
@@ -1821,7 +1821,7 @@ def _selftest_erp() -> None:
         == 400,
         "persetujuan tanpa bukti ditolak",
     )
-    # pastikan penerima uji sedang siang
+    #  pastikan penerima uji sedang siang
     off = (13 - datetime.now(timezone.utc).hour + 12) % 24 - 12
     call(
         "contact_add",

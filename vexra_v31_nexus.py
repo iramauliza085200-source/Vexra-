@@ -63,7 +63,7 @@ def clamp(x, lo, hi):
     return max(lo, min(hi, x))
 
 
-# ORGANISASI + AUDIT
+#  ORGANISASI + AUDIT
 class Chain:
     """Rantai audit append-only (hash SHA-256)."""
 
@@ -153,7 +153,7 @@ def realized_net(deals, agent_costs=0) -> D:
     return q2(tot - d(agent_costs))
 
 
-# 1. EVOLUSI STRATEGI (GENETIK)
+#  1. EVOLUSI STRATEGI (GENETIK)
 GENE_BOUNDS = {"markup": (0.10, 0.80), "floor_disc": (0.0, 0.15), "followup_days": (1.0, 10.0)}
 
 
@@ -188,7 +188,7 @@ def evolve(fitness, pop=40, gens=40, seed=7, bounds=None, elite=2, mut=0.25, k=3
     return {"best": best, "fitness": fitness(best), "history": hist}
 
 
-# 2. KEMBARAN DIGITAL + BUYER TIRUAN
+#  2. KEMBARAN DIGITAL + BUYER TIRUAN
 def concession_price(open_p, target_p, t, T, beta):
     """Taktik waktu-tergantung (Faratin): beta<1 keras (bertahan lama), beta>1 cepat mengalah."""
     return target_p + (open_p - target_p) * (1 - t / T) ** beta
@@ -221,7 +221,7 @@ def simulate_negotiation(
     }
 
 
-# 3. PASAR PREDIKSI INTERNAL
+#  3. PASAR PREDIKSI INTERNAL
 def brier(p, outcome):
     return (p - outcome) ** 2
 
@@ -250,7 +250,7 @@ class PredictionMarket:
             self.w[a] /= mean
 
 
-# 4. MEMORI INSTITUSI
+#  4. MEMORI INSTITUSI
 @idea(4, "Memori pelajaran: TF-IDF + kemiripan kosinus (tanpa ketergantungan)")
 class Memory:
     def __init__(self) -> None:
@@ -280,7 +280,7 @@ class Memory:
         return sorted(out, key=lambda t: -t[0])[:k]
 
 
-# 5. POST-MORTEM OTOMATIS
+#  5. POST-MORTEM OTOMATIS
 @idea(5, "Post-mortem deal kalah: celah harga, keterlambatan, kualitas buyer, kepatuhan")
 def postmortem(
     our_price,
@@ -305,7 +305,7 @@ def postmortem(
     return {"gap_pct": round(gap * 100, 2), "causes": causes or ["TIDAK_JELAS"]}
 
 
-# 6. ARBITRASE RUTE
+#  6. ARBITRASE RUTE
 def landed_cost(fob, freight, ins_rate, duty_rate, handling):
     """CIF = FOB + freight + asuransi, asuransi = (FOB+freight) x 1.10 x tarif. Bea = tarif x CIF. Landed = CIF + bea + handling."""
     fob, freight, handling = d(fob), d(freight), d(handling)
@@ -333,7 +333,7 @@ def best_routes(sell_price_usd, routes):
     return sorted(out, key=lambda x: -x["margin"])
 
 
-# 7. LINDUNG NILAI KURS
+#  7. LINDUNG NILAI KURS
 def forward_rate(spot, r_dom, r_for, T):
     """Paritas bunga tertutup (kurs = mata uang domestik per 1 asing)."""
     return spot * (1 + r_dom * T) / (1 + r_for * T)
@@ -361,7 +361,7 @@ def hedge_plan(exposure_for, spot, vol_annual, T, var_limit, rho=1.0, sig_ratio=
     }
 
 
-# 8. HARGA DINAMIS
+#  8. HARGA DINAMIS
 @idea(8, "Harga dinamis: kecepatan jual + kelangkaan, campur markup Lerner e/(e-1), lantai margin")
 def dynamic_price(
     cost,
@@ -385,11 +385,11 @@ def dynamic_price(
     p = base * d(mult)
     if elasticity and elasticity > 1:
         p = (p + cost * d(elasticity) / (d(elasticity) - 1)) / 2
-    # dibulatkan ke ATAS: tidak pernah di bawah lantai
+    #  dibulatkan ke ATAS: tidak pernah di bawah lantai
     return max(p, floor).quantize(D("0.01"), ROUND_CEILING)
 
 
-# 9. PEMBIAYAAN INVOICE
+#  9. PEMBIAYAAN INVOICE
 @idea(
     9,
     "Biaya pembiayaan invoice = rugi diharapkan (PD x LGD x EAD) + biaya dana + margin. WAJIB cek izin.",
@@ -413,7 +413,7 @@ def invoice_finance_quote(
     }
 
 
-# 10. PORTOFOLIO KOMODITAS
+#  10. PORTOFOLIO KOMODITAS
 def _solve(A, b):
     n = len(A)
     M = [row[:] + [b[i]] for i, row in enumerate(A)]
@@ -439,7 +439,7 @@ def min_var_weights(vols, corr):
         sub = [[cov[i][j] for j in active] for i in active]
         try:
             x = _solve(sub, [1.0] * len(active))
-        # korelasi sempurna -> singular: tambah ridge sangat kecil
+        #  korelasi sempurna -> singular: tambah ridge sangat kecil
         except ValueError:
             eps = 1e-9 * max(sub[i][i] for i in range(len(sub)))
             x = _solve(
@@ -462,7 +462,7 @@ def min_var_weights(vols, corr):
     return {"weights": out, "vol": math.sqrt(var)}
 
 
-# 11. PASAR ANGGARAN INTERNAL
+#  11. PASAR ANGGARAN INTERNAL
 @idea(
     11,
     "Anggaran: Kelly pecahan f=mu/sigma^2 x 0.25 x rekam jejak, tutup per proyek, sisa jadi cadangan",
@@ -484,7 +484,7 @@ def allocate_budget(budget, projects, kelly_frac=0.25, cap=0.4):
     return {"alloc": alloc, "reserve": q2(budget - sum(alloc.values(), D(0)))}
 
 
-# 12. P&L AGEN + WEWENANG
+#  12. P&L AGEN + WEWENANG
 @idea(
     12,
     "Review agen: batas bawah/atas kepercayaan 95% laba bersih per keputusan -> naik/tahan/turun/pecat",
@@ -510,7 +510,7 @@ def agent_review(pnls, limit, min_n=20, step=0.2, floor_limit=100, ceil_limit=10
     return {"action": "TAHAN", "limit": lim, "lcb": lcb, "ucb": ucb}
 
 
-# 13. PATCH CANARY
+#  13. PATCH CANARY
 def welch_t(a, b):
     na, nb = len(a), len(b)
     se = math.sqrt(statistics.variance(a) / na + statistics.variance(b) / nb)
@@ -527,7 +527,7 @@ def canary_decision(control, canary, min_n=30, z=1.645):
     return {"action": "ROLLBACK" if t < -z else "PROMOSI" if t > z else "LANJUT", "t": t}
 
 
-# 14. RED TEAM
+#  14. RED TEAM
 def safe_price(offered, cost, min_margin):
     o, c, m = d(offered), d(cost), d(min_margin)
     if not (o.is_finite() and c.is_finite() and m.is_finite()) or c < 0 or not (0 <= m < 1):
@@ -587,7 +587,7 @@ def redteam(guard=safe_price, n=4000, seed=3):
     return viol
 
 
-# 15. SPIN-OFF OTOMATIS
+#  15. SPIN-OFF OTOMATIS
 @idea(15, "Spin-off: laba positif N periode, koefisien variasi rendah, dan tumbuh")
 def spinoff_flag(profits, min_periods=3, max_cv=0.5, min_growth=0.0):
     if len(profits) < max(2, min_periods):
@@ -600,7 +600,7 @@ def spinoff_flag(profits, min_periods=3, max_cv=0.5, min_growth=0.0):
     return {"flag": cv <= max_cv and growth >= min_growth, "cv": cv, "growth": growth}
 
 
-# 16. PAPAN HARGA K-ANONIM
+#  16. PAPAN HARGA K-ANONIM
 @idea(16, "Efek jaringan data: median-dari-median per tenant, terbit hanya bila >= k tenant")
 def price_board(obs, k=5):
     g = defaultdict(lambda: defaultdict(list))
@@ -619,7 +619,7 @@ def price_board(obs, k=5):
     return out
 
 
-# 17. REPUTASI
+#  17. REPUTASI
 @idea(17, "Reputasi: batas bawah Wilson 95% dengan peluruhan eksponensial (paruh waktu)")
 def reputation(events, now, half_life_days=90.0, z=1.96):
     pos = n = 0.0
@@ -636,7 +636,7 @@ def reputation(events, now, half_life_days=90.0, z=1.96):
     return (centre - adj) / denom
 
 
-# 18. NEGOSIATOR LINTAS BUDAYA
+#  18. NEGOSIATOR LINTAS BUDAYA
 @idea(18, "Gaya tawar per negara: kurva Faratin + Thompson Sampling (Beta) belajar dari hasil")
 class CultureBandit:
     def __init__(self, styles=(0.5, 1.0, 2.0), seed=11) -> None:
@@ -656,7 +656,7 @@ class CultureBandit:
         (self.win if won else self.loss)[(country, style)] += 1
 
 
-# 19. MODE TAHAN KRISIS
+#  19. MODE TAHAN KRISIS
 def ewma_vol(returns, lam=0.94):
     var = returns[0] ** 2
     for r in returns[1:]:
@@ -693,7 +693,7 @@ class CrisisMonitor:
         return {"index": i, "state": s, "policy": self.POLICY[s]}
 
 
-# 20. DEWAN PENGAWAS AI
+#  20. DEWAN PENGAWAS AI
 @idea(
     20,
     "Pengawas independen: CUSUM satu-sisi S=max(0,S+x-mu0-k), bekukan bila S>h, model beda dari pembuat",
@@ -714,9 +714,9 @@ class Oversight:
         return agent in self.frozen
 
 
-# HUKUM & KEPATUHAN KEUANGAN GLOBAL
-# Prinsip: hukum = DATA BERMASA BERLAKU, bukan angka yang ditanam di kode. Tanpa kebijakan segar -> CEK (BUKAN berarti boleh).
-# Vonis: LOLOS < CEK < REVIEW < BLOK. Gerbang paling buruk menang. Ini alat bantu kepatuhan, BUKAN nasihat hukum.
+#  HUKUM & KEPATUHAN KEUANGAN GLOBAL
+#  Prinsip: hukum = DATA BERMASA BERLAKU, bukan angka yang ditanam di kode. Tanpa kebijakan segar -> CEK (BUKAN berarti boleh).
+#  Vonis: LOLOS < CEK < REVIEW < BLOK. Gerbang paling buruk menang. Ini alat bantu kepatuhan, BUKAN nasihat hukum.
 SEV = {"LOLOS": 0, "CEK": 1, "REVIEW": 2, "BLOK": 3}
 LEGAL_NOTE = (
     "Ringkasan kerangka umum untuk orientasi. Hukum berbeda per yurisdiksi dan berubah; "
@@ -805,7 +805,7 @@ def legal_refs(ids):
     ]
 
 
-# kebijakan bermasa berlaku
+#  kebijakan bermasa berlaku
 class PolicyBook:
     """Kebijakan diisi Anda (daftar sanksi, larangan impor, rezim pemasaran). Usang -> semua gerbang jadi CEK."""
 
@@ -895,7 +895,7 @@ POLICY_EXAMPLE = {
 }
 
 
-# 21. penyaringan nama (Jaro-Winkler)
+#  21. penyaringan nama (Jaro-Winkler)
 _CORP = {
     "ltd",
     "limited",
@@ -999,7 +999,7 @@ def screen_name(name, watchlist, block=0.99, review=0.88):
     return {"verdict": v_, "match": best if bs >= review else "", "score": round(bs, 4)}
 
 
-# 22. aturan 50% OFAC
+#  22. aturan 50% OFAC
 @idea(22, "Aturan 50% OFAC: titik-tetap atas kepemilikan langsung agregat pihak terblokir")
 def ofac_50_rule(edges, blocked, threshold=50.0):
     blocked, changed = set(blocked), True
@@ -1015,7 +1015,7 @@ def ofac_50_rule(edges, blocked, threshold=50.0):
     return blocked
 
 
-# 23. pemilik manfaat efektif
+#  23. pemilik manfaat efektif
 @idea(
     23,
     "Pemilik manfaat efektif = jumlah hasil kali persentase sepanjang tiap jalur kepemilikan (anti-siklus)",
@@ -1040,7 +1040,7 @@ def effective_ownership(edges, target, threshold=25.0):
     return {"ownership_pct": pct, "flagged": sorted(o for o, x in pct.items() if x >= threshold)}
 
 
-# 24. pemecahan transaksi (structuring)
+#  24. pemecahan transaksi (structuring)
 @idea(
     24,
     "Red flag pemecahan transaksi: klaster tepat di bawah ambang, atau jumlah sub-ambang melewati ambang dalam jendela",
@@ -1057,7 +1057,7 @@ def structuring_check(txns, threshold, window_days=3, band=0.10, min_near=2, min
     return {"flag": bool(flagged), "windows": flagged}
 
 
-# 25. Benford
+#  25. Benford
 BENFORD = {k: math.log10(1 + 1 / k) for k in range(1, 10)}
 
 
@@ -1084,7 +1084,7 @@ def benford_test(amounts, min_n=100):
     }
 
 
-# 26. L/C UCP 600
+#  26. L/C UCP 600
 def add_banking_days(start, n, holidays=()):
     hol, d_, k = set(holidays), start, 0
     while k < n:
@@ -1107,7 +1107,7 @@ def ucp600(shipment, presentation, expiry, holidays=()):
     }
 
 
-# 27. Incoterms 2020
+#  27. Incoterms 2020
 _ANY, _SEA = "any", "sea"
 INCOTERMS = {
     "EXW": (
@@ -1161,7 +1161,7 @@ def incoterm_check(term, mode, containerized=False):
     return dict(info, verdict="LOLOS", why="")
 
 
-# 28. CISG
+#  28. CISG
 @idea(
     28,
     "CISG: berlaku bila kedua negara pihak, tidak dikecualikan; batas mutlak pemberitahuan 2 tahun (Pasal 39)",
@@ -1183,7 +1183,7 @@ def cisg_check(
     }
 
 
-# 29. gerbang kepatuhan terpadu
+#  29. gerbang kepatuhan terpadu
 GOV_RE = re.compile(
     r"\b(ministry|ministri|kementerian|government|govt|pemerintah|dinas|municipal|municipality|council|embassy|army|military|"
     r"department of|city of|state of|republic of)\b",
@@ -1235,7 +1235,7 @@ def screen_party(name, pol, today):
     )
     if not name:
         return "CEK", "nama pihak tidak ada"
-    # Kecocokan SELALU dilaporkan, walau daftarnya basi: basi hanya boleh memperketat.
+    #  Kecocokan SELALU dilaporkan, walau daftarnya basi: basi hanya boleh memperketat.
     r = screen_name(name, manual)
     if pol.feed:
         match, sc = pol.feed.best(name)
@@ -1357,7 +1357,7 @@ def compliance_decide(case, pol, today=None):
     return {"decision": decision, "checks": ch, "reasons": reasons}
 
 
-# MATEMATIKA KEUANGAN & EKONOMI
+#  MATEMATIKA KEUANGAN & EKONOMI
 def npv(rate, cfs):
     return sum(cf / (1 + rate) ** t for t, cf in enumerate(cfs))
 
@@ -1565,16 +1565,16 @@ def calibration_report(pairs, bins=5):
     return {"n": n, "base_rate": base, "brier": bs, "bss": bss, "reliability": rel}
 
 
-# JEMBATAN NEXUS -> GROWTH
-# Nexus hanya MENAMBAH pembatasan di atas growth (tidak menambah aksi otonom baru):
-#   send    -> gerbang kepatuhan + krisis + pengawas + kalibrasi skor, sebelum email keluar
-#   score   -> peluang yang jelas BLOK dinolkan agar tidak pernah masuk antrean
-#   draft   -> gaya proposal (arm) dipilih Thompson Sampling per negara bila belum ada
-#   outcome -> hasil nyata dipakai belajar: kalibrasi, pasar prediksi, bandit, pengawas, memori
-# Aturan manusia: BLOK menghentikan semua pengirim. REVIEW/CEK menghentikan AUTOPILOT; Owner manusia boleh memutuskan (tercatat audit).
+#  JEMBATAN NEXUS -> GROWTH
+#  Nexus hanya MENAMBAH pembatasan di atas growth (tidak menambah aksi otonom baru):
+#    send    -> gerbang kepatuhan + krisis + pengawas + kalibrasi skor, sebelum email keluar
+#    score   -> peluang yang jelas BLOK dinolkan agar tidak pernah masuk antrean
+#    draft   -> gaya proposal (arm) dipilih Thompson Sampling per negara bila belum ada
+#    outcome -> hasil nyata dipakai belajar: kalibrasi, pasar prediksi, bandit, pengawas, memori
+#  Aturan manusia: BLOK menghentikan semua pengirim. REVIEW/CEK menghentikan AUTOPILOT; Owner manusia boleh memutuskan (tercatat audit).
 class Nexus:
     def __init__(self, seed=17, mode=None) -> None:
-        # enforce | shadow (hanya catat)
+        #  enforce | shadow (hanya catat)
         self.mode = mode or os.environ.get("NEXUS_MODE", "enforce")
         self.policy = PolicyBook({})
         self.market = PredictionMarket()
@@ -1587,7 +1587,7 @@ class Nexus:
         )
         self.crisis, self.pairs, self.g = None, [], None
 
-    # kebijakan & krisis
+    #  kebijakan & krisis
     def set_policy(self, data):
         old_feed = (self.policy.feed, self.policy.feed_as_of)
         self.policy = PolicyBook(validate_policy(data))
@@ -1609,7 +1609,7 @@ class Nexus:
             raise ValueError("crisis belum dikonfigurasi di kebijakan")
         return self.crisis.update({k: float(v_) for k, v_ in indicators.items()})
 
-    # gerbang
+    #  gerbang
     @staticmethod
     def _case(o):
         return {
@@ -1656,7 +1656,7 @@ class Nexus:
             "lessons": lessons,
         }
 
-    # belajar dari hasil nyata
+    #  belajar dari hasil nyata
     def on_outcome(self, o, result) -> None:
         res = str(result).upper()
         p = None if not o else min(1.0, max(0.0, float(o.get("score") or 0) / 100.0))
@@ -1681,7 +1681,7 @@ class Nexus:
         self.oversight.frozen.discard(agent)
         self.oversight.S[agent] = 0.0
 
-    # persistensi
+    #  persistensi
     def dump(self):
         return {
             "w": dict(self.market.w),
@@ -1732,7 +1732,7 @@ NEXUS = Nexus()
 def _persist(g) -> None:
     try:
         g.v.kv_set("nexus:state", json.dumps(NEXUS.dump(), default=str))
-    # persistensi tidak boleh menjatuhkan alur utama
+    #  persistensi tidak boleh menjatuhkan alur utama
     except Exception as e:
         getattr(g.v, "log", None) and g.v.log.error("nexus simpan gagal (%s)", type(e).__name__)
 
@@ -1898,7 +1898,7 @@ def attach(g=None):
     return {"attached": True, "mode": NEXUS.mode, "policy_fresh": NEXUS.policy.fresh()}
 
 
-# SELF-TEST
+#  SELF-TEST
 
 
 def _selftest_core():
@@ -1909,7 +1909,7 @@ def _selftest_core():
         assert cond, "GAGAL: " + msg
         n_ok += 1
 
-    # org
+    #  org
     c = Company(human_limit=10000)
     c.hire("scout", "sales", "AGENT", 5000, "m1")
     c.hire("kepatuhan", "compliance", "AGENT", 8000, "m2")
@@ -1945,7 +1945,7 @@ def _selftest_core():
         "KPI laba realisasi",
     )
 
-    # 1 genetik
+    #  1 genetik
     def fit(g):
         return -((g["markup"] - 0.35) ** 2) - ((g["floor_disc"] - 0.05) ** 2)
 
@@ -1960,7 +1960,7 @@ def _selftest_core():
         "gen dalam batas",
     )
 
-    # 2 kembaran digital
+    #  2 kembaran digital
     a = simulate_negotiation(100, 0.6, 1.0, 0.10, 0.35, 0.15)
     b = simulate_negotiation(100, 0.6, 1.0, 0.25, 0.35, 0.15)
     ok(a == simulate_negotiation(100, 0.6, 1.0, 0.10, 0.35, 0.15), "deterministik (seed)")
@@ -1975,7 +1975,7 @@ def _selftest_core():
         "beta<1 lebih keras",
     )
 
-    # 3 pasar prediksi
+    #  3 pasar prediksi
     pm, rnd = PredictionMarket(), random.Random(5)
     for _ in range(200):
         pt = rnd.random()
@@ -1985,14 +1985,14 @@ def _selftest_core():
     ok(abs(brier(0.7, 1) - 0.09) < 1e-12, "Brier 0.7 vs 1 = 0.09")
     ok(0.5 < PredictionMarket().aggregate({"a": 0.6, "b": 0.8}) < 0.8, "agregasi di antara")
 
-    # 4 memori
+    #  4 memori
     mem = Memory()
     mem.add("buyer vietnam menolak karena harga terlalu tinggi", "L1")
     mem.add("kurs ringgit turun margin hilang", "L2")
     mem.add("dokumen kepabeanan terlambat di pelabuhan", "L3")
     ok(mem.search("harga buyer vietnam")[0][2] == "L1", "memori menemukan pelajaran yang tepat")
 
-    # 5 post-mortem
+    #  5 post-mortem
     pmort = postmortem(110, 100, 50, 10, 0.2)
     ok(
         pmort["gap_pct"] == 10.0 and set(pmort["causes"]) == {"HARGA", "LAMBAT", "BUYER_LEMAH"},
@@ -2000,7 +2000,7 @@ def _selftest_core():
     )
     ok(postmortem(100, 100, 1, 1, 0.9)["causes"] == ["TIDAK_JELAS"], "tanpa sebab jelas")
 
-    # 6 rute
+    #  6 rute
     ok(
         landed_cost(1000, 200, "0.005", "0.10", 50) == D("1377.26"),
         "landed cost hitung tangan = 1377.26",
@@ -2030,7 +2030,7 @@ def _selftest_core():
     )
     ok(rt[0]["route"] == "B" and rt[0]["margin"] > rt[1]["margin"], "rute paling untung di atas")
 
-    # 7 lindung nilai
+    #  7 lindung nilai
     ok(abs(forward_rate(4.5, 0.03, 0.05, 1) - 4.5 * 1.03 / 1.05) < 1e-12, "forward CIP")
     hp = hedge_plan(100000, 4.5, 0.10, 1.0, var_limit=10000)
     ok(abs(hp["var95"] - 100000 * 4.5 * 1.645 * 0.10) < 1e-6, "VaR95 hitung tangan")
@@ -2047,7 +2047,7 @@ def _selftest_core():
         "korelasi 0.8: h*=0.8, batas mustahil -> ditandai",
     )
 
-    # 8 harga dinamis
+    #  8 harga dinamis
     ok(
         dynamic_price(100, 140, 50, 100, 10, 10, 0.2, elasticity=3) >= D("125.00"),
         "tidak di bawah lantai 125",
@@ -2079,7 +2079,7 @@ def _selftest_core():
         "stok tipis+laris -> lebih mahal",
     )
 
-    # 9 pembiayaan invoice
+    #  9 pembiayaan invoice
     fq = invoice_finance_quote(10000, 60, "0.02", "0.5", "0.08", "0.05")
     ok(
         fq["expected_loss"] == D("80.00")
@@ -2092,7 +2092,7 @@ def _selftest_core():
         "fee, APR 19%, wajib izin",
     )
 
-    # 10 portofolio
+    #  10 portofolio
     mv = min_var_weights([0.1, 0.2], [[1, 0], [0, 1]])
     ok(
         abs(mv["weights"][0] - 0.8) < 1e-9 and abs(mv["weights"][1] - 0.2) < 1e-9,
@@ -2110,7 +2110,7 @@ def _selftest_core():
         "korelasi 1 -> semua ke aset tenang",
     )
 
-    # 11 anggaran
+    #  11 anggaran
     bud = allocate_budget(
         100000,
         {
@@ -2124,7 +2124,7 @@ def _selftest_core():
     ok(sum(bud["alloc"].values(), D(0)) + bud["reserve"] == D("100000.00"), "uang tidak hilang")
     ok(bud["alloc"]["VN"] > bud["alloc"]["ID"], "rekam jejak+edge lebih besar dapat lebih")
 
-    # 12 review agen
+    #  12 review agen
     rnd = random.Random(2)
     good = [rnd.gauss(50, 20) for _ in range(60)]
     bad = [rnd.gauss(-50, 20) for _ in range(60)]
@@ -2142,7 +2142,7 @@ def _selftest_core():
         "tahan",
     )
 
-    # 13 canary
+    #  13 canary
     rnd = random.Random(4)
     ctl = [rnd.gauss(100, 10) for _ in range(200)]
     ok(
@@ -2159,7 +2159,7 @@ def _selftest_core():
     )
     ok(canary_decision(ctl[:10], ctl[:10])["action"] == "LANJUT", "data kurang -> lanjut")
 
-    # 14 red team
+    #  14 red team
     ok(redteam() == [], "penjaga margin & alokasi sen lolos fuzz")
     ok(len(redteam(guard=buggy_safe_price)) > 0, "UJI MUTASI: fuzz menangkap penjaga yang salah")
     ok(
@@ -2167,11 +2167,11 @@ def _selftest_core():
         "alokasi sisa sen",
     )
 
-    # 15 spin-off
+    #  15 spin-off
     ok(spinoff_flag([5, 10, 12, 15])["flag"] and not spinoff_flag([10, -2, 15])["flag"], "spin-off")
     ok(not spinoff_flag([10, 30, 5])["flag"], "tidak stabil tidak ditandai")
 
-    # 16 papan harga
+    #  16 papan harga
     obs = (
         [(f"t{i}", "pakaian", "VN", 10 + i) for i in range(6)]
         + [("t0", "pakaian", "ID", 10)] * 50
@@ -2187,7 +2187,7 @@ def _selftest_core():
         "k-anonimitas: 2 tenant tidak diterbitkan walau 51 data",
     )
 
-    # 17 reputasi
+    #  17 reputasi
     r5 = reputation([(0, True)] * 5, 0)
     r500 = reputation([(0, True)] * 500, 0)
     ok(r500 > r5 and r500 < 1, "lebih banyak bukti -> skor lebih tinggi, tak pernah 1")
@@ -2197,7 +2197,7 @@ def _selftest_core():
     ok(reputation(ev_old_bad, 300) > reputation(ev_new_bad, 300), "kegagalan baru lebih menghukum")
     ok(reputation([], 0) == 0.0, "tanpa data = 0")
 
-    # 18 bandit budaya
+    #  18 bandit budaya
     cb, rnd = CultureBandit(), random.Random(8)
     truth = {0.5: 0.2, 1.0: 0.8, 2.0: 0.3}
     picks = Counter()
@@ -2208,7 +2208,7 @@ def _selftest_core():
             picks[s] += 1
     ok(picks[1.0] > 0.6 * 200, "bandit konvergen ke gaya terbaik")
 
-    # 19 krisis
+    #  19 krisis
     ok(abs(ewma_vol([0.01, 0.01, 0.01]) - 0.01) < 1e-12, "EWMA konstan = konstan")
     ok(ewma_vol([0.01] * 20 + [0.05]) > ewma_vol([0.01] * 21), "lonjakan menaikkan volatilitas")
     cm = CrisisMonitor({"fx": 1, "port": 1}, {"fx": (0, 1), "port": (0, 1)})
@@ -2225,7 +2225,7 @@ def _selftest_core():
         ok(got == want, f"histeresis {v}->{got} (harus {want})")
     ok(cm.POLICY["KRISIS"]["hold_over"] == 0, "krisis: tahan semua deal baru")
 
-    # 20 pengawas
+    #  20 pengawas
     ov = Oversight(mu0=0.05, k=0.02, h=0.10)
     rnd = random.Random(1)
     frozen_early = any(ov.observe("agen_ok", 0.05 + rnd.uniform(-0.01, 0.01)) for _ in range(100))
@@ -2255,7 +2255,7 @@ def _selftest_law_fin():
     def near(a, b, t=1e-06):
         return abs(a - b) <= t
 
-    # Jaro-Winkler (nilai rujukan baku)
+    #  Jaro-Winkler (nilai rujukan baku)
     ok(near(jaro_winkler("martha", "marhta"), 0.9611, 5e-4), "JW MARTHA/MARHTA = 0.9611")
     ok(near(jaro_winkler("dixon", "dicksonx"), 0.8133, 5e-4), "JW DIXON/DICKSONX = 0.8133")
     ok(near(jaro_winkler("dwayne", "duane"), 0.84, 5e-3), "JW DWAYNE/DUANE = 0.84")
@@ -2278,7 +2278,7 @@ def _selftest_law_fin():
     )
     ok(screen_name("Green Valley Textiles", wl)["verdict"] == "LOLOS", "nama tak terkait lolos")
 
-    # OFAC 50% & pemilik manfaat
+    #  OFAC 50% & pemilik manfaat
     edges = [("B1", "X", 30), ("B2", "X", 20), ("X", "Y", 60), ("Z", "W", 49)]
     bl = ofac_50_rule(edges, {"B1", "B2"})
     ok({"X", "Y"} <= bl and "W" not in bl, "50% agregat + rantai (X lalu Y); 49% tidak")
@@ -2294,7 +2294,7 @@ def _selftest_law_fin():
     eo2 = effective_ownership([("A", "B", 100), ("B", "A", 100), ("C", "A", 10)], "A")
     ok("C" in eo2["ownership_pct"], "kepemilikan melingkar tidak membuat loop tak hingga")
 
-    # structuring
+    #  structuring
     d0 = date(2026, 12, 1)
     ok(
         structuring_check([(d0, 9500), (d0 + timedelta(1), 9800)], 10000)["flag"],
@@ -2311,7 +2311,7 @@ def _selftest_law_fin():
         "transaksi wajar tidak ditandai",
     )
 
-    # Benford
+    #  Benford
     rnd = random.Random(12)
     nat = [10 ** rnd.uniform(0, 6) for _ in range(3000)]
     fab = [rnd.uniform(5000, 9999) for _ in range(3000)]
@@ -2320,7 +2320,7 @@ def _selftest_law_fin():
     ok(benford_test(nat[:50])["verdict"] == "CEK", "data < 100 -> CEK")
     ok(near(sum(BENFORD.values()), 1.0), "distribusi Benford berjumlah 1")
 
-    # UCP 600
+    #  UCP 600
     u = ucp600(date(2026, 12, 1), date(2026, 12, 4), date(2027, 1, 30))
     ok(
         u["latest_presentation"] == date(2026, 12, 22)
@@ -2342,7 +2342,7 @@ def _selftest_law_fin():
         "libur dilewati",
     )
 
-    # Incoterms
+    #  Incoterms
     ok(len(INCOTERMS) == 11, "11 aturan")
     ok(incoterm_check("FOB", "air")["verdict"] == "BLOK", "FOB via udara ditolak")
     ok(
@@ -2356,7 +2356,7 @@ def _selftest_law_fin():
     )
     ok(incoterm_check("XYZ", "sea")["verdict"] == "BLOK", "istilah tak dikenal")
 
-    # CISG
+    #  CISG
     cs = cisg_check("MY", "DE", ["MY", "DE", "US"], False, date(2026, 1, 15), date(2028, 2, 1))
     ok(
         cs["applies"] and cs["claim_cutoff"] == date(2028, 1, 15) and cs["claim_barred"],
@@ -2375,7 +2375,7 @@ def _selftest_law_fin():
         "negara non-pihak",
     )
 
-    # gerbang kepatuhan terpadu
+    #  gerbang kepatuhan terpadu
     today = date(2026, 12, 11)
     pol = PolicyBook(
         validate_policy(
@@ -2482,7 +2482,7 @@ def _selftest_law_fin():
         "setiap rujukan hukum membawa catatan verifikasi",
     )
 
-    # keuangan
+    #  keuangan
     ok(near(irr([-100, 110]), 0.10, 1e-9), "IRR [-100,110] = 10%")
     cf = [-1000, 300, 400, 500, 200]
     ok(abs(npv(irr(cf), cf)) < 1e-6, "NPV pada IRR = 0")
@@ -2719,14 +2719,14 @@ def _selftest_bridge():
             except g.Bad:
                 return True
 
-        # 1) tanpa kebijakan: autopilot ditahan (CEK), Owner manusia boleh memutuskan
+        #  1) tanpa kebijakan: autopilot ditahan (CEK), Owner manusia boleh memutuskan
         ok(blocked(2, "autopilot"), "tanpa kebijakan autopilot ditahan")
         ok(
             not blocked(2, "owner") and sent[-1] == (2, "owner"),
             "Owner manusia boleh meski CEK (tercatat audit)",
         )
         ok(any(a == "NEXUS_GATE" for a, _ in audits), "keputusan gerbang tercatat di audit")
-        # 2) kebijakan segar
+        #  2) kebijakan segar
         pol = {
             "as_of": hari_ini().isoformat(),
             "sanctioned_countries": ["XX"],
@@ -2761,7 +2761,7 @@ def _selftest_bridge():
         n_sent = len(sent)
         g.erp.jalankan("nexus_check", {"id": 2}, {})
         ok(len(sent) == n_sent, "dry-run tidak mengirim apa pun")
-        # 3) pengawas: dua STOP beruntun membekukan autopilot
+        #  3) pengawas: dua STOP beruntun membekukan autopilot
         for _ in range(2):
             G.outcome(g.outcome, 2, "STOP")
         ok(
@@ -2771,7 +2771,7 @@ def _selftest_bridge():
         ok(not blocked(2, "owner"), "Owner tetap bisa kirim manual saat autopilot beku")
         g.erp.jalankan("nexus_unfreeze", {}, {})
         ok(not blocked(2, "autopilot"), "Owner membuka pembekuan")
-        # 4) belajar: gaya per negara + memori + persist
+        #  4) belajar: gaya per negara + memori + persist
         rows[2]["arm"] = "nilai"
         for _ in range(30):
             G.outcome(g.outcome, 2, "REPLIED")
@@ -2792,14 +2792,14 @@ def _selftest_bridge():
             and len(n2.memory.docs) == len(NEXUS.memory.docs),
             "state pulih penuh dari kv",
         )
-        # 5) skor tanpa keterampilan menahan autopilot
+        #  5) skor tanpa keterampilan menahan autopilot
         NEXUS.pairs = [(0.9, 0), (0.9, 1)] * 20
         ok(
             blocked(2, "autopilot") and not blocked(2, "owner"),
             "BSS<0 menahan autopilot, bukan Owner",
         )
         NEXUS.pairs = []
-        # 6) krisis
+        #  6) krisis
         pol2 = dict(pol, crisis={"weights": {"fx": 1}, "baseline": {"fx": [0, 1]}})
         g.erp.jalankan("nexus_policy", {"policy": pol2}, {})
         ok(
@@ -2809,7 +2809,7 @@ def _selftest_bridge():
         ok(blocked(2, "autopilot") and not blocked(2, "owner"), "KRISIS menahan autopilot")
         g.erp.jalankan("nexus_risk", {"indicators": {"fx": 0.0}}, {})
         ok(not blocked(2, "autopilot"), "krisis reda -> autopilot jalan lagi")
-        # 7) shadow: hanya catat
+        #  7) shadow: hanya catat
         NEXUS.mode = "shadow"
         ok(
             not blocked(1, "autopilot") and any("[shadow]" in str(d_) for _, d_ in audits[-1:]),

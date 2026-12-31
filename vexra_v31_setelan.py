@@ -94,7 +94,7 @@ def bersih(d, lama=None):
             s[k] = [list(x) for x in urai_tier(v)]
         elif k == "lantai_pct":
             s[k] = _angka(v, 0, 50, "lantai margin (%)") / 100
-        # kunci tak dikenal diabaikan, bukan disimpan
+        #  kunci tak dikenal diabaikan, bukan disimpan
     return s
 
 

@@ -187,7 +187,7 @@ AGEN = {  # nama: (bobot, rumus, tugas LLM)
 KIRIM = (
     "price qty cost list min_price min_margin market_price buyer_max paid_on_time paid_late recovery down_payment "
     "new_buyer bank_changed urgent country_mismatch qty_history sanctioned licence_ok contract cash cash_reserve "
-    # nama buyer TIDAK dikirim
+    #  nama buyer TIDAK dikirim
     "cost_of_capital payment_days deadline_days lead_mean lead_sd shock"
 ).split()
 
@@ -275,7 +275,7 @@ def panel_penuh(kasus, ask=K.ask):
         a["llm"] = r
     gagal = [f"{a['agen']}: {a['llm']['error']}" for a in agen if "error" in a["llm"]]
     if gagal:
-        # LLM wajib: tidak ada jalan pintas
+        #  LLM wajib: tidak ada jalan pintas
         return {"putusan": "TAHAN_LLM", "alasan": gagal, "agen": agen}
     import vexra_v31_belajar as B
 

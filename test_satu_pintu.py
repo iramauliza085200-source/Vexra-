@@ -111,7 +111,7 @@ core = modul(
     UI="ui.html",
 )
 modul("vexra_satu", sambung=lambda: app)
-# lapisan ini punya tes sendiri (test_komando.py) dan butuh database nyata
+#  lapisan ini punya tes sendiri (test_komando.py) dan butuh database nyata
 modul("vexra_v31_komando", attach=lambda: None)
 modul("vexra_v31_legal", pasang=lambda app: None)  # halaman statis; diuji di test_legal.py
 modul("vexra_v31_ops_web", pasang=lambda: None)  # pintu web butuh ERP/growth nyata; diuji di test_ops_web.py

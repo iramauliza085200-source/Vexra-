@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-# vexra_pemburu.py - jembatan VEXRA <-> PEMBURU. Membaca tabel VEXRA, hanya menulis tabel pemburu_*.
-# Tidak pernah mengirim pesan sendiri: pemilik yang menyetujui lalu mengirim.
-#   DATABASE_URL=... python vexra_pemburu.py TENANT endus|daftar|setuju ID|tolak ID|rapor
-#   DATABASE_URL=... python vexra_pemburu.py TENANT siklus|periksa [JANGKAR]   (satu detak harian / cek catatan)
-#   python vexra_pemburu.py --tes
+#  vexra_pemburu.py - jembatan VEXRA <-> PEMBURU. Membaca tabel VEXRA, hanya menulis tabel pemburu_*.
+#  Tidak pernah mengirim pesan sendiri: pemilik yang menyetujui lalu mengirim.
+#    DATABASE_URL=... python vexra_pemburu.py TENANT endus|daftar|setuju ID|tolak ID|rapor
+#    DATABASE_URL=... python vexra_pemburu.py TENANT siklus|periksa [JANGKAR]   (satu detak harian / cek catatan)
+#    python vexra_pemburu.py --tes
 import os
 import sys
 import time
@@ -14,12 +14,12 @@ from statistics import NormalDist
 from datetime import datetime, timezone
 from pemburu import rata, simpangan
 
-# ATURAN PRA-DAFTAR: ditulis sebelum ada data, tidak boleh diubah sambil melihat hasil
-# titik intip (jumlah minimum per kelompok) dalam SATU periode uji
+#  ATURAN PRA-DAFTAR: ditulis sebelum ada data, tidak boleh diubah sambil melihat hasil
+#  titik intip (jumlah minimum per kelompok) dalam SATU periode uji
 CEK = (25, 50, 100, 200, 400, 800)
-# ALPHA: total salah-vonis, dibagi rata antar tipe; P_MAKS: syarat tambahan uji permutasi
+#  ALPHA: total salah-vonis, dibagi rata antar tipe; P_MAKS: syarat tambahan uji permutasi
 ALPHA, P_MAKS, PUTARAN = 0.05, 0.01, 2000
-# hari; sesudahnya vonis gugur dan periode uji BARU (data baru) harus membuktikan ulang
+#  hari; sesudahnya vonis gugur dan periode uji BARU (data baru) harus membuktikan ulang
 UMUR_VONIS = 180
 
 HARI, JENDELA, MAKS_HARIAN = 86400, 14, 10
@@ -31,7 +31,7 @@ TIPE = {
 SKEMA = (
     """CREATE TABLE IF NOT EXISTS pemburu_usul(id TEXT PRIMARY KEY, tenant_id TEXT, tipe TEXT, buyer_id TEXT,
  dibuat DOUBLE PRECISION, grup TEXT, status TEXT, draf TEXT, hash TEXT, p_banding DOUBLE PRECISION, urut BIGINT)""",
-    # UNIQUE(tenant_id, urut): penjaga terakhir rantai; dua penulis tidak bisa membuat cabang, yang kalah gagal lalu mengulang
+    #  UNIQUE(tenant_id, urut): penjaga terakhir rantai; dua penulis tidak bisa membuat cabang, yang kalah gagal lalu mengulang
     "CREATE UNIQUE INDEX IF NOT EXISTS pemburu_usul_urut ON pemburu_usul(tenant_id, urut)",
     """CREATE TABLE IF NOT EXISTS pemburu_vonis(tenant_id TEXT, tipe TEXT, mulai DOUBLE PRECISION, titik BIGINT, vonis TEXT,
  bawah DOUBLE PRECISION, atas DOUBLE PRECISION, ts DOUBLE PRECISION, p DOUBLE PRECISION, PRIMARY KEY(tenant_id, tipe, mulai, titik))""",
@@ -39,7 +39,7 @@ SKEMA = (
 )
 
 
-# mikrodetik tetap: sama dengan now() di vexra_v31_base, supaya perbandingan teks created_at tidak salah di batas detik
+#  mikrodetik tetap: sama dengan now() di vexra_v31_base, supaya perbandingan teks created_at tidak salah di batas detik
 def iso(t):
     return datetime.fromtimestamp(t, timezone.utc).isoformat(timespec="microseconds")
 
@@ -47,20 +47,20 @@ def iso(t):
 N01 = NormalDist()
 
 
-# pelanggaran UNIQUE/PK, baik PostgreSQL maupun SQLite
+#  pelanggaran UNIQUE/PK, baik PostgreSQL maupun SQLite
 def _bentrok(e):
     n, m = type(e).__name__.lower(), str(e).lower()
     return "integrity" in n or "unique" in n or "unique" in m or "duplicate" in m
 
 
-# fungsi pembelanjaan alpha O'Brien-Fleming (Lan-DeMets), t = fraksi informasi
+#  fungsi pembelanjaan alpha O'Brien-Fleming (Lan-DeMets), t = fraksi informasi
 def belanja(t, a):
     return 0.0 if t <= 0 else min(a, 2 * (1 - N01.cdf(N01.inv_cdf(1 - a / 2) / math.sqrt(t))))
 
 
-# alpha yang BOLEH dipakai di titik ini = belanja kumulatif sekarang - sebelumnya
+#  alpha yang BOLEH dipakai di titik ini = belanja kumulatif sekarang - sebelumnya
 def ambang(titik, a=ALPHA / len(TIPE)):
-    # jumlah semua ambang <= a (batas gabungan), benar untuk korelasi apa pun antar intipan
+    #  jumlah semua ambang <= a (batas gabungan), benar untuk korelasi apa pun antar intipan
     i = CEK.index(titik)
     return belanja(CEK[i] / CEK[-1], a) - (belanja(CEK[i - 1] / CEK[-1], a) if i else 0.0)
 
@@ -71,13 +71,13 @@ class Jembatan:
         for x in SKEMA:
             q(x)
         try:
-            # tabel vonis versi lama: tambahkan kolom periode uji
+            #  tabel vonis versi lama: tambahkan kolom periode uji
             q("SELECT mulai, p FROM pemburu_vonis LIMIT 0")
         except Exception:
             q("ALTER TABLE pemburu_vonis ADD COLUMN mulai DOUBLE PRECISION DEFAULT 0")
             q("ALTER TABLE pemburu_vonis ADD COLUMN p DOUBLE PRECISION")
 
-    # skor bayar dari invoice nyata; izin kontak wajib
+    #  skor bayar dari invoice nyata; izin kontak wajib
     def layak(s, b):
         c = s.q("SELECT optin, optout FROM customers WHERE tenant_id=%s AND buyer_id=%s", (s.t, b))
         if not c or c[0][0] != 1 or c[0][1]:
@@ -93,7 +93,7 @@ class Jembatan:
 
     def kandidat(s):
         n = s.jam()
-        # customers.avg_gap disimpan dalam HARI (finalize_payment), last_order_ts dalam detik: samakan satuan sebelum membandingkan
+        #  customers.avg_gap disimpan dalam HARI (finalize_payment), last_order_ts dalam detik: samakan satuan sebelum membandingkan
         for (b,) in s.q(
             "SELECT buyer_id FROM customers WHERE tenant_id=%s AND orders>=2 AND avg_gap>0 AND %s-last_order_ts>1.5*avg_gap*%s "
             "AND NOT EXISTS(SELECT 1 FROM crm_tasks k WHERE k.tenant_id=customers.tenant_id AND k.buyer_id=customers.buyer_id "
@@ -117,7 +117,7 @@ class Jembatan:
                 "Halo, apakah masih mencari barang? Kami bisa cek pilihan yang sesuai anggaran.",
             )
 
-    # laba bersih NYATA dari buku VEXRA dalam jendela
+    #  laba bersih NYATA dari buku VEXRA dalam jendela
     def untung(s, b, dari):
         return float(
             s.q(
@@ -133,7 +133,7 @@ class Jembatan:
             (s.t, tipe, CEK[-1]),
         )[0][0]
 
-    # hitungan murah (satu query) sebelum menghitung laba per usul
+    #  hitungan murah (satu query) sebelum menghitung laba per usul
     def matang(s, tipe, sejak):
         h = dict(
             s.q(
@@ -159,7 +159,7 @@ class Jembatan:
             if min(len(v["aksi"]), len(v["banding"])) >= 2
         ]
 
-    # tambahan laba per usul (rata-rata berbobot antar lapisan) dan galat bakunya
+    #  tambahan laba per usul (rata-rata berbobot antar lapisan) dan galat bakunya
     def selisih(s, lapis):
         bobot = [len(a) + len(c) for a, c in lapis]
         W = sum(bobot)
@@ -175,7 +175,7 @@ class Jembatan:
         )
         return asli, se
 
-    # acak ulang label: seberapa sering kebetulan menyamai hasil asli? (tanpa asumsi sebaran)
+    #  acak ulang label: seberapa sering kebetulan menyamai hasil asli? (tanpa asumsi sebaran)
     def plasebo(s, lapis, asli):
         r = random.Random(7)
         bobot = [len(a) + len(c) for a, c in lapis]
@@ -201,7 +201,7 @@ class Jembatan:
         p = s.plasebo(lapis, asli)
         return ("TERBUKTI" if lo > 0 else "MATI") if p < P_MAKS else "BELUM", lo, hi, p
 
-    # vonis PENENTU terakhir yang belum kedaluwarsa; BELUM tidak pernah menimpa
+    #  vonis PENENTU terakhir yang belum kedaluwarsa; BELUM tidak pernah menimpa
     def vonis(s, tipe):
         r = s.q(
             "SELECT vonis, bawah, atas, ts FROM pemburu_vonis WHERE tenant_id=%s AND tipe=%s AND vonis<>'BELUM' ORDER BY ts DESC, titik DESC LIMIT 1",
@@ -222,7 +222,7 @@ class Jembatan:
             lapis = s.data(t, sejak)
             n = min(sum(len(a) for a, _ in lapis), sum(len(c) for _, c in lapis))
             if n < titik:
-                # lapisan kecil dibuang: tunggu sampai jumlah bersih cukup
+                #  lapisan kecil dibuang: tunggu sampai jumlah bersih cukup
                 continue
             v, lo, hi, p = s.putuskan(lapis, titik)
             try:
@@ -234,18 +234,18 @@ class Jembatan:
                 if not _bentrok(e):
                     raise  # penjalan lain sudah memvonis titik yang sama
 
-    # makin terbukti, makin sedikit yang didiamkan; tidak pernah nol
+    #  makin terbukti, makin sedikit yang didiamkan; tidak pernah nol
     def peluang_banding(s, tipe):
         v = s.vonis(tipe)
         return 0.1 if v and v[0] == "TERBUKTI" else 0.5
 
-    # SEMUA yang memengaruhi vonis ikut di-hash (termasuk p_banding dan isi draf)
+    #  SEMUA yang memengaruhi vonis ikut di-hash (termasuk p_banding dan isi draf)
     def _hash(s, lalu, tipe, b, n, g, p, draf):
         return hashlib.sha256(
             f"{s.t}|{lalu}|{tipe}|{b}|{float(n)!r}|{g}|{float(p)!r}|{hashlib.sha256(draf.encode()).hexdigest()}".encode()
         ).hexdigest()
 
-    # tambah satu mata rantai; bila kalah balapan (UNIQUE urut), baca kepala baru lalu ulang
+    #  tambah satu mata rantai; bila kalah balapan (UNIQUE urut), baca kepala baru lalu ulang
     def _tambah(s, tipe, b, n, grup, p, draf):
         for _ in range(8):
             r = s.q(
@@ -265,7 +265,7 @@ class Jembatan:
                     raise
         raise RuntimeError("usulan terus berbenturan; jalankan ulang")
 
-    # kepala rantai "urut:hash": SIMPAN DI LUAR database ini (surel, git, bucket WORM)
+    #  kepala rantai "urut:hash": SIMPAN DI LUAR database ini (surel, git, bucket WORM)
     def jangkar(s):
         r = s.q(
             "SELECT urut, hash FROM pemburu_usul WHERE tenant_id=%s ORDER BY urut DESC LIMIT 1",
@@ -394,7 +394,7 @@ def tes() -> None:
         "ledger(tenant_id,buyer_id,revenue,ship_income,cogs,ship_cost,expense,created_at)",
     ):
         q("CREATE TABLE " + x)
-    # skema lama
+    #  skema lama
     q(
         "CREATE TABLE pemburu_vonis(tenant_id TEXT, tipe TEXT, titik BIGINT, vonis TEXT, bawah DOUBLE PRECISION, atas DOUBLE PRECISION, ts DOUBLE PRECISION)"
     )
@@ -402,15 +402,15 @@ def tes() -> None:
     r = random.Random(1)
     J = Jembatan(q, "a", jam=lambda: T[0], acak=r.random)
     assert q("SELECT mulai, p FROM pemburu_vonis") == [], "migrasi tabel vonis lama"
-    # batas alpha: jumlah ambang semua titik tidak boleh melebihi anggaran per tipe (batas gabungan Bonferroni atas intipan berulang)
+    #  batas alpha: jumlah ambang semua titik tidak boleh melebihi anggaran per tipe (batas gabungan Bonferroni atas intipan berulang)
     assert abs(sum(ambang(k) for k in CEK) - ALPHA / len(TIPE)) < 1e-9
     for i in range(200):
-        # avg_gap 10 HARI, terakhir order 40 hari lalu
+        #  avg_gap 10 HARI, terakhir order 40 hari lalu
         q(
             "INSERT INTO customers VALUES('a',%s,3,10,%s,%s,0)",
             (f"b{i}", T[0] - 40 * HARI, int(i != 0)),
         )
-    # baru order kemarin: belum waktunya
+    #  baru order kemarin: belum waktunya
     q("INSERT INTO customers VALUES('a','segar',3,10,%s,1,0)", (T[0] - 1 * HARI,))
     assert J.endus() == MAKS_HARIAN and J.endus() == 0, "batas harian"
 
@@ -441,7 +441,7 @@ def tes() -> None:
     assert J.vonis("ulang")[0] == "TERBUKTI" and J.peluang_banding("ulang") == 0.1
     ang = J.jangkar()
     assert J.periksa(ang) == "catatan utuh"
-    # rantai: ubah p_banding, potong ekor, balapan dua penulis
+    #  rantai: ubah p_banding, potong ekor, balapan dua penulis
     q("UPDATE pemburu_usul SET p_banding=0.9 WHERE urut=3")
     assert J.periksa().startswith("RANTAI PUTUS"), "p_banding harus ikut di-hash"
     q("UPDATE pemburu_usul SET p_banding=0.5 WHERE urut=3")
@@ -473,7 +473,7 @@ def tes() -> None:
         and q("SELECT COUNT(*) FROM pemburu_usul WHERE buyer_id IN ('saingan','aku')")[0][0] == 2
         and J.periksa() == "catatan utuh"
     ), "kalah balapan harus mengulang, bukan bercabang"
-    # periksa ulang: vonis gugur, periode BARU membuktikan ulang dengan data baru
+    #  periksa ulang: vonis gugur, periode BARU membuktikan ulang dengan data baru
     T[0] += (UMUR_VONIS + 1) * HARI
     assert J.vonis("ulang") is None and J.peluang_banding("ulang") == 0.5
     t0 = J.mulai("ulang")
@@ -490,7 +490,7 @@ def tes() -> None:
         == 2
         and J.mulai("ulang") > t0
     ), "bukti ulang dari data baru"
-    # A/A: tidak ada efek sama sekali. Laba normal DAN berekor panjang (nol di 70% pelanggan, lognormal sisanya), semua 6 intipan
+    #  A/A: tidak ada efek sama sekali. Laba normal DAN berekor panjang (nol di 70% pelanggan, lognormal sisanya), semua 6 intipan
     for nama, gen in (
         ("normal", lambda g: g.gauss(20, 30)),
         ("berekor", lambda g: g.lognormvariate(3, 1.5) if g.random() < 0.3 else 0.0),

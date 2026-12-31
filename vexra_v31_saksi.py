@@ -198,7 +198,7 @@ def _klien(a) -> None:
     elif a[:1] == ["tandatangani"] and len(a) == 6:
         berkas, nama, asal, pub_log, req = a[1:]
         simpan = berkas + ".keadaan.json"
-        # satu proses saksi pada satu waktu
+        #  satu proses saksi pada satu waktu
         os.close(os.open(simpan + ".kunci", os.O_CREAT | os.O_EXCL))
         try:
             keadaan = json.load(open(simpan)) if os.path.exists(simpan) else None
@@ -208,7 +208,7 @@ def _klien(a) -> None:
             )
             with open(simpan + ".baru", "w") as f:
                 json.dump(baru, f)
-            # simpan dulu, baru keluarkan tanda tangan
+            #  simpan dulu, baru keluarkan tanda tangan
             os.replace(simpan + ".baru", simpan)
             print(baris)
         finally:

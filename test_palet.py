@@ -49,7 +49,7 @@ assert r["diterima"] and status(po2) != "ORDERED"
 assert v.sql("SELECT SUM(qty) FROM wms_lot WHERE kedaluwarsa='2031-01-01'").fetchone()[0] == 12
 assert hitung(po, s, aksi=pos.a_terima_palet)["diterima"]
 assert v.sql("SELECT COUNT(*) FROM wms_seri WHERE gtin=%s", (G,)).fetchone()[0] == 3
-# SKU varian: stok varian ikut naik, lalu masuk bin
+#  SKU varian: stok varian ikut naik, lalu masuk bin
 G2 = "04006381333931"
 v.sql("INSERT INTO ent_varian VALUES(%s,'V-L','IND',%s,'L',0)", (erp.TENANT, k))
 pos.a_gtin_set({"gtin": G2, "kode": k, "sku": "V-L"}, u)

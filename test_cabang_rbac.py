@@ -80,7 +80,7 @@ else:
     cek(len(ok("bos", "so_daftar")) == 2 and v.sql("SELECT current_setting('vexra.cabang', true)").fetchone()[0] == "",
         "lingkup cabang tidak bocor ke permintaan berikutnya")
 
-# pembelian dan stok per cabang: PO -> bin cabang -> retur
+#  pembelian dan stok per cabang: PO -> bin cabang -> retur
 for lok, cab in (("KL-A", "MY-01"), ("PNG-A", "MY-02")):
     ok("bos", "lokasi_buat", lokasi=lok, cabang=cab)
 beli = dict(grade=g, unit_cost=100, supplier="Pemasok Uji")
@@ -126,7 +126,7 @@ cek((isi("KL-A"), isi("PNG-A")) == (1, 4), "retur memotong bin cabang pemilik PO
 jurnal = {r[0] for r in v.sql("SELECT cabang FROM gl_entries WHERE src IN (%s,%s)", (f"po:{po1}", f"retur:{rid}")).fetchall()}
 cek(jurnal == {"MY-01"}, "jurnal penerimaan dan retur membawa cabang")
 
-# segel versi 2: mengubah cabang jurnal terdeteksi
+#  segel versi 2: mengubah cabang jurnal terdeteksi
 v.jurnal_post(erp.today(), "uji segel", [("1000", 100, 0), ("4000", 0, 100)], "uji:segel", cabang="MY-01")
 segel.kunci_buku()
 cek(not segel.periksa()[0], "rantai utuh")

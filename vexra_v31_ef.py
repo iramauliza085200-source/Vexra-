@@ -477,7 +477,7 @@ def marketing_dua_arah(c, p):
         )
         c.s.put("optout", p["tujuan"], False)
         return {"status": "IZIN_TERCATAT"}
-    # atribusi: sekali per kampanye, dalam 14 hari
+    #  atribusi: sekali per kampanye, dalam 14 hari
     if aksi == "konversi":
         n, nilai = 0, tak_negatif(p.get("nilai", 0))
         for k, v in c.s.items("mkt_anggota"):

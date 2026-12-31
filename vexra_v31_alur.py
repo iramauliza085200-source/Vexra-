@@ -15,7 +15,7 @@ import vexra_v31_fondasi as fondasi
 import vexra_v31_jual as jual
 from vexra_v31_uang import desimal
 
-# aksi yang boleh digerbangi -> cara membaca nilai (sen) dari datanya
+#  aksi yang boleh digerbangi -> cara membaca nilai (sen) dari datanya
 NILAI = {
     "piutang_plafon": lambda d: erp.sen(d.get("batas")),
     "po_new": lambda d: int(erp.sen(d.get("unit_cost")) * desimal(d.get("qty"))),  # qty boleh satuan beli pecahan

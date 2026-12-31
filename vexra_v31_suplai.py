@@ -91,7 +91,7 @@ class Data:
         }
 
 
-# Tiap penyusun mengembalikan (nama fungsi, kwargs, keterangan asal data).
+#  Tiap penyusun mengembalikan (nama fungsi, kwargs, keterangan asal data).
 def _hawkes(d):
     from datetime import datetime
 
@@ -219,7 +219,7 @@ def _paritas(d):
     )
 
 
-# nomor komponen -> daftar penyusun
+#  nomor komponen -> daftar penyusun
 SUPLAI = {
     4: [_hawkes],
     19: [_wasserstein],

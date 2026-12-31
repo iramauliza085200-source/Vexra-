@@ -76,7 +76,7 @@ def _host(akun: str, baku: str) -> str:
     return h or baku
 
 
-# ---------- tanda tangan ----------
+#  ---------- tanda tangan ----------
 def tanda_shopee(kunci, partner, jalur, ts, token="", toko="") -> str:
     return _hmac(kunci, f"{partner}{jalur}{ts}{token}{toko}")
 
@@ -90,7 +90,7 @@ def tanda_tiktok(rahasia, jalur, param: dict, badan: str = "") -> str:
     return _hmac(rahasia, rahasia + jalur + q + badan + rahasia)
 
 
-# ---------- push ----------
+#  ---------- push ----------
 def push(jenis: str, akun: str, kepala: dict, badan: bytes) -> tuple:
     """(kode HTTP, nomor order atau None). Tanda tangan diperiksa sebelum JSON dibaca."""
     kunci = os.environ.get("PASAR_KEY_" + akun, "")
@@ -112,14 +112,14 @@ def push(jenis: str, akun: str, kepala: dict, badan: bytes) -> tuple:
     return 200, str(no)[:60] if no else None
 
 
-# ---------- transport ----------
+#  ---------- transport ----------
 def _http(metode: str, url: str, **kw) -> dict:
     try:
         r = httpx.request(metode, url, timeout=10, **kw)
         r.raise_for_status()
         return r.json()
     except (httpx.HTTPError, ValueError) as e:
-        # URL sengaja tidak disertakan: memuat token dan tanda tangan
+        #  URL sengaja tidak disertakan: memuat token dan tanda tangan
         kode = getattr(getattr(e, "response", None), "status_code", "")
         raise erp.Bad(f"marketplace tidak terjangkau ({type(e).__name__} {kode})".strip()) from None
 
@@ -210,7 +210,7 @@ def panggil(akun: str, jenis: str, jalur: str, query: dict | None = None, badan:
     return _sah(jenis, _http(metode, _host(akun, HOST[jenis]) + jalur, params=q or None, **kw))
 
 
-# ---------- order ----------
+#  ---------- order ----------
 def _bentuk(no, keadaan, uang, pajak, baris: dict, pembeli="") -> dict:
     """Bentuk sama dengan omni.normal. total = nilai barang; ongkir/biaya platform masuk lewat laporan pencairan."""
     daftar = [[s, q, str(n)] for s, (q, n) in baris.items()]
@@ -283,7 +283,7 @@ def daftar_berubah(akun: str, jenis: str, sejak: int, sampai: int) -> list:
     raise erp.Bad(f"{akun}: order berubah melebihi 50 halaman")
 
 
-# ---------- stok ----------
+#  ---------- stok ----------
 def dorong_stok(akun: str, jenis: str, atp: dict) -> dict:
     """Kirim hanya SKU yang jumlahnya berubah. atp: {sku: jumlah} dari omni (sudah dikurangi buffer)."""
     ubah: dict = {}
@@ -333,7 +333,7 @@ def _kirim(akun: str, jenis: str, item: str, kelompok: list) -> None:
         raise erp.Bad(f"{jenis} menolak sebagian: {json.dumps(salah)[:200]}")
 
 
-# ---------- pengaturan ----------
+#  ---------- pengaturan ----------
 def token_set(akun: str, jenis: str, toko: str, segar: str = "", cipher: str = "", kode: str = "") -> dict:
     if not os.getenv("FIELD_KEY"):
         raise erp.Bad("FIELD_KEY wajib diisi sebelum menyimpan token marketplace")

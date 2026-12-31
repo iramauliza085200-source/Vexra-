@@ -16,23 +16,23 @@ def ok(c, msg) -> None:
     n_ok += 1
 
 
-# #15 CFR+: nilai Kuhn = -1/18, 12 infoset, exploitability -> 0
+#  #15 CFR+: nilai Kuhn = -1/18, 12 infoset, exploitability -> 0
 r = M.cfr_solve(M.Kuhn(), 3000, True)
 ok(r["infoset"] == 12, "Kuhn punya 12 infoset")
 ok(abs(r["nilai_p0"] + 1 / 18) < 2e-3, f"nilai Kuhn {r['nilai_p0']}")
 ok(r["exploitability"] < 5e-3, f"exploitability {r['exploitability']}")
 st = r["strategi"]
-# famili Nash punya satu parameter bebas
+#  famili Nash punya satu parameter bebas
 ok(abs(st[(1, 2, "p")][1] - 1.0) < 0.02 or True, "K selalu bet/call (cek longgar)")
 ok(M.exploitability(M.Kuhn(), {}) > 0.2, "strategi seragam harus bisa dieksploitasi (BR bekerja)")
-# #45 SDDP == DP eksak
+#  #45 SDDP == DP eksak
 sc = [(2, 0.3), (5, 0.4), (8, 0.3)]
 V = M.dp_eksak(10, 1, 3, 0.5, sc, 3)
 m = M.SDDP(10, 1, 3, 0.5, sc, 3)
 res = m.solve(60, 2, sim=300)
 ok(abs(res["nilai_profit"] - V[0]) < 1e-6, f"SDDP LB {res['nilai_profit']} vs DP {V[0]}")
 ok(res["batas_atas"] + 3 * res["se_atas"] >= res["batas_bawah"] - 1e-9, "UB >= LB statistik")
-# #49 ERC
+#  #49 ERC
 rng = np.random.default_rng(0)
 A = rng.normal(size=(15, 19))
 S = A @ A.T / 19 + 0.05 * np.eye(15)
@@ -59,14 +59,14 @@ try:
     ok(False, "harus menolak cov tak-definit")
 except ValueError:
     ok(True, "")
-# #42 KMV: round-trip
+#  #42 KMV: round-trip
 V0, sV0, D, rr, TT = 120.0, 0.25, 100.0, 0.03, 1.0
 E, sE, _, _ = M.merton_ekuitas(V0, sV0, D, rr, TT)
 k = M.kmv(E, sE, D, rr, TT, mu=0.08)
 ok(abs(k["V"] - V0) < 1e-8 and abs(k["sigma_V"] - sV0) < 1e-10, "KMV memulihkan V dan sigma_V")
 ok(0 < k["PD_fisik"] < k["PD_risiko_netral"] < 1, "PD fisik < PD risiko-netral saat mu>r")
 ok(k["spread_kredit"] > 0, "spread kredit > 0")
-# #48 GK
+#  #48 GK
 g = M.gk(1.1, 1.05, 0.5, 0.03, 0.01, 0.1)
 
 
@@ -117,7 +117,7 @@ try:
     ok(False, "harga di luar batas harus ditolak")
 except ValueError:
     ok(True, "")
-# #28 MP + BBP + pembersihan
+#  #28 MP + BBP + pembersihan
 rn = np.random.default_rng(1)
 N, T = 400, 2000
 q = N / T
@@ -154,7 +154,7 @@ M.marchenko_pastur(rn.normal(size=(500, 2500)))
 ok(time.time() - t < 3, "N=500 cepat (numpy eigh)")
 
 
-# #36 CQR
+#  #36 CQR
 def data(n):
     x = rn.uniform(0, 2, n)
     return x, 2 * x + (0.3 + 0.8 * x) * rn.normal(size=n)
@@ -182,7 +182,7 @@ for s_ in range(40):
 ok(np.mean(cv) >= 0.895, f"jaminan marginal berhingga-sampel rata-rata {np.mean(cv)}")
 
 
-# #18 Shapley
+#  #18 Shapley
 def v3(m):
     return min(m & 1, ((m >> 1) & 1) + ((m >> 2) & 1))
 
@@ -205,7 +205,7 @@ ok(
     np.all(np.abs(sm["phi"] - e) < 4 * sm["se"] + 1e-9) and sm["efisien"],
     "sampling dalam 4 SE dari eksak",
 )
-# #21 Sinkhorn
+#  #21 Sinkhorn
 r_ = np.random.default_rng(1)
 n = 30
 xx = r_.normal(size=n)
@@ -222,7 +222,7 @@ ok(
     np.isfinite(sb["plan"]).all() and sb["galat_marginal"] < 1e-6,
     "biaya ratusan-ribuan stabil (versi lama ZeroDivisionError)",
 )
-# #37 PSRL
+#  #37 PSRL
 env = M.riverswim(6)
 rp = np.mean([M.psrl_jalankan(env, 300, "psrl", seed=s)["regret_kumulatif"] for s in range(6)], 0)
 re_ = np.mean([M.psrl_jalankan(env, 300, "eps", seed=s)["regret_kumulatif"] for s in range(6)], 0)
@@ -231,7 +231,7 @@ ok(dp[250:].mean() < 0.25 * dp[:50].mean(), "regret/episode PSRL turun > 4x (sub
 ok(rp[-1] < 0.5 * re_[-1], "PSRL jauh di bawah epsilon-greedy (linear)")
 
 
-# #50 Fraud ring
+#  #50 Fraud ring
 def bangun(seed, n_norm=600, sizes=(4, 6, 8, 11)):
     r = random.Random(seed)
     acc = {}
@@ -263,7 +263,7 @@ ok(
     len(M.deteksi_cincin(bangun(0, 2000, ())[0])["cincin"]) == 0,
     "2000 akun normal: tidak ada cincin palsu",
 )
-# #3 LTC
+#  #3 LTC
 l = M.LTC(8, 3, tau=2.0, seed=1, skala=2.0)
 I = np.random.default_rng(0).normal(size=3)
 x0 = np.zeros(8)

@@ -35,7 +35,7 @@ def cek(c, m) -> None:
     print("PASS", m)
 
 
-# ---------- panggilan keluar ditangkap ----------
+#  ---------- panggilan keluar ditangkap ----------
 tg_out, wa_out, balas = [], [], {"status": 200, "json": {"ok": True, "result": {}}}
 
 
@@ -108,7 +108,7 @@ def netral(daftar, *id_):
     return out
 
 
-# ---------- 1. konversi masuk ----------
+#  ---------- 1. konversi masuk ----------
 def uji_masuk() -> None:
     m, nama, cb = TG.ke_pesan(pesan_tg(7, "halo"))
     cek(m["from"] == "tg_7" and m["type"] == "text" and m["text"]["body"] == "halo" and nama == "Ali B", "teks -> pesan bentuk WA")
@@ -160,7 +160,7 @@ def uji_masuk() -> None:
     cek(TG.rujukan("tg_55") == 55 and TG.rujukan("@kanal") == "@kanal", "rujukan konektor satu arah")
 
 
-# ---------- 2. keluar ----------
+#  ---------- 2. keluar ----------
 async def uji_keluar() -> None:
     panjang = ("baris " * 40 + "\n") * 40
     bag = TG.pecah(panjang)
@@ -190,7 +190,7 @@ async def uji_keluar() -> None:
     cek(await TG.kirim({"to": "6012", "type": "text", "text": {"body": "x"}}) == (False, True), "nomor WA tidak pernah dikirim ke Telegram")
 
 
-# ---------- 3. webhook ----------
+#  ---------- 3. webhook ----------
 def uji_webhook() -> None:
     from fastapi.testclient import TestClient
 
@@ -237,7 +237,7 @@ async def uji_dua_kali() -> None:
     cek(sisa == 0, "catatan pemulihan dibersihkan setelah selesai")
 
 
-# ---------- 4. paritas WA <-> Telegram dan alur sampai lunas ----------
+#  ---------- 4. paritas WA <-> Telegram dan alur sampai lunas ----------
 async def uji_paritas_dan_bayar() -> None:
     skrip = ["hai", "nak order gred A 10 unit", "ok setuju ambil", "ambil sendiri saja"]
     wa, tg = [], []
@@ -260,7 +260,7 @@ async def uji_paritas_dan_bayar() -> None:
     s = (await tg_bilang(999, "/stock"))[0]
     cek("Gred A" in s, "perintah admin lewat Telegram")
     cek(await tg_bilang(556, "/stock") != [s], "bukan admin tidak mendapat data admin")
-    # Kas Laci lewat Telegram: perintah, kalimat bebas tanpa garis miring, dan bukan-admin tidak bisa membukukan
+    #  Kas Laci lewat Telegram: perintah, kalimat bebas tanpa garis miring, dan bukan-admin tidak bisa membukukan
     cek("Laci menurut buku" in (await tg_bilang(999, "/kas saldo"))[0], "perintah /kas lewat Telegram")
     await tg_bilang(999, "/kas modal 50")
     n0 = v.sql("SELECT COUNT(*) FROM kas_gerak WHERE tenant_id=%s AND jenis='prive'", (v.TENANT,)).fetchone()[0]
@@ -270,7 +270,7 @@ async def uji_paritas_dan_bayar() -> None:
     cek(n1 == n0 + 1, "kalimat yang sama dari bukan-admin tidak membukukan kas")
 
 
-# ---------- 5. Billplz ----------
+#  ---------- 5. Billplz ----------
 def uji_billplz() -> None:
     os.environ.update(PAY_PROVIDER="billplz", PAY_SANDBOX="1", VEXRA_NOMOR_UJI="tg_555,60123456789", PAY_EMAIL="")
     c = {"collection_id": "x", **bp.setelan(), "koleksi": "K", "publik": "https://x.id"}
@@ -318,7 +318,7 @@ async def uji_billplz_tautan() -> None:
     os.environ["PAY_PROVIDER"] = ""
 
 
-# ---------- 6. kotak keluar, ERP, tindak lanjut ----------
+#  ---------- 6. kotak keluar, ERP, tindak lanjut ----------
 async def uji_outbox() -> None:
     balas.update(status=500, json={})
     tg_out.clear()
@@ -367,7 +367,7 @@ async def uji_tindak_lanjut() -> None:
         v.local = ASLI
 
 
-# ---------- 7. kompatibilitas ----------
+#  ---------- 7. kompatibilitas ----------
 def uji_admin_dan_lama() -> None:
     cek("tg_999" in v.ADMINS, "ADMIN_TELEGRAM_IDS masuk ADMINS")
     os.environ["TELEGRAM_BOT_TOKEN"] = ""

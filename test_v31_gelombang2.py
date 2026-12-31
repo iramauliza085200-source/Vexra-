@@ -21,7 +21,7 @@ def ditolak(f):
     return False
 
 
-# #31
+#  #31
 h = {"kas": 100.0, "eksposur": 50.0}
 aksi = [
     {"nama": "besar", "nilai": 9, "h": {"kas": 60, "eksposur": 40}},
@@ -32,10 +32,10 @@ r = gerbang_cbf(h, aksi, 0.3)
 assert r["aksi"] == "kecil" and r["ditolak"] == {"besar": ["kas"]} and not r["mati"]
 assert gerbang_cbf(h, aksi[:1], 0.3)["mati"] and gerbang_cbf(h, aksi[:1], 0.5)["aksi"] == "besar"
 assert gerbang_cbf({"kas": 1}, [{"nama": "x", "nilai": 1, "h": {"kas": float("nan")}}])["mati"]
-# harus memperbaiki
+#  harus memperbaiki
 assert gerbang_cbf({"kas": -10}, [{"nama": "tetap", "nilai": 1, "h": {"kas": -10}}], 0.3)["mati"]
 x = 100.0
-# dijalankan berulang: tak pernah tembus batas
+#  dijalankan berulang: tak pernah tembus batas
 for _ in range(50):
     r = gerbang_cbf(
         {"kas": x},
@@ -45,7 +45,7 @@ for _ in range(50):
     x -= int(r["aksi"])
     assert x >= 0
 
-# #47: angka acuan risk weight Basel untuk korporasi, LGD 45%, M 2.5
+#  #47: angka acuan risk weight Basel untuk korporasi, LGD 45%, M 2.5
 for pd, rw in ((0.0003, 0.1444), (0.01, 0.9232)):
     m = modal_irb(pd, 0.45, 100)
     assert abs(m["rwa"] / 100 - rw) < 5e-4, (pd, m["rwa"])
@@ -57,7 +57,7 @@ assert (
 k = limit_kredit(1e6, 0.05, 0.2, 0.6)
 assert abs(k["kerugian_diharapkan"] - 0.05 * 0.6 * k["limit"]) < 1e-9 and k["modal_basel"] > 0
 assert limit_dari_riwayat(2, 0, 0.2, 1000) == 0.0 and pd_dari_riwayat(8, 0) == 0.1
-# perilaku versi lama
+#  perilaku versi lama
 lama = lambda l, g, u, m, c=0.25, mk=0.05: round(
     m * max(0.0, min(mk, c * ((1 + l) / (2 + l + g) * u - (1 - (1 + l) / (2 + l + g))) / u)), 2
 )
@@ -71,7 +71,7 @@ for l in (3, 10, 50):
             )
 assert ditolak(lambda: limit_kredit(100, 1.5, 0.1, 0.5))
 
-# #46: dibanding pencarian kisi
+#  #46: dibanding pencarian kisi
 g = np.random.default_rng(4)
 for _ in range(20):
     X = g.standard_t(4, (200, 2)) * np.array([0.1, 0.2]) + np.array([0.05, 0.09])
@@ -94,7 +94,7 @@ for _ in range(20):
 assert not barbell_cvar(1.0, 0.0, [-0.5, 0.5], aman=-0.01)["layak"]
 
 
-# #24: pulihkan parameter dari data simulasi
+#  #24: pulihkan parameter dari data simulasi
 def simulasi(g, n, mu, sig, lam, jm, js, dt=1 / 252):
     k = g.poisson(lam * dt, n)
     r = (

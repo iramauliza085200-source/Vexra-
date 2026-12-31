@@ -31,8 +31,8 @@ def catat(i, aksi, data) -> None:
         core.audit(t.co, 0, i[1], {"aksi": aksi, **data})
 
 
-# Kategori (katalog produk): SATU-SATUNYA tempat produk diisi, dari web oleh OWNER/ADMIN pusat. Berkas lama
-# VEXRA_KATALOG hanya diimpor sekali (impor_berkas), bukan jalur kedua.
+#  Kategori (katalog produk): SATU-SATUNYA tempat produk diisi, dari web oleh OWNER/ADMIN pusat. Berkas lama
+#  VEXRA_KATALOG hanya diimpor sekali (impor_berkas), bukan jalur kedua.
 KODE_RE = re.compile(r"[A-Z0-9_]{1,20}")
 BATAS_STOK = 1_000_000
 _WEB: set = set()  # kode yang diterapkan dari web oleh proses ini, agar yang dihapus ikut dicabut
@@ -369,7 +369,7 @@ def pasang_erp(growth) -> None:
     )
 
 
-# Pusat arahan
+#  Pusat arahan
 def kode_cabang(v):
     """Kode cabang terdaftar di ERP (satu-satunya daftar yang dipakai akun cabang)."""
     return [r["kode"] for r in v.sql("SELECT kode FROM ent_branches WHERE tenant_id=%s ORDER BY kode", (v.TENANT,)).fetchall()]
@@ -451,7 +451,7 @@ def arahan(i, cabang=""):
     semua = sorted((a for _, a in toko()[1].items("arahan")), key=lambda a: -a["ts"])
     if bos(i):
         return semua
-    # cabang dari kunci, bukan dari permintaan
+    #  cabang dari kunci, bukan dari permintaan
     saya = "HQ" if i[2] in ("*", "HQ") else i[2]
     return [a for a in semua if a["status"] == "AKTIF" and a["tujuan"] in ("*", saya)]
 

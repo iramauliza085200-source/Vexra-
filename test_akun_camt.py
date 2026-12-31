@@ -40,7 +40,7 @@ def ok(aksi, t=None, **data):
 hari = date.fromisoformat(erp.today())
 h = lambda n: (hari - timedelta(days=n)).isoformat()
 
-# reklas data lama: jurnal aset dulu memakai akun PPN masukan
+#  reklas data lama: jurnal aset dulu memakai akun PPN masukan
 with v.tx():
     erp.post(h(1), "lama", [("1500", 9000, 0), ("1000", 0, 9000)], "fa:x:1", "uji")
     erp.post(h(1), "ppn", [("1500", 700, 0), ("2000", 0, 700)], "ppnm:1", "uji")
@@ -49,7 +49,7 @@ for _ in range(2):
 b = erp.balances()
 cek(b["1600"] == 9000 and b["1500"] == 700, "reklas memindah aset saja, sekali")
 
-# camt.053: PDNG tidak dihitung
+#  camt.053: PDNG tidak dihitung
 bal = lambda kode, n, t: f"<Bal><Tp><CdOrPrtry><Cd>{kode}</Cd></CdOrPrtry></Tp><Amt Ccy='{ent.BASE}'>{n}</Amt><CdtDbtInd>CRDT</CdtDbtInd><Dt><Dt>{t}</Dt></Dt></Bal>"
 ntry = lambda n, sisi, sts, t: f"<Ntry><Amt Ccy='{ent.BASE}'>{n}</Amt><CdtDbtInd>{sisi}</CdtDbtInd><Sts>{sts}</Sts><BookgDt><Dt>{t}</Dt></BookgDt></Ntry>"
 awal = erp.balances(to=h(5))["1000"]
@@ -64,7 +64,7 @@ r = ok("rek_impor", isi=xml)
 cek(r["mutasi"] == 2, "camt.053 diimpor: 2 entri terbukukan")
 cek(api("rek_impor", isi="<rusak")[0] != 200, "XML rusak ditolak")
 
-# metode biaya
+#  metode biaya
 ok("pendapatan_baru", ref="P-1", pelanggan="X", total=1000, kewajiban=[dict(nama="bangun", ssp=1000, mulai=h(3), akhir=erp.today(), metode="BIAYA")])
 kid = ok("pendapatan_daftar")[0]["id"]
 bulan = erp.today()[:7]
@@ -77,7 +77,7 @@ cek(ok("pendapatan_akui", periode=bulan)["diakui"] == -250, "estimasi naik: catc
 ok("pendapatan_biaya", id=kid, biaya=600, estimasi=600)
 cek(ok("pendapatan_akui", periode=bulan)["diakui"] == 750, "selesai 100%")
 
-# rebate hanya dari yang lunas, tanpa PPN dan nota kredit
+#  rebate hanya dari yang lunas, tanpa PPN dan nota kredit
 ok("piutang_plafon", pelanggan="R", batas=100000)
 ok("piutang_faktur", nomor="R-1", pelanggan="R", jumlah=1000, mata_uang=ent.BASE, tanggal=erp.today(), tempo=erp.today(), ppn="11")
 cek(ok("rebate_akui", pelanggan="R", tarif="2")["rebate"] == 0, "belum lunas tidak dapat rebate")

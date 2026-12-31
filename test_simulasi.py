@@ -62,7 +62,7 @@ for b in s["jurnal"]:
 cek(api("bos2", "alur_simulasi", id=aid)[0] == 400, "pengajuan yang sudah diputus tidak disimulasikan")
 cek(api("bos2", "approve_simulasi", id=999999)[0] == 400, "permintaan batas nilai yang tidak ada ditolak")
 
-# antrean batas nilai: terima sekaligus bayar menyentuh stok, HPP, dan jurnal
+#  antrean batas nilai: terima sekaligus bayar menyentuh stok, HPP, dan jurnal
 po = ok("bos", "po_new", grade=g, qty=10, unit_cost="50", supplier="PT Uji")["id"]
 antre = ok("bos", "po_receive", id=po, pay_now="ya")
 cek("menunggu persetujuan" in str(antre), f"masuk antrean batas nilai: {antre}")

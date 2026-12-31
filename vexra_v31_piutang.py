@@ -80,7 +80,7 @@ def _keluar_barang(dokumen: str, keterangan: str, barang: tuple, dasar: int, mar
     v.sql("SELECT set_config('vexra.ref', %s, true)", (f"jual:{dokumen}",))
     erp.move(grade, -qty, keterangan, by, cabang, sku=sku)  # mengunci baris stok; menolak bila kurang
     hpp = round(qty * erp.hpp(grade, cabang))
-    # lantai margin yang sama dengan mesin bot (satu sumber), diperiksa sebelum dibukukan
+    #  lantai margin yang sama dengan mesin bot (satu sumber), diperiksa sebelum dibukukan
     if margin_guard(dasar + margin_tambah, hpp, dasar + margin_tambah, 0, lantai(erp.TENANT), 100)[0] != "AMAN":
         raise erp.Bad("faktur ditolak: margin di bawah lantai")
     return [("5000", hpp, 0), ("1200", 0, hpp)]
@@ -117,7 +117,7 @@ def gabung(nomor: str, pelanggan: str, bulan: str, tempo: str, by: str, cabang: 
         cabang = rows[0]["cabang"] if rows else cabang
         if not rows:
             raise erp.Bad("tidak ada penyerahan belum ditagih pada bulan itu")
-        # bertanggal akhir bulan penyerahan, atau hari ini bila bulan itu masih berjalan
+        #  bertanggal akhir bulan penyerahan, atau hari ini bila bulan itu masih berjalan
         akhir = (date.fromisoformat(awal) + timedelta(31)).replace(day=1) - timedelta(1)
         tanggal = min(hari, akhir.isoformat())
         if tempo < tanggal:
@@ -135,7 +135,7 @@ def gabung(nomor: str, pelanggan: str, bulan: str, tempo: str, by: str, cabang: 
             v.sql("UPDATE ar_serah SET faktur=%s WHERE tenant_id=%s AND surat_jalan=%s", (nomor, erp.TENANT, r["surat_jalan"]))
         erp.post(tanggal, f"Faktur gabungan {nomor}", [("1100", nilai, 0), ("1110", 0, nilai)], f"ar:{row[0]}", by, cabang=cabang)
     return {"faktur": nomor, "tanggal": tanggal, "nilai": erp.rm(nilai), "surat_jalan": [r["surat_jalan"] for r in rows],
-            # dibuat sesudah akhir bulan penyerahan = melewati batas PER-11/PJ/2025 bila penjualannya ber-PPN Indonesia
+            #  dibuat sesudah akhir bulan penyerahan = melewati batas PER-11/PJ/2025 bila penjualannya ber-PPN Indonesia
             "lewat_batas": hari > akhir.isoformat()}
 
 
@@ -150,7 +150,7 @@ def faktur(
     mu = ent.cur_code(mata_uang)
     with v.tx():
         kurs = ent.rate_of(mu, tanggal)
-        # asing = dasar kena pajak; yang ditagih = dasar + PPN (eksklusif)
+        #  asing = dasar kena pajak; yang ditagih = dasar + PPN (eksklusif)
         dasar = _sen(asing, kurs)
         asing += erp.pajak_sen(asing, ppn)
         nilai = _sen(asing, kurs)
@@ -184,7 +184,7 @@ def bayar(nomor: str, ref: str, asing: int, tanggal: str, by: str, akun: str = "
             return lama[2]
         if not 0 < asing <= f["sisa_asing"] or not f["tanggal"] <= tanggal <= erp.today():
             raise erp.Bad("jumlah melebihi sisa, atau tanggal bayar tidak sah")
-        # pelunasan terakhir menghabiskan sisa buku, sehingga tidak ada sen tertinggal
+        #  pelunasan terakhir menghabiskan sisa buku, sehingga tidak ada sen tertinggal
         lepas = f["sisa"] if asing == f["sisa_asing"] else f["sisa"] * asing // f["sisa_asing"]
         kas = _sen(asing, ent.rate_of(f["mata_uang"], tanggal))
         beda = kas - lepas

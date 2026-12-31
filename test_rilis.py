@@ -54,7 +54,7 @@ def satu(q, a):
 
 
 async def utama():
-    # 1) /approve tanpa nominal terbaca tidak boleh mencatat pembayaran RM0
+    #  1) /approve tanpa nominal terbaca tidak boleh mencatat pembayaran RM0
     s = invois("u-nol")
     tahan(s, 0.0, "REFNOL1")
     balas = await v.admin_cmd(T, "/approve u-nol")
@@ -65,7 +65,7 @@ async def utama():
     )
     cek(satu("SELECT COUNT(*) FROM pay_refs WHERE ref=%s", ("REFNOL1",))[0] == 0, "rujukan tidak terpakai oleh RM0")
 
-    # 2) kegagalan di tengah /approve tidak boleh menghapus bukti yang ditahan
+    #  2) kegagalan di tengah /approve tidak boleh menghapus bukti yang ditahan
     s = invois("u-putus")
     tahan(s, 1.0, "REFPUTUS")
     asli = v.settle
@@ -90,7 +90,7 @@ async def utama():
         "bukti ditutup setelah berhasil (pembayaran sebagian)",
     )
 
-    # 3) txid bank: panjang berbeda di ekor tidak boleh dianggap sama
+    #  3) txid bank: panjang berbeda di ekor tidak boleh dianggap sama
     a = await plus.bank_mutation(T, 3.21, "X" * 64 + "-1")
     b = await plus.bank_mutation(T, 3.21, "X" * 64 + "-2")
     n = satu("SELECT COUNT(*) FROM bank_mutations WHERE amount=%s", (3.21,))[0]
@@ -109,11 +109,11 @@ async def utama():
                 headers={"x-vexra-ts": ts, "x-vexra-sig": v.hub_sig(plus.BANK_SECRET, ts, isi)},
             )
 
-        # 4) mutasi tanpa id tidak boleh disimpan sebagai txid "None"
+        #  4) mutasi tanpa id tidak boleh disimpan sebagai txid "None"
         r = await bank("/bank/in", b'{"amount": 7.77, "id": null}')
         cek(r.status_code == 400, "bank/in menolak id kosong")
 
-        # 5) satu entri camt.053 di luar batas tidak boleh menggagalkan entri lain
+        #  5) satu entri camt.053 di luar batas tidak boleh menggagalkan entri lain
         def ntry(ref, amt):
             return (
                 f"<Ntry><NtryRef>{ref}</NtryRef><Amt Ccy='MYR'>{amt}</Amt>"
@@ -127,12 +127,12 @@ async def utama():
             "camt053 tetap memproses entri sah",
         )
 
-        # 6) muatan webhook berbentuk aneh: 400, bukan 500
+        #  6) muatan webhook berbentuk aneh: 400, bukan 500
         for isi in (b"[1]", b'{"entry":[1]}', b'{"entry":[{"changes":[{"value":{"messages":[1]}}]}]}'):
             r = await c.post("/webhook/whatsapp", content=isi)
             cek(r.status_code < 500, f"webhook {isi[:30]!r} tanpa 500")
 
-    # 7) IP klien tidak boleh bisa dipalsukan lewat X-Forwarded-For
+    #  7) IP klien tidak boleh bisa dipalsukan lewat X-Forwarded-For
     from uvicorn.middleware.proxy_headers import ProxyHeadersMiddleware
 
     compose = (AKAR / "docker-compose.v30.yml").read_text()
@@ -154,7 +154,7 @@ async def utama():
     )
     cek(lihat["ip"] == "203.0.113.9", f"X-Forwarded-For palsu diabaikan (terbaca {lihat['ip']})")
 
-    # 8) tanggal bisnis memakai zona toko, bukan zona server
+    #  8) tanggal bisnis memakai zona toko, bukan zona server
     buruk = [
         f.name
         for f in AKAR.glob("*.py")
@@ -172,7 +172,7 @@ async def utama():
     except ImportError:
         cek(False, "modul waktu tersedia")
 
-    # 9) biaya kirim yang diubah admin SETELAH invois terbit tidak boleh mengubah pembukuan pembayaran itu
+    #  9) biaya kirim yang diubah admin SETELAH invois terbit tidak boleh mengubah pembukuan pembayaran itu
     s = invois("u-ongkir")
     total = float(v.get_invoice(s)["total"])
     ongkir_invois = v.r2(total - float(__import__("json").loads(v.get_invoice(s)["quote"])["revenue"]))
@@ -183,7 +183,7 @@ async def utama():
     lr = satu("SELECT revenue+ship_income FROM ledger WHERE tenant_id=%s AND order_id=%s", (T, s.order_id))
     cek(lr is not None and abs(float(lr[0]) - total) < 0.005, f"buku = uang invois ({lr and float(lr[0])} vs {total})")
 
-    # 10) penyesuaian stok bernilai besar oleh gudang wajib persetujuan orang kedua
+    #  10) penyesuaian stok bernilai besar oleh gudang wajib persetujuan orang kedua
     import vexra_v31_enterprise  # noqa: F401  (memasang pagar persetujuan)
 
     erp = g.erp
@@ -196,13 +196,13 @@ async def utama():
     kode, isi = erp.dispatch("adjust", {"grade": "A", "qty": 1, "reason": "uji kecil"}, tok)
     cek(kode == 200 and v.stock_of(T, "A") == awal + 1, "adjust kecil tetap langsung")
 
-    # 12) pecah transaksi: batas kumulatif 24 jam per pengguna
+    #  12) pecah transaksi: batas kumulatif 24 jam per pengguna
     os.environ["ERP_DAILY_LIMIT"] = "0.01"
     kode, isi = erp.dispatch("adjust", {"grade": "A", "qty": 1, "reason": "pecah"}, tok)
     cek("persetujuan" in str(isi), f"transaksi kecil di atas batas harian ditahan ({kode} {isi})")
     del os.environ["ERP_DAILY_LIMIT"]
 
-    # 13) cabut akses: sesi mati seketika
+    #  13) cabut akses: sesi mati seketika
     erp.user_set("bos", "kata-sandi-bos-123", "owner")
     bos = erp.dispatch("login", {"name": "bos", "password": "kata-sandi-bos-123"}, "")[1]["token"]
     kode, isi = erp.dispatch("user_hapus", {"name": "bos"}, bos)
@@ -210,11 +210,11 @@ async def utama():
     kode, isi = erp.dispatch("user_hapus", {"name": "gudang"}, bos)
     cek(kode == 200 and erp.who(tok) is None, f"akses dicabut, token lama mati ({kode} {isi})")
 
-    # 14) MFA wajib untuk peran berkuasa
+    #  14) MFA wajib untuk peran berkuasa
     wajib = erp.mfa_wajib._penangan
     cek(not wajib("bos", "owner"), "mode DEV tidak memaksa MFA")
 
-    # 15) rem login: 5 percobaan per IP+akun, pemilik dari IP lain tidak ikut terkunci
+    #  15) rem login: 5 percobaan per IP+akun, pemilik dari IP lain tidak ikut terkunci
     async with httpx.AsyncClient(transport=httpx.ASGITransport(app=erp.app, client=("9.9.9.9", 1)), base_url="http://t") as c:
         kode = [(await c.post("/api/login", json={"name": "bos", "password": "salah-salah"})).status_code for _ in range(7)]
         halaman = await c.get("/app")
@@ -228,7 +228,7 @@ async def utama():
 
 asyncio.run(utama())
 
-# 11) dokumentasi API tidak terbuka di produksi
+#  11) dokumentasi API tidak terbuka di produksi
 sumber = (AKAR / "vexra_v31_base.py").read_text()
 cek("openapi_url" in sumber, "/docs dan /openapi.json dimatikan di luar mode DEV")
 

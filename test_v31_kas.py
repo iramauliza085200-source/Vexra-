@@ -37,7 +37,7 @@ def test_semua_akun_kas_kena_batas() -> None:
     for i, a in enumerate(["Bank", "Bank:BCA"]):
         assert C.call(25, _j("b%d" % i, a))["err"] == "REKENING_WAJIB"
     assert C.call(25, _j("t", "Bank", 500, "Kas"))["err"] == "BATAS_KELUAR_HARIAN"  # tarik tunai
-    # pindah rekening sendiri
+    #  pindah rekening sendiri
     assert C.call(25, _j("p", "Bank", 500, "Bank:BCA"))["ok"]
 
 

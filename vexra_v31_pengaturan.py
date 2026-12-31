@@ -138,7 +138,7 @@ def pasang(app):
     baca = {"uang_get": uang_get, "media_list": media_list, "hook_get": hook_get, "kunci_list": kunci_list}
     tulis = {f.__name__: f for f in (media_unggah, media_hapus, hook_simpan, hook_uji, kunci_buat, kunci_cabut)}
 
-    # setiap aksi ubah data yang sukses memberi tahu webhook (tanpa isi data)
+    #  setiap aksi ubah data yang sukses memberi tahu webhook (tanpa isi data)
     def lapor(nama):
         if _kv("hook", None):
             threading.Timer(1, kirim_hook, (nama,)).start()

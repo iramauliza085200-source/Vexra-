@@ -29,7 +29,7 @@ class DataKurang(ValueError):
     """Data nyata tidak cukup untuk kalibrasi: simulasi ditolak, tidak ditebak."""
 
 
-# ekor GPD (PWM)
+#  ekor GPD (PWM)
 def gpd_pwm(lebih):
     """Parameter (xi, beta) GPD dari kelebihan di atas ambang, estimator probability-weighted moments Hosking-Wallis (k = -xi)."""
     x = np.sort(np.asarray(lebih, float))
@@ -89,7 +89,7 @@ class Marjinal:
         return x
 
 
-# kopula-t
+#  kopula-t
 def _pd(R):
     w, V = np.linalg.eigh((R + R.T) / 2)
     R = (V * np.maximum(w, 1e-8)) @ V.T
@@ -130,7 +130,7 @@ def sim_kopula(rho, nu, n, rng):
     return st.t.cdf(z * np.sqrt(nu / rng.chisquare(nu, (n, 1))), nu)
 
 
-# kalibrasi dari data nyata
+#  kalibrasi dari data nyata
 def retur_kurs(riwayat):
     """riwayat {mata_uang: [(YYYY-MM-DD, kurs ke mata uang dasar)]}. Retur log antar hari-bersama berurutan (hari yang ada di SEMUA mata uang)."""
     hari = None
@@ -190,7 +190,7 @@ def bootstrap_stasioner(M, langkah, n, rng, rata_blok=BLOK_RATA):
     return M[idx]
 
 
-# model kas dari kontrak
+#  model kas dari kontrak
 def bangun_model(tender, kas0, hari_ini, jalur, basis, hari_bayar=60, hari_biaya=0):
     """tender: keluaran a_tenders (id, mata_uang, nilai_basis, biaya, ongkir, kemasan, status). jalur {id: {kode_selat: hari_jalur_pengganti|None}}.
     Kontrak GUGUR atau tanpa nilai_basis dikecualikan DENGAN alasan; kontrak tanpa pemetaan selat dianggap tak terpengaruh selat (dicatat)."""
@@ -225,7 +225,7 @@ def bangun_model(tender, kas0, hari_ini, jalur, basis, hari_bayar=60, hari_biaya
     }
 
 
-# inti simulasi
+#  inti simulasi
 def _hari_buka(R, ambang):
     """R (n, H+1) rasio -> (n, H+1) indeks hari terdekat >= d yang terbuka (H+1 bila tidak pernah)."""
     H1 = R.shape[1]
@@ -260,9 +260,9 @@ def simulasi(
         U = sim_kopula(fx["kop"]["rho"], fx["kop"]["nu"], n * langkah, rng)
         S = np.column_stack([fx["marg"][i].ppf(U[:, i]) for i in range(d)]).reshape(n, langkah, d)
     else:
-        # semua kontrak dalam mata uang dasar: tak ada risiko kurs
+        #  semua kontrak dalam mata uang dasar: tak ada risiko kurs
         S = np.zeros((n, langkah, 0))
-    # (n, langkah+1, d)
+    #  (n, langkah+1, d)
     L = np.concatenate([np.zeros((n, 1, d)), np.cumsum(S, axis=1)], axis=1)
     kolom = {m: i for i, m in enumerate(fx["mu"])}
     inc = bootstrap_stasioner(sl["M"], H, n, rng)
@@ -293,7 +293,7 @@ def simulasi(
             if alt is not None:
                 tambah = np.full(n, np.ceil(alt))
             else:
-                # tanpa jalur pengganti: tunggu selat dibuka; tak dibuka dalam horizon = tak diterima
+                #  tanpa jalur pengganti: tunggu selat dibuka; tak dibuka dalam horizon = tak diterima
                 tambah = np.where(buka[k][:, ht] > H, 1e6, buka[k][:, ht] - ht)
             bayar = np.maximum(bayar, model["hari_bayar"] + np.where(tutup[k][:, ht], tambah, 0.0))
         rencana[j] = c["nilai"] if model["hari_bayar"] <= H else 0.0

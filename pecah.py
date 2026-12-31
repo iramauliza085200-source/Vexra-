@@ -1,5 +1,5 @@
-# Simpan hasil SALIN SEMUA sebagai bundle.txt, lalu: python pecah.py
-# Spasi tambahan di akhir baris (sering muncul setelah salin-tempel di iPhone) dibuang otomatis.
+#  Simpan hasil SALIN SEMUA sebagai bundle.txt, lalu: python pecah.py
+#  Spasi tambahan di akhir baris (sering muncul setelah salin-tempel di iPhone) dibuang otomatis.
 import re
 import pathlib
 

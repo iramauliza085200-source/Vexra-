@@ -83,7 +83,7 @@ def _schema(path):
     )
 
 
-# cabang yang membatasi permintaan berjalan ("" = semua); dibaca kebijakan RLS lewat vexra.cabang
+#  cabang yang membatasi permintaan berjalan ("" = semua); dibaca kebijakan RLS lewat vexra.cabang
 CABANG = contextvars.ContextVar("vexra_cabang", default="")
 
 
@@ -118,7 +118,7 @@ class Connection:
         self.c.execute("SELECT set_config('vexra.company', %s, false)", (tenant,))
         induk = os.environ.get("V26_COMPANY") or os.environ.get("VEXRA_COMPANY") or "HQ"
         self.c.execute("SELECT set_config('vexra.inti', %s, false)", (induk,))
-        # Per sesi (bukan postgresql.conf): tanpa batas, satu kunci yang tertahan membekukan seluruh event loop.
+        #  Per sesi (bukan postgresql.conf): tanpa batas, satu kunci yang tertahan membekukan seluruh event loop.
         self.c.execute(f"SET lock_timeout = {int(os.environ.get('DB_LOCK_TIMEOUT_MS', 3000))}")
         self.c.execute(
             f"SET statement_timeout = {int(os.environ.get('DB_STATEMENT_TIMEOUT_MS', 30000))}"
@@ -173,8 +173,8 @@ class Connection:
             with self.c.transaction():
                 return jalan()  # savepoint: satu query gagal tidak merusak transaksi
 
-        # Koneksi mati baru ketahuan saat dipakai. Aman diulang hanya di luar transaksi untuk BEGIN/SELECT;
-        # perintah tulis TIDAK diulang karena bisa saja sudah tersimpan sebelum koneksi putus.
+        #  Koneksi mati baru ketahuan saat dipakai. Aman diulang hanya di luar transaksi untuk BEGIN/SELECT;
+        #  perintah tulis TIDAK diulang karena bisa saja sudah tersimpan sebelum koneksi putus.
         aman = not self._tx and (kata == "BEGIN" or kata.startswith("SELECT"))
         try:
             return kirim()
@@ -188,7 +188,7 @@ class Connection:
         mau = CABANG.get()
         if mau != self._cabang:
             self.c.execute("SELECT set_config('vexra.cabang', %s, false)", (mau,))
-            # di dalam transaksi ROLLBACK membatalkan setelan: jangan dianggap sudah terpasang
+            #  di dalam transaksi ROLLBACK membatalkan setelan: jangan dianggap sudah terpasang
             self._cabang = None if self.in_transaction else mau
 
     def executemany(self, q, seq) -> None:
@@ -207,7 +207,7 @@ class Connection:
     @contextlib.contextmanager
     def tx(self):
         """Transaksi dengan kunci per schema (satu penulis dalam satu waktu, lintas proses)."""
-        # koneksi mati melapor "bukan IDLE": tanpa sambung ulang di sini, BEGIN terlewat dan data bisa tersimpan separuh
+        #  koneksi mati melapor "bukan IDLE": tanpa sambung ulang di sini, BEGIN terlewat dan data bisa tersimpan separuh
         if (self.c.closed or self.c.broken) and not self._tx:
             self._buka()
         if self.in_transaction:
@@ -234,7 +234,7 @@ class Connection:
         return self
 
     def backup(self, berkas) -> None:
-        # Sandi lewat env PG*, bukan argumen: argumen terlihat di /proc/<pid>/cmdline dan `ps aux`.
+        #  Sandi lewat env PG*, bukan argumen: argumen terlihat di /proc/<pid>/cmdline dan `ps aux`.
         from psycopg.conninfo import conninfo_to_dict
 
         peta = {
@@ -251,13 +251,13 @@ class Connection:
         env = {
             k: x for k, x in os.environ.items() if k not in ("DATABASE_URL", "BACKUP_DATABASE_URL")
         }
-        # RLS FORCE: perlu peran BYPASSRLS
+        #  RLS FORCE: perlu peran BYPASSRLS
         url = os.environ.get("BACKUP_DATABASE_URL") or os.environ["DATABASE_URL"]
         for k, e in peta.items():
             d = conninfo_to_dict(url).get(k)
             if d not in (None, ""):
                 env[e] = str(d)
-        # Seluruh database: dump satu schema (-n) tidak dijamin bisa dipulihkan dan meninggalkan data modul lain.
+        #  Seluruh database: dump satu schema (-n) tidak dijamin bisa dipulihkan dan meninggalkan data modul lain.
         subprocess.run(
             ["pg_dump", "--exclude-schema=mem_*", "-f", berkas], check=True, timeout=600, env=env
         )
@@ -265,7 +265,7 @@ class Connection:
     def close(self) -> None:
         self.commit()
         if self.schema.startswith("mem_") and not self.c.closed:
-            # database memori = schema sementara: jangan ditinggal
+            #  database memori = schema sementara: jangan ditinggal
             self.c.execute(f'DROP SCHEMA IF EXISTS "{self.schema}" CASCADE')
         self.c.close()
 
@@ -275,7 +275,7 @@ class Kolam:
     psycopg: satu koneksi yang dipakai bersama menjalankan perintah satu per satu dan berbagi transaksi."""
 
     def __init__(self, path=":memory:", **_) -> None:
-        # koneksi sesi: hanya untuk kunci advisory tingkat sesi
+        #  koneksi sesi: hanya untuk kunci advisory tingkat sesi
         self._utama = Connection(path)
         self.path, self.schema, self.row_factory = path, self._utama.schema, None
         self._kunci, self._lokal = threading.Lock(), threading.local()

@@ -46,7 +46,7 @@ def tolak(_a, siapa="bos", **data):
 hari = date.fromisoformat(erp.today())
 grade = sorted(v.GRADES)[0]
 
-# contoh resmi LHDN (spesifikasi PCB): kawin, istri bekerja, 3 anak, RM5,500, KWSP RM605, Januari -> RM110.00
+#  contoh resmi LHDN (spesifikasi PCB): kawin, istri bekerja, 3 anak, RM5,500, KWSP RM605, Januari -> RM110.00
 p3 = {"residen": 1, "kategori": 3, "anak": 3, "difabel": 0, "pasangan_difabel": 0}
 cek(st.pcb(1, 550000, 0, 60500, 0, 0, 0, 0, 0, 0, p3, 2026) == 11000, "PCB sama dengan contoh LHDN")
 cek(st.pcb(1, 250000, 0, 27500, 0, 0, 0, 0, 0, 0, p3, 2026) == 0, "di bawah RM10 tidak dipotong")
@@ -61,7 +61,7 @@ s = st.perkeso(900000, 30, "WARGA", True, "2026-07")
 cek((s["socso_majikan"], s["socso_pekerja"], s["eis_pekerja"], s["skbbk"]) == (10415, 2975, 1190, 4465), "plafon RM6,000")
 cek(st.perkeso(300000, 30, "WARGA", True, "2026-05")["skbbk"] == 0, "SKBBK mulai Juni 2026")
 
-# payroll satu jalur dengan statutori
+#  payroll satu jalur dengan statutori
 e = v.sql("INSERT INTO employees(name,role,country,salary,ded_employee,cost_employer) VALUES('Siti','staf','MY',550000,0,0) RETURNING id").fetchone()[0]
 ok("gaji_profil", "hr", emp=e, lahir="1990-05-01", kategori=3, anak=3, residen="", skbbk="", zakat="")
 import vexra_v31_gaji_sandi as G
@@ -77,7 +77,7 @@ if lalu.year == 2026:
     wajib = sum(r[k] for k in ("epf_pekerja", "socso_pekerja", "eis_pekerja", "skbbk", "pcb"))
     cek(round(wajib * 100) == slip[1] and slip[0] - slip[1] == slip[2], "slip = rincian statutori")
 
-# valas: kurs dikendalikan
+#  valas: kurs dikendalikan
 awal, t1 = (hari - timedelta(days=10)).isoformat(), (hari - timedelta(days=2)).isoformat()
 ent.rate_set(awal, "USD", "4", "uji")
 ent.rate_set(t1, "USD", "4.5", "uji")
@@ -90,7 +90,7 @@ cek(erp.balances()["1010"] == 40000, "revaluasi dibalik besoknya")
 cek(ok("valas_lunas", "uang", ref="H1", bukti="B1", jumlah=100)["selisih_kurs"] == 20.0, "selisih terealisasi")
 cek(erp.balances()["2050"] == 0, "hutang valas lunas")
 
-# multi-GAAP dan soft close
+#  multi-GAAP dan soft close
 ok("buku_adj", "uang", buku="TAX", debit="5200", credit="2000", amount=10, memo="uji")
 cek(erp.balances()["2000"] == 0, "buku utama tidak berubah")
 cek(any(x["akun"] == "2000" and x["saldo"] == -10.0 for x in ok("buku_neraca", buku="TAX")), "buku pajak memuat penyesuaian")
@@ -99,13 +99,13 @@ cek(tolak("journal", "uang", debit="5200", credit="1000", amount=1, memo="x"), "
 ok("journal", debit="5200", credit="1000", amount=1, memo="owner")
 ok("soft_tutup", periode=erp.today()[:7], buka="ya")
 
-# pajak tangguhan
+#  pajak tangguhan
 aid = ok("aset_tambah", "uang", nama="Mesin", biaya=1000, umur_bulan=10, tanggal=erp.today())["id"]
 ok("aset_pajak", "uang", id=aid, awal=20, tahunan=14)
 x = ok("pajak_tangguhan", tarif=24)
 cek((x["baris"][0]["nilai_pajak"], x["liabilitas_bersih"]) == (660.0, 81.6), "liabilitas pajak tangguhan")
 
-# netting antar-entitas
+#  netting antar-entitas
 for kode in ("AAA", "BBB"):
     ok("entity_add", code=kode, name=kode, currency=ent.BASE, country="MY")
 ok("intercompany", lender="AAA", borrower="BBB", amount=100, key="i1")
@@ -114,20 +114,20 @@ cek(sorted(b["kas"] for b in ok("netting_antar_entitas", "uang")["baris"]) == [-
 ok("netting_antar_entitas", "uang", jalankan="ya", kunci="N1")
 cek(all(erp.balances(entity=k)[a] == 0 for k in ("AAA", "BBB") for a in ("1300", "2300")), "saldo antar-entitas nol")
 
-# SoD
+#  SoD
 ok("sod_aturan", aksi_a="po_new", aksi_b="po_pay")
 po = ok("po_new", "pusat", grade=grade, qty=1, unit_cost=10, supplier="Ali")["id"]
 ok("po_receive", "pusat", id=po)
 cek(tolak("po_pay", "pusat", id=po), "pembuat PO tidak boleh membayar")
 ok("po_pay", "pusat2", id=po)
 
-# BOM bersatuan
+#  BOM bersatuan
 g2 = sorted(v.GRADES)[1]
 ok("uom_set", grade=g2, satuan="lusin", faktor="12")
 bom = ok("bom_buat", hasil=grade, komponen=f"{g2}:2:lusin")["id"]
 cek(v.sql("SELECT qty FROM mfg_bom_lines WHERE bom=%s", (bom,)).fetchone()[0] == 24, "BOM dalam satuan dasar")
 
-# approval atas usulan otomatis
+#  approval atas usulan otomatis
 ok("alur_aturan", aksi="decide", minimum=1, peran="owner")
 pid = v.sql("INSERT INTO proposals(kind,title,payload,status) VALUES('po','uji',%s,'OPEN') RETURNING id",
             (f'{{"grade":"{grade}","qty":1,"unit_cost":50,"supplier":"Ali"}}',)).fetchone()[0]
@@ -137,7 +137,7 @@ cek("menunggu_persetujuan" in a and v.sql("SELECT COUNT(*) FROM pos").fetchone()
 ok("alur_putus", id=a["menunggu_persetujuan"], keputusan="DISETUJUI")
 cek(v.sql("SELECT COUNT(*) FROM pos").fetchone()[0] == n + 1, "PO dibuat setelah disetujui")
 
-# analitik, Peppol tanpa konfigurasi, Object Lock
+#  analitik, Peppol tanpa konfigurasi, Object Lock
 cek(ok("analitik_kubus", jenis="buku"), "kubus buku")
 os.environ["ANALYTICS_DATABASE_URL"] = os.environ["DATABASE_URL"]
 cek(ok("analitik_kubus", jenis="buku"), "kubus lewat koneksi baca terpisah")

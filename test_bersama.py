@@ -36,7 +36,7 @@ assert V.Perisai().terkunci("9.9.9.9"), "blokir IP gabungan dari 4 proses"
 a, b = V.Bucket(0, 3, "x"), V.Bucket(0, 3, "x")
 assert [a.allow("ip"), b.allow("ip"), a.allow("ip"), b.allow("ip")] == [True, True, True, False]
 
-# Redis mati: tetap membatasi di memori, tidak lolos tanpa batas
+#  Redis mati: tetap membatasi di memori, tidak lolos tanpa batas
 B._klien.clear()
 os.environ["REDIS_URL"] = "redis://127.0.0.1:1/0"
 m = V.Bucket(0, 2, "y")

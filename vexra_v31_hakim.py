@@ -22,7 +22,7 @@ def num(n: str) -> Optional[float]:
         return None
 
 
-# \b agar "form 12" tidak terbaca RM12
+#  \b agar "form 12" tidak terbaca RM12
 AMT_RE = re.compile(r"(?:\brm|\bmyr|\brp|\bidr)\s*(\d[\d.,]*)", re.I)
 
 

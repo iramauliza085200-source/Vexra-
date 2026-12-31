@@ -91,7 +91,7 @@ def a_kirim(d, u):
     return {"terkirim": len(pilih)}
 
 
-# unit yang masih di tangan pelanggan (termasuk yang sudah di-recall)
+#  unit yang masih di tangan pelanggan (termasuk yang sudah di-recall)
 _DI_PELANGGAN = "(status='TERKIRIM' OR (status='DITARIK' AND pelanggan IS NOT NULL))"
 
 
@@ -159,7 +159,7 @@ def a_tarik(d, u):
             raise erp.Bad("tidak ada unit aktif pada lot ini")
         di_gudang = sum(r["status"] == "DI_GUDANG" for r in unit)
         if di_gudang:
-            # masih milik kita: pindah dari persediaan bisa dijual (1200) ke karantina (1210), belum jadi beban
+            #  masih milik kita: pindah dari persediaan bisa dijual (1200) ke karantina (1210), belum jadi beban
             for cabang, n, nilai in erp.keluar_lintas_area(g, di_gudang, f"Recall lot {lot}", u["name"]):
                 kid = v.sql("INSERT INTO seri_karantina(tenant_id,grade,lot,cabang,qty,nilai,alasan,waktu) "
                             "VALUES(%s,%s,%s,%s,%s,%s,%s,%s) RETURNING id",
@@ -179,7 +179,7 @@ def a_tarik(d, u):
     return {"ditarik": len(unit), "dikarantina": di_gudang, "pelanggan": terdampak}
 
 
-# sisa karantina = jumlah saat recall dikurangi retur ke pemasok yang sudah disetujui
+#  sisa karantina = jumlah saat recall dikurangi retur ke pemasok yang sudah disetujui
 _SISA = ("SELECT k.id,k.grade,k.lot,k.cabang,k.alasan,k.waktu,k.status,k.diputus_oleh,k.bukti,"
          "(k.qty-COALESCE(r.q,0))::int qty,(k.nilai-COALESCE(r.n,0))::bigint nilai,COALESCE(r.a,0)::int diajukan "
          "FROM seri_karantina k LEFT JOIN LATERAL (SELECT SUM(qty) FILTER (WHERE status='DISETUJUI') q,"
@@ -260,7 +260,7 @@ def a_musnahkan(d, u):
     return {"dimusnahkan": k["qty"], "nilai": k["nilai"]}
 
 
-# recall sebelum jurnal karantina ada: stok sudah keluar, buku belum
+#  recall sebelum jurnal karantina ada: stok sudah keluar, buku belum
 _TANPA_JURNAL = (
     "SELECT m.grade, substr(m.reason,12) lot, (-SUM(m.qty))::int qty FROM stock_moves m "
     "WHERE m.tenant_id=%s AND m.reason LIKE 'Recall lot %%' AND m.qty<0 AND NOT EXISTS("
@@ -292,7 +292,7 @@ def a_susulan(d, u):
 
 
 def a_karantina(d, u):
-    # layar /app menampilkan tujuh kolom pertama: jumlah dan nilai harus termasuk di dalamnya
+    #  layar /app menampilkan tujuh kolom pertama: jumlah dan nilai harus termasuk di dalamnya
     return [dict(id=k["id"], grade=k["grade"], lot=k["lot"], cabang=k["cabang"], qty=k["qty"], nilai=erp.rm(k["nilai"]),
                  status=k["status"], diajukan=k["diajukan"], alasan=k["alasan"], waktu=k["waktu"],
                  diputus_oleh=k["diputus_oleh"], bukti=k["bukti"])

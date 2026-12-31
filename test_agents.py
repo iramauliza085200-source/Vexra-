@@ -37,7 +37,7 @@ assert (
     AG.panel_penuh({k: v for k, v in BAIK.items() if k != "cash"}, llm(0.9))["putusan"] == "DATA_KURANG"
 )
 assert AG.panel_penuh(BAIK | {"urgent": "false"}, llm(0.9))["putusan"] == "DATA_KURANG" and not dipanggil
-# rumus dihitung ulang dengan tangan
+#  rumus dihitung ulang dengan tangan
 h = {a["agen"]: a["hitungan"] for a in r["agen"]}
 assert abs(h["Risk Auditor"]["peluang_gagal_bayar"] - 1 / 14) < 1e-9
 assert abs(h["Risk Auditor"]["kerugian_harapan"] - (1 / 14) * 0.6 * 5000) < 1e-9
@@ -46,12 +46,12 @@ assert (
     and h["Cash Forecaster"]["kas_terendah"] == 48000
 )
 assert abs(h["Mediator"]["tawaran_balik"] - (85 + 102) / 2) < 1e-9
-# alur deal penuh
+#  alur deal penuh
 d = {"buyer": "PT Contoh", "price": 100, "qty": 100}
 assert X.evaluate(d, P, lambda c: AG.panel_penuh(c, llm(0.9)))["status"] == "MENUNGGU_PERSETUJUAN"
 assert X.evaluate(d, P, lambda c: AG.panel_penuh(c, mati))["status"] == "TAHAN_LLM"
 assert not any("PT Contoh" in p for p in dipanggil)
-# router: bergilir rata, yang kena 429 diistirahatkan, jatah harian dihormati
+#  router: bergilir rata, yang kena 429 diistirahatkan, jatah harian dihormati
 import os
 
 for x in K.LLM:

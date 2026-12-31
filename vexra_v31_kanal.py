@@ -84,7 +84,7 @@ def atur_izin(db, t, kanal, tujuan, ya) -> None:
         catat(db, t, "izin", kanal)
 
 
-# Ide 5: kirim saat jam kerja penerima (09-17, Senin-Jumat; offset tetap, tanpa DST/libur)
+#  Ide 5: kirim saat jam kerja penerima (09-17, Senin-Jumat; offset tetap, tanpa DST/libur)
 def jadwal(utc_offset, kini=None):
     t = datetime.fromtimestamp(
         time.time() if kini is None else kini, timezone(timedelta(hours=utc_offset))
@@ -219,7 +219,7 @@ def kirim(db, t, kini=None, pengirim=None):
     return hasil
 
 
-# Portal pembeli: token berlaku 7 hari
+#  Portal pembeli: token berlaku 7 hari
 def token(t, ref, kini=None):
     b = base64.urlsafe_b64encode(
         canon([t, ref, int(kini or time.time()) + 604800]).encode()
@@ -235,7 +235,7 @@ def baca_token(s, kini=None):
     return (t, ref) if (kini or time.time()) < exp else None
 
 
-# Ide baru 1: paspor deal
+#  Ide baru 1: paspor deal
 def paspor(isi):
     return {"isi": isi, "ttd": ttd("paspor" + canon(isi))}
 
@@ -244,13 +244,13 @@ def paspor_sah(p):
     return hmac.compare_digest(p["ttd"], ttd("paspor" + canon(p["isi"])))
 
 
-# Ide 2: nego antar-agen, konsesi Boulware (beta>1 = pelit di awal), tidak pernah di bawah lantai
+#  Ide 2: nego antar-agen, konsesi Boulware (beta>1 = pelit di awal), tidak pernah di bawah lantai
 def tawar(buka, lantai, ronde, maks, beta=2.0, bid=0.0):
     h = max(lantai, buka - (buka - lantai) * min(1, ronde / maks) ** beta)
     return {"terima": bid >= h, "harga": round(max(bid, h), 2)}
 
 
-# Ide 3: radar guncangan, order yang marginnya jebol bila kurs biaya naik
+#  Ide 3: radar guncangan, order yang marginnya jebol bila kurs biaya naik
 def guncangan(order, naik, min_margin=0.1):
     return [
         o["ref"]
@@ -260,7 +260,7 @@ def guncangan(order, naik, min_margin=0.1):
     ]
 
 
-# Ide 4: perkiraan RFQ berikutnya dari jeda antar pesanan (hari epoch)
+#  Ide 4: perkiraan RFQ berikutnya dari jeda antar pesanan (hari epoch)
 def rfq_berikutnya(hari):
     j = sorted(b - a for a, b in zip(hari, hari[1:]))
     return hari[-1] + j[len(j) // 2] if len(j) >= 3 else None

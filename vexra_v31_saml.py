@@ -99,7 +99,7 @@ def _buka(bungkus, bertanda: bool):
     ringkas = cara.find("ds:DigestMethod", NS)
     ringkas = RINGKAS[DS + "sha1" if ringkas is None else ringkas.get("Algorithm")]
     mgf = cara.find("xe11:MGF", NS)
-    # rsa-oaep-mgf1p selalu MGF1-SHA1 menurut spesifikasi
+    #  rsa-oaep-mgf1p selalu MGF1-SHA1 menurut spesifikasi
     mgf = hashes.SHA1 if mgf is None or cara.get("Algorithm") == OAEP[0] else MGF[mgf.get("Algorithm")]
     oaep = padding.OAEP(mgf=padding.MGF1(mgf()), algorithm=ringkas(), label=None)
     sesi, terbungkus = None, _sandi(kunci)
@@ -140,7 +140,7 @@ def _asersi_sah(akar, sertifikat: str):
         if len(bungkus) != 1 or akar.findall("a:Assertion", NS):
             raise ValueError("harus tepat satu assertion")
         if akar.find("ds:Signature", NS) is None:
-            # Response tanpa tanda tangan: hanya GCM, dan Assertion di dalamnya wajib bertanda tangan
+            #  Response tanpa tanda tangan: hanya GCM, dan Assertion di dalamnya wajib bertanda tangan
             sah = periksa(_buka(bungkus[0], False))
             if sah.tag != f"{{{A}}}Assertion":
                 raise ValueError("assertion tidak ditandatangani")
@@ -211,7 +211,7 @@ def pasang() -> None:
     def masuk():
         url, rid = url_masuk()
         r = RedirectResponse(url, status_code=303)
-        # SameSite=None: balasan IdP adalah POST lintas situs
+        #  SameSite=None: balasan IdP adalah POST lintas situs
         r.set_cookie("saml", rid, max_age=600, httponly=True, secure=True, samesite="none", path="/saml")
         return r
 

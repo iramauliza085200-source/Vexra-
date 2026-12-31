@@ -33,7 +33,7 @@ def setelan():
     def E(k):
         return os.environ.get(k, "").strip()
 
-    # ragu = sandbox
+    #  ragu = sandbox
     c = {
         "aktif": E("PAY_PROVIDER").lower() == "billplz",
         "sandbox": E("PAY_SANDBOX") != "0",
@@ -129,7 +129,7 @@ async def proses(c, data, cari, lunasi):
     order, sen, pembeli = baris
     if data.get("amount") != str(sen):
         return "NOMINAL_BEDA"
-    # paid_amount = yang benar-benar diterima. Bila dikirim, harus sama dengan tagihan: dana kurang tidak melunasi.
+    #  paid_amount = yang benar-benar diterima. Bila dikirim, harus sama dengan tagihan: dana kurang tidak melunasi.
     if "paid_amount" in data and data["paid_amount"] != data["amount"]:
         return "NOMINAL_BEDA"
     if not boleh(c, pembeli):
@@ -172,7 +172,7 @@ def pasang(app, bot):
         data = baca_callback(await request.body(), c)
         if data is None:
             raise HTTPException(status_code=401, detail="Tanda tangan tidak valid")
-        # galat = 500, Billplz mengulang sendiri
+        #  galat = 500, Billplz mengulang sendiri
         hasil = await proses(c, data, cari, lunasi)
         if hasil in ("BILL_TIDAK_DIKENAL", "NOMINAL_BEDA"):
             for a in bot.ADMINS:
@@ -205,7 +205,7 @@ def pasang(app, bot):
                 try:
                     bid, url = await buat_bill(c, isi_bill(c, pembeli, order, sen))
                 except Exception as e:
-                    # dicoba lagi nanti
+                    #  dicoba lagi nanti
                     sql(
                         "DELETE FROM billplz_bills WHERE tenant_id=%s AND order_id=%s AND sen=%s",
                         kunci,

@@ -46,7 +46,7 @@ def terapkan_optout(toko, daftar) -> None:
             toko.put("optout", t, True)
 
 
-# catatan pengirim lama (tanpa "status"): jangan pernah dikirim ulang otomatis
+#  catatan pengirim lama (tanpa "status"): jangan pernah dikirim ulang otomatis
 _LAMA = {"GAGAL": "MATI", "OPT_OUT": "MATI", "DICOBA": "TAK_PASTI"}
 
 

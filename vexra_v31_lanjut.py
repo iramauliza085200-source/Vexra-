@@ -90,7 +90,7 @@ def graf_risiko(edges, awal, alpha=0.85, iterasi=200):
     d = {k: awal.get(k, 0) / total for k in A}
     r = dict(d)
     for _ in range(iterasi):
-        # simpul tanpa tetangga mengembalikan massanya ke benih
+        #  simpul tanpa tetangga mengembalikan massanya ke benih
         hilang = sum(r[k] for k in A if not A[k])
         baru = {
             k: (1 - alpha) * d[k] + alpha * (hilang * d[k] + sum(r[m] / len(A[m]) for m in A[k]))
@@ -220,7 +220,7 @@ def skenario_kurs(S0, mu, sig, lam, jm, js, T=1 / 12, n=5000, seed=1):
     return sum(ekor) / len(ekor)
 
 
-# kode telepon:bahasa
+#  kode telepon:bahasa
 NEGARA = dict(
     x.split(":")
     for x in (

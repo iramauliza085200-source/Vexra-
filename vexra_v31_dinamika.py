@@ -8,8 +8,8 @@ from scipy import optimize, stats, special
 from scipy.spatial import cKDTree
 
 
-# HAWKES (kernel eksponensial)
-# lambda(t) = mu + alpha*beta*sum_{ti<t} exp(-beta (t-ti)); alpha = rasio percabangan (stasioner bila < 1)
+#  HAWKES (kernel eksponensial)
+#  lambda(t) = mu + alpha*beta*sum_{ti<t} exp(-beta (t-ti)); alpha = rasio percabangan (stasioner bila < 1)
 def hawkes_simulasi(mu, alpha, beta, T, seed=0, riwayat=(), t0=0.0):
     """Ogata thinning. riwayat = waktu kejadian sebelum t0 (kondisional). Mengembalikan kejadian di (t0, T]."""
     if mu <= 0 or beta <= 0 or alpha < 0:
@@ -22,7 +22,7 @@ def hawkes_simulasi(mu, alpha, beta, T, seed=0, riwayat=(), t0=0.0):
         mu + alpha * beta * sum(np.exp(-beta * (s - x)) for x in ev[-200:] if x < s) if ev else mu
     )
     while True:
-        # batas atas: intensitas segera setelah kejadian terakhir tak lebih dari lam+alpha*beta
+        #  batas atas: intensitas segera setelah kejadian terakhir tak lebih dari lam+alpha*beta
         M = lam(t) + (alpha * beta if ev else 0.0)
         t += rng.exponential(1 / M)
         if t > T:
@@ -78,7 +78,7 @@ def hawkes_fit(t, T=None):
         se = np.sqrt(np.clip(np.diag(np.linalg.inv(H)), 0, None))
     except np.linalg.LinAlgError:
         se = np.full(3, np.nan)
-    # time-rescaling: selisih kompensator antar kejadian ~ Exp(1) bila model benar
+    #  time-rescaling: selisih kompensator antar kejadian ~ Exp(1) bila model benar
     A = np.zeros(n)
     for i in range(1, n):
         A[i] = np.exp(-b * (t[i] - t[i - 1])) * (1 + A[i - 1])
@@ -134,7 +134,7 @@ def hawkes_ramal(par, t, T, horizon, n_jalur=400, seed=1):
     }
 
 
-# MUTUAL INFORMATION
+#  MUTUAL INFORMATION
 def mi_diskret(x, y, miller_madow=True):
     """MI plug-in (nat) untuk variabel diskret, koreksi bias Miller-Madow: +(Kxy-Kx-Ky+1)/(2N)."""
     x, y = np.asarray(x), np.asarray(y)

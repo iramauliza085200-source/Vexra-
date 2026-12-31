@@ -5,7 +5,7 @@ import numpy as np
 from scipy import stats as st
 import vexra_v31_wargame as W
 
-# GPD PWM (Hosking-Wallis): pulih parameter dari sampel GPD sungguhan
+#  GPD PWM (Hosking-Wallis): pulih parameter dari sampel GPD sungguhan
 for xi0, b0 in ((0.3, 1.0), (-0.2, 2.0), (0.0, 1.5)):
     x = st.genpareto.rvs(c=xi0, scale=b0, size=40000, random_state=11)
     xi, b = W.gpd_pwm(x)
@@ -17,7 +17,7 @@ for jelek in ([1, 2, 3], [-1] + [1] * 20):
     except W.DataKurang:
         pass
 
-# marjinal: kuantil ekstrem Student-t(3) tidak diremehkan; badan = empiris; data kurang ditolak
+#  marjinal: kuantil ekstrem Student-t(3) tidak diremehkan; badan = empiris; data kurang ditolak
 t3 = st.t.rvs(3, size=20000, random_state=3)
 M = W.Marjinal(t3)
 for p in (0.999, 0.9995):
@@ -34,7 +34,7 @@ try:
 except W.DataKurang:
     pass
 
-# kopula-t: rho dan nu pulih dari data bersama ketergantungan ekor
+#  kopula-t: rho dan nu pulih dari data bersama ketergantungan ekor
 rho0 = np.array([[1, 0.6, 0.2], [0.6, 1, 0.0], [0.2, 0.0, 1]])
 rng = np.random.default_rng(7)
 U = W.sim_kopula(rho0, 4, 4000, rng)
@@ -51,7 +51,7 @@ try:
 except W.DataKurang:
     pass
 
-# data nyata -> rasio, kenaikan, bootstrap
+#  data nyata -> rasio, kenaikan, bootstrap
 import datetime
 
 hari = [(datetime.date(2025, 1, 1) + datetime.timedelta(days=i)).isoformat() for i in range(400)]
@@ -87,7 +87,7 @@ lanjut = np.mean(((B[:, 1:, 0] - B[:, :-1, 0]) % 1000) == 1)
 assert abs(lanjut - (1 - 1 / W.BLOK_RATA)) < 0.01, lanjut  # rata-rata blok ~30 hari
 assert set(np.unique(B)) <= set(range(1000))
 
-# retur kurs: hari-bersama saja, log
+#  retur kurs: hari-bersama saja, log
 rk = {
     "USD": [(hari[i], 4.0 * 1.01**i) for i in range(10)],
     "EUR": [(hari[i], 4.5) for i in range(2, 12)],
@@ -102,7 +102,7 @@ assert (
 )
 
 
-# model kas: kasus yang bisa dihitung tangan
+#  model kas: kasus yang bisa dihitung tangan
 def kal_palsu(mu=("USD",), r0=None, inc=0.0):
     g = np.random.default_rng(5)
     X = g.normal(0, 1e-6, (400, len(mu)))
@@ -164,7 +164,7 @@ assert np.allclose(h["minimum"], 500 - 3 * 360) and (h["minimum"] < 0).all(), (
 )
 tutup = kal_palsu(r0={"HRM": 0.0, "SUZ": 0.0})
 h = W.simulasi(mdl, tutup, n=500, horizon=120, seed=2)
-# A lewat Hormuz tanpa jalur pengganti dan tak pernah buka = tak diterima; B tertunda 11 hari tapi masih dalam horizon; C tak lewat selat
+#  A lewat Hormuz tanpa jalur pengganti dan tak pernah buka = tak diterima; B tertunda 11 hari tapi masih dalam horizon; C tak lewat selat
 assert (
     np.allclose(h["akhir"], 500 - 3 * 360 + 2 * 1000, atol=0.5)
     and np.allclose(h["nyata"][:, 0], 0)
@@ -175,7 +175,7 @@ assert np.allclose(h60["nyata"][:, 1], 0), "tunda 11 hari melewati horizon 65 ha
 assert np.allclose(h60["nyata"][:, 2], 1000, atol=0.5)
 sembuh = kal_palsu(r0={"HRM": 0.0, "SUZ": 1.0}, inc=0.0)
 sembuh["selat"]["M"] = np.zeros((200, 2))
-# Hormuz pulih +0.05/hari -> terbuka (>= .5) pada hari ke-10
+#  Hormuz pulih +0.05/hari -> terbuka (>= .5) pada hari ke-10
 sembuh["selat"]["M"][:, 0] = 0.05
 h = W.simulasi(mdl, sembuh, n=200, horizon=120, seed=2, hari_lewat=2)
 assert np.allclose(h["nyata"][:, 0], 1000, atol=0.5), (
@@ -188,7 +188,7 @@ assert np.allclose(h["nyata"][:, 0], 1000, atol=0.5), (
 h = W.simulasi(mdl, buka, n=200, horizon=120, seed=2, kejutan={"selat_tutup": {"HRM": 200}})
 assert np.allclose(h["nyata"][:, 0], 0), "ditutup melewati horizon"
 
-# peristiwa buatan: batal (sanksi/pemasok), guncangan kurs, tahan PO, lindung kurs
+#  peristiwa buatan: batal (sanksi/pemasok), guncangan kurs, tahan PO, lindung kurs
 h = W.simulasi(mdl, buka, n=200, horizon=120, seed=2, kejutan={"batal": {"C": "sanksi"}})
 assert np.allclose(h["akhir"], h["plan"] - 1000, atol=0.5)
 h = W.simulasi(mdl, buka, n=200, horizon=120, seed=2, kejutan={"kurs": {"USD": -0.2}})
@@ -202,12 +202,12 @@ assert abs(h["plan"] - (500 - 2 * 360 + 2000)) < 1e-9 and np.allclose(
     h["akhir"], h["plan"], atol=0.5
 )
 
-# bilangan acak sama dan sidik
+#  bilangan acak sama dan sidik
 a1 = W.simulasi(mdl, buka, n=300, horizon=120, seed=9)
 a2 = W.simulasi(mdl, buka, n=300, horizon=120, seed=9)
 assert np.array_equal(a1["akhir"], a2["akhir"])
 
-# kalibrasi nyata-berbentuk: kurs berekor tebal, selat dengan peristiwa tutup; laporan lengkap
+#  kalibrasi nyata-berbentuk: kurs berekor tebal, selat dengan peristiwa tutup; laporan lengkap
 g = np.random.default_rng(21)
 n_h = 700
 tgl = [(datetime.date(2024, 11, 1) + datetime.timedelta(days=i)) for i in range(n_h)]

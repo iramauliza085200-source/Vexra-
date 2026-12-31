@@ -125,7 +125,7 @@ def akui(periode: str, by: str) -> int:
                     "SELECT biaya, estimasi FROM rev_biaya WHERE kewajiban=%s AND tanggal<=%s ORDER BY tanggal DESC LIMIT 1",
                     (r["id"], per),
                 ).fetchone()
-                # periode lebih lama dari pengakuan terakhir tidak boleh membalik angka yang lebih baru
+                #  periode lebih lama dari pengakuan terakhir tidak boleh membalik angka yang lebih baru
                 if not b or per < r["diakui_per"]:
                     continue
                 selisih = r["alokasi"] * min(b[0], b[1]) // b[1] - r["diakui"]

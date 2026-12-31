@@ -31,7 +31,7 @@ assert (
     and s["3900"] == -100.0
     and abs(sum(s.values())) < 0.005
 ), s
-# IAS 21.45: kurs bergerak sesudah pinjaman antar-entitas -> selisihnya tampil, neraca tetap seimbang
+#  IAS 21.45: kurs bergerak sesudah pinjaman antar-entitas -> selisihnya tampil, neraca tetap seimbang
 v.sql("INSERT INTO ent_entity(code,name,currency) VALUES(%s,%s,%s)", ("SG", "Cabang SG", "SGD"))
 for d, r in (("2026-01-10", "4"), ("2026-01-31", "5")):
     v.sql("INSERT INTO ent_fx(currency,day,rate) VALUES(%s,%s,%s)", ("SGD", d, r))

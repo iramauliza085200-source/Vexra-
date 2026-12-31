@@ -34,7 +34,7 @@ def migrasi(conn, jalankan):
             if not jalankan:
                 continue
             conn.execute(f"LOCK TABLE {nama} IN ACCESS EXCLUSIVE MODE")
-            # nama objek sudah dikutip oleh ident(); tidak ada nilai pengguna di teks ini
+            #  nama objek sudah dikutip oleh ident(); tidak ada nilai pengguna di teks ini
             total = f"SELECT COALESCE(SUM(round({kol}::numeric, 4)), 0) FROM {nama}"  # nosec B608
             sebelum = conn.execute(total).fetchone()[0]
             conn.execute(

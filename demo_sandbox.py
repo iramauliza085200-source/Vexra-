@@ -16,7 +16,7 @@ import time
 from urllib.parse import urlsplit
 
 AKUN = "DEMOTOKO"
-# satu-satunya aksi yang boleh dibaca kunci demo; Caddyfile.demo membuka jalur yang sama (dicek tes)
+#  satu-satunya aksi yang boleh dibaca kunci demo; Caddyfile.demo membuka jalur yang sama (dicek tes)
 AKSI_DEMO = ["accounts", "kanal_atp", "kanal_order_daftar", "report", "stock"]
 
 
@@ -24,7 +24,7 @@ def siapkan_lingkungan(publik: bool = False) -> None:
     nama = urlsplit(os.environ.get("DATABASE_URL", "")).path.lstrip("/")
     if "demo" not in nama.lower():
         raise SystemExit('DATABASE_URL harus menunjuk database yang namanya memuat "demo"')
-    # nama tetap: schema PostgreSQL diturunkan dari nama ini, sehingga data demo bertahan antar-jalan
+    #  nama tetap: schema PostgreSQL diturunkan dari nama ini, sehingga data demo bertahan antar-jalan
     os.environ.update(VEXRA_DEV="0" if publik else "1", VEXRA_DB="demo_sandbox.db", VEXRA_V26_DB="demo_sandbox_v26.db")
     os.environ["OMNI_SECRET_" + AKUN] = secrets.token_hex(32)
 

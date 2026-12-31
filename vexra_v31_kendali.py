@@ -24,7 +24,7 @@ import vexra_v31_erp as erp
 import vexra_v31_merkle as MK
 import vexra_v31_saksi as saksi
 
-# "decide" tidak pernah boleh dimandatkan: agen tidak boleh memutuskan usulan
+#  "decide" tidak pernah boleh dimandatkan: agen tidak boleh memutuskan usulan
 AKSI_AGEN = frozenset(alur.NILAI) - {"decide"}
 UMUR_KUNCI = 90 * 86400
 
@@ -39,7 +39,7 @@ CREATE TABLE IF NOT EXISTS kdl_titik(tenant_id TEXT NOT NULL, n BIGINT NOT NULL,
 """
 
 
-# ---------- BUKTI ----------
+#  ---------- BUKTI ----------
 def _catat(agen: str, aksi: str, data: dict, nilai: int, status: str, alasan: str = "") -> int:
     with v.tx():
         n = v.sql("SELECT COALESCE(MAX(n),0)+1 FROM kdl_keputusan WHERE tenant_id=%s", (erp.TENANT,)).fetchone()[0]
@@ -98,7 +98,7 @@ def a_bukti(d, u):
     return {"nama": f"bukti-{n}.json", "teks": json.dumps(paket, ensure_ascii=False, indent=1)}
 
 
-# ---------- JAGA ----------
+#  ---------- JAGA ----------
 def _mandat(agen: str, aksi: str, nilai: int) -> dict:
     """Satu-satunya aturan mandat; dipakai saat permintaan masuk dan saat aksi benar-benar dijalankan."""
     a = v.sql("SELECT aktif,kas_minimum FROM kdl_agen WHERE tenant_id=%s AND agen=%s", (erp.TENANT, agen)).fetchone()
@@ -163,7 +163,7 @@ def a_ajukan(d, u):
         keluar = sum(erp.sen(b["kredit"]) - erp.sen(b["debit"]) for b in dampak["jurnal"] if b["akun"] == "1000")
         if aksi == "po_new":  # belum ada jurnal, tetapi kas sudah terikat
             keluar = max(keluar, nilai)
-        # lantai kas diperiksa di bawah kunci transaksi: dua permintaan serentak tidak bisa sama-sama lolos
+        #  lantai kas diperiksa di bawah kunci transaksi: dua permintaan serentak tidak bisa sama-sama lolos
         with v.tx():
             alasan = ""
             if nilai > m["otomatis"]:
@@ -242,7 +242,7 @@ def a_panel(d, u):
         "WHERE a.tenant_id=%s ORDER BY a.agen,m.aksi", (hari, erp.TENANT))]
 
 
-# ---------- KEMBAR ----------
+#  ---------- KEMBAR ----------
 def a_kembar(d, u):
     """Jalankan SELURUH antrean persetujuan berurutan lalu batalkan: mana yang gagal setelah yang lain disetujui."""
     antre = [(f"alur#{r['id']}", r["aksi"], lambda r=r: alur._eksekusi(r)) for r in erp.all_(

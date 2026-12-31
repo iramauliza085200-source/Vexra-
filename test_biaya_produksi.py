@@ -51,7 +51,7 @@ ok("sampingan_set", bom=bom, kode="C", qty=1, nrv="0.50", dasar="Data uji: harga
 s = ok("standar_tetapkan", bom=bom, lot=10, overhead="1", dasar="Data uji: tarif overhead rekaan")
 cek((s["bahan"], s["tenaga"], s["overhead"], s["total"]) == (19.5, 6, 1, 26.5), f"standar dari BOM dan rute {s}")
 
-# WO 10 unit: harga A naik 1, pakai 22 (lebih 2), 70 menit, overhead 8
+#  WO 10 unit: harga A naik 1, pakai 22 (lebih 2), 70 menit, overhead 8
 harga_a(1100)
 a0, b0, c0, p0 = stok("A"), stok("B"), stok("C"), akun("1200")
 wo = ok("wo_buat", bom=bom, qty=10)["id"]
@@ -62,7 +62,7 @@ x = ok("selisih_produksi")[0]
 cek((x["harga_bahan"], x["pemakaian_bahan"], x["tenaga"], x["overhead"], x["total"]) == (22, 20, 10, -2, 50), f"selisih {x}")
 cek(r["nilai"] == 265 and akun("5020") == 5000 and akun("1200") - p0 == 7800 - 5000, "barang jadi pada standar")
 
-# subkontrak 4 unit: kirim 8 A, pakai 7, jasa 20
+#  subkontrak 4 unit: kirim 8 A, pakai 7, jasa 20
 harga_a(1000)
 a1 = stok("A")
 w2 = ok("wo_buat", bom=bom, qty=4)["id"]
@@ -77,7 +77,7 @@ cek(stok("A") == a1 - 7 and akun("2110") == -2000, "sisa kembali, jasa jadi huta
 cek(api("subkon_bayar", id=w2)[0] == 400, "pencatat tidak membayar sendiri")
 ok("subkon_bayar", "uang", id=w2)
 cek(akun("2110") == 0, "maklon lunas")
-# aktual 70 + 20 - sampingan 2 = 88; standar 4 x 26,5 = 106
+#  aktual 70 + 20 - sampingan 2 = 88; standar 4 x 26,5 = 106
 cek(ok("selisih_produksi")[0]["total"] == -18, "selisih menguntungkan")
 cek(sum(erp.balances().values()) == 0, "buku besar seimbang")
 print("LULUS biaya_produksi")

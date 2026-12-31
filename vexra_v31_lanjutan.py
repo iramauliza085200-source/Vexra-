@@ -40,7 +40,7 @@ def _per_perusahaan(t: str) -> None:
     )
 
 
-# tabel anak tidak punya kolom cabang: mengikuti induknya (induk sendiri sudah disaring)
+#  tabel anak tidak punya kolom cabang: mengikuti induknya (induk sendiri sudah disaring)
 INDUK_CABANG = {
     "so_baris": ("so_order", "i.id = so_baris.so_id"),
     "ar_bayar": ("ar_faktur", "i.id = ar_bayar.faktur"),
